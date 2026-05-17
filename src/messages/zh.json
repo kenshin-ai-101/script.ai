@@ -1,0 +1,163 @@
+{
+  "nav": {
+    "features": "功能",
+    "blog": "博客",
+    "docs": "文档",
+    "pricing": "定价",
+    "more": "更多",
+    "login": "登录",
+    "getStarted": "开始使用",
+    "app": "打开应用"
+  },
+  "hero": {
+    "title": "从初稿到终剪。",
+    "titleAccent": "人类最后的编剧工具——献给那些仍相信这门艺术超越 AI 的专业人士。",
+    "description": "完整的前期制作 SaaS——具备全剧本 AI 上下文的实时协作编剧编辑器，以及 AI 生成的场景分解、分镜、角色小传、关系图、海报、选角、勘景与预算。一个平台承载整个编剧室，为人类叙事加速。",
+    "termsPrefix": "使用 Laper 即表示您同意我们的",
+    "terms": "服务条款",
+    "and": "和",
+    "privacy": "隐私政策"
+  },
+  "stayAhead": {
+    "title": "保持领先",
+    "formats": {
+      "title": "多种剧本格式",
+      "description": "长片、短片或短视频——满足一切创作需求。",
+      "explore": "探索"
+    },
+    "collab": {
+      "title": "团队协作",
+      "description": "实时协作——一起评论、审阅并打磨剧本。"
+    },
+    "advisors": {
+      "title": "专业剧本顾问",
+      "description": "选择不同风格的顾问，获得专业创作指导。",
+      "cta": "顾问"
+    }
+  },
+  "modules": {
+    "advisorTeam": {
+      "label": "Laper - AI 剧本顾问团队",
+      "title": "AI 剧本顾问团队",
+      "description": "多智能体协作，提供全流程专业编剧指导"
+    },
+    "writing": {
+      "label": "Laper - 实时协作编剧",
+      "title": "AI 写作助手",
+      "description": "AI 驱动的创作工作区，用于头脑风暴、角色开发与故事分析"
+    },
+    "relations": {
+      "label": "Laper - 人物关系",
+      "title": "人物关系",
+      "description": "可视化关系网络，一眼看清复杂的人物动态"
+    },
+    "storyboard": {
+      "label": "Laper - 分镜管理",
+      "title": "分镜管理",
+      "description": "可视化分镜，精准规划每一个镜头",
+      "demo": "演示"
+    },
+    "learnMore": "了解更多"
+  },
+  "whatsNew": {
+    "title": "最新动态",
+    "more": "更多"
+  },
+  "footer": {
+    "builtWith": "构建于",
+    "product": "产品",
+    "resources": "资源",
+    "company": "公司",
+    "legal": "法律",
+    "connect": "联系",
+    "myWorks": "我的作品",
+    "changelog": "更新日志",
+    "about": "关于",
+    "credits": "积分政策",
+    "copyright": "保留所有权利。"
+  },
+  "pricingShowcase": {
+    "title": "定价与套餐",
+    "subtitle": "公测期间价格可能随时调整。"
+  },
+  "creators": {
+    "title": "创作者怎么说"
+  },
+  "plans": {
+    "priceLabelMonth": " / 月",
+    "badgePopular": "热门",
+    "upsellSenior": "包含 Junior 全部功能，另加：",
+    "upsellMaster": "包含 Senior 全部功能，另加：",
+    "junior": {
+      "name": "Junior",
+      "description": "适合入门的编剧",
+      "buttonText": "开始使用",
+      "features": [
+        "每日 60 刷新积分",
+        "2 个剧本项目",
+        "基础剧本编辑"
+      ]
+    },
+    "senior": {
+      "name": "Laper Senior",
+      "description": "让剧本完整落地的全部能力",
+      "buttonText": "升级至 Senior",
+      "features": [
+        "每日 80 刷新积分",
+        "每月 +450 奖励积分",
+        "完整编辑功能",
+        "3 个剧本项目"
+      ]
+    },
+    "master": {
+      "name": "Laper Master",
+      "description": "释放 Laper 的全部潜力",
+      "buttonText": "升级至 Master",
+      "features": [
+        "每日 160 刷新积分",
+        "每月 +4,000 奖励积分",
+        "无限剧本项目",
+        "分镜绘制解锁",
+        "多人协作"
+      ]
+    }
+  },
+  "pricing": {
+    "title": "定价",
+    "subtitle": "公测期间价格可能随时调整。"
+  },
+  "docs": {
+    "title": "文档",
+    "subtitle": "写作、协作与交付所需的一切。",
+    "sections": {
+      "gettingStarted": "快速开始",
+      "screenplay": "编剧编辑器",
+      "collaboration": "协作",
+      "ai": "AI 顾问",
+      "export": "导出与集成"
+    }
+  },
+  "features": {
+    "title": "功能",
+    "subtitle": "从初稿到终剪，一个平台搞定。"
+  },
+  "blog": {
+    "title": "博客",
+    "subtitle": "行业洞察与产品更新。"
+  },
+  "app": {
+    "title": "编剧室",
+    "projects": "项目",
+    "newProject": "新建项目",
+    "signOut": "退出登录",
+    "editorPlaceholder": "内景. 编剧室 - 日\n\n光标在空白页上闪烁。故事从这里开始。",
+    "configureAuth": "请在 .env.local 中配置 Supabase 以启用登录。",
+    "loginRequired": "请登录后打开应用。"
+  },
+  "auth": {
+    "signingIn": "登录中…"
+  },
+  "common": {
+    "backHome": "返回首页"
+  }
+}

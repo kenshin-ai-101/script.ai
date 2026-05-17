@@ -1,0 +1,163 @@
+{
+  "nav": {
+    "features": "Funciones",
+    "blog": "Blog",
+    "docs": "Docs",
+    "pricing": "Precios",
+    "more": "Más",
+    "login": "Iniciar sesión",
+    "getStarted": "Empezar",
+    "app": "Abrir app"
+  },
+  "hero": {
+    "title": "Del primer borrador al corte final.",
+    "titleAccent": "La última herramienta de guion de la humanidad — dedicada a los profesionales que aún creen que este arte está más allá del alcance de la IA.",
+    "description": "Un SaaS completo de preproducción: editor de guiones colaborativo en tiempo real con contexto de IA de guion completo, más desgloses de escenas, storyboards, biografías de personajes, gráficos de relaciones, pósters, casting, búsqueda de locaciones y presupuestos derivados por IA. Una plataforma para toda tu sala de guionistas.",
+    "termsPrefix": "Al usar Laper, aceptas nuestros",
+    "terms": "Términos de servicio",
+    "and": "y",
+    "privacy": "Política de privacidad"
+  },
+  "stayAhead": {
+    "title": "Mantente adelante",
+    "formats": {
+      "title": "Múltiples formatos de guion",
+      "description": "Largometrajes, cortos o videos sociales: todas tus necesidades creativas.",
+      "explore": "Explorar"
+    },
+    "collab": {
+      "title": "Colaboración en equipo",
+      "description": "Trabajen juntos en tiempo real: comenten, revisen y refinen guiones."
+    },
+    "advisors": {
+      "title": "Asesores profesionales",
+      "description": "Elige distintos estilos de asesoría para orientación creativa profesional.",
+      "cta": "Asesores"
+    }
+  },
+  "modules": {
+    "advisorTeam": {
+      "label": "Laper - Equipo de asesores IA",
+      "title": "Equipo de asesores de guion IA",
+      "description": "Colaboración multiagente para orientación profesional de guion de principio a fin"
+    },
+    "writing": {
+      "label": "Laper - Guion colaborativo en tiempo real",
+      "title": "Asistente de escritura IA",
+      "description": "Espacio creativo con IA para lluvia de ideas, desarrollo de personajes y análisis narrativo"
+    },
+    "relations": {
+      "label": "Laper - Relaciones entre personajes",
+      "title": "Relaciones entre personajes",
+      "description": "Redes visuales que revelan dinámicas complejas de un vistazo"
+    },
+    "storyboard": {
+      "label": "Laper - Gestión de storyboard",
+      "title": "Gestión de storyboard",
+      "description": "Storyboard visual para planificar cada plano con precisión",
+      "demo": "Demo"
+    },
+    "learnMore": "Saber más"
+  },
+  "whatsNew": {
+    "title": "Novedades",
+    "more": "Más"
+  },
+  "footer": {
+    "builtWith": "Construido con",
+    "product": "Producto",
+    "resources": "Recursos",
+    "company": "Empresa",
+    "legal": "Legal",
+    "connect": "Conectar",
+    "myWorks": "Mis trabajos",
+    "changelog": "Registro de cambios",
+    "about": "Acerca de",
+    "credits": "Política de créditos",
+    "copyright": "Todos los derechos reservados."
+  },
+  "pricingShowcase": {
+    "title": "Precios y planes",
+    "subtitle": "Durante la beta los precios pueden variar en cualquier momento."
+  },
+  "creators": {
+    "title": "Lo que dicen los creadores"
+  },
+  "plans": {
+    "priceLabelMonth": " / mes",
+    "badgePopular": "Popular",
+    "upsellSenior": "Todo lo de Junior, más:",
+    "upsellMaster": "Todo lo de Senior, más:",
+    "junior": {
+      "name": "Junior",
+      "description": "Para guionistas que empiezan",
+      "buttonText": "Empezar",
+      "features": [
+        "60 créditos diarios de actualización",
+        "2 proyectos de guion",
+        "Edición básica de guiones"
+      ]
+    },
+    "senior": {
+      "name": "Laper Senior",
+      "description": "Todo para dar vida a tu guion",
+      "buttonText": "Actualizar a Senior",
+      "features": [
+        "80 créditos diarios de actualización",
+        "+450 créditos bonus al mes",
+        "Funciones de edición completas",
+        "3 proyectos de guion"
+      ]
+    },
+    "master": {
+      "name": "Laper Master",
+      "description": "Libera todo el potencial de Laper",
+      "buttonText": "Actualizar a Master",
+      "features": [
+        "160 créditos diarios de actualización",
+        "+4.000 créditos bonus al mes",
+        "Proyectos de guion ilimitados",
+        "Storyboard desbloqueado",
+        "Colaboración multiusuario"
+      ]
+    }
+  },
+  "pricing": {
+    "title": "Precios",
+    "subtitle": "Durante la beta los precios pueden variar en cualquier momento."
+  },
+  "docs": {
+    "title": "Documentación",
+    "subtitle": "Todo lo que necesitas para escribir, colaborar y entregar más rápido.",
+    "sections": {
+      "gettingStarted": "Primeros pasos",
+      "screenplay": "Editor de guion",
+      "collaboration": "Colaboración",
+      "ai": "Asesores IA",
+      "export": "Exportación e integraciones"
+    }
+  },
+  "features": {
+    "title": "Funciones",
+    "subtitle": "Una plataforma del primer borrador al corte final."
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Perspectivas del sector y novedades del producto."
+  },
+  "app": {
+    "title": "Sala de guionistas",
+    "projects": "Proyectos",
+    "newProject": "Nuevo proyecto",
+    "signOut": "Cerrar sesión",
+    "editorPlaceholder": "INT. SALA DE GUIONISTAS - DÍA\n\nUn cursor parpadea en una página en blanco. La historia comienza aquí.",
+    "configureAuth": "Configura Supabase en .env.local para habilitar el inicio de sesión.",
+    "loginRequired": "Inicia sesión para abrir la aplicación."
+  },
+  "auth": {
+    "signingIn": "Iniciando sesión…"
+  },
+  "common": {
+    "backHome": "Volver al inicio"
+  }
+}

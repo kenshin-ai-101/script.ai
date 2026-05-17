@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Laper.ai — Marketing Site (Local Clone)
 
-## Getting Started
+Local development replica of the [Laper](https://laper.ai) marketing landing page, built with Next.js 16, React 19, Tailwind CSS v4, and Framer Motion.
 
-First, run the development server:
+## Quick start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) — redirects to `/en` (also `/zh`, `/es`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` → `.env.local` and add Supabase keys to enable Google login and protected `/app`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Stack (this repo)
 
-## Learn More
+| Layer | Choice |
+|-------|--------|
+| Framework | Next.js 16 (App Router) |
+| Styling | Tailwind CSS v4 + design tokens from laper.ai |
+| WebGL | Three.js fluid simulation (mouse-reactive background) |
+| Motion | Framer Motion |
+| Icons | Lucide React |
 
-To learn more about Next.js, take a look at the following resources:
+## Stack (production laper.ai — from reverse engineering)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Layer | Technology |
+|-------|------------|
+| Frontend | Vite + React SPA (code-split chunks) |
+| Styling | Tailwind CSS v4, Montserrat |
+| Realtime | Loro CRDT (WASM) |
+| Auth | Supabase (Google OAuth) |
+| Assets | Cloudflare Images, Cloudflare R2 |
+| Analytics | Google Analytics, Mixpanel, Datafa.st |
+| i18n | `/`, `/zh/`, `/es/` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+src/
+  app/[locale]/  # en | zh | es — home, pricing, docs, features, blog, app, legal
+  app/auth/      # OAuth callback
+  components/webgl/  # Fluid background (Three.js)
+  i18n/ + messages/  # Dictionaries
+  lib/supabase/      # Auth clients
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Parity vs laper.ai
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Module | Status |
+|--------|--------|
+| WebGL fluid background | ✓ `WebGLBackground` on home |
+| Supabase / Google login | ✓ wired (needs `.env.local`) |
+| App (editor shell) | ✓ `/[locale]/app` mock screenplay editor |
+| i18n (en / zh / es) | ✓ middleware + message files |
+| Pricing / docs / blog | ✓ localized sub-pages |
+
+Hero still uses the official watercolor **video** on top of the WebGL layer (matches marketing site). Production editor (Loro CRDT, full modules) is not ported — only a UI shell.

@@ -1,0 +1,163 @@
+{
+  "nav": {
+    "features": "Features",
+    "blog": "Blog",
+    "docs": "Docs",
+    "pricing": "Pricing",
+    "more": "More",
+    "login": "Login",
+    "getStarted": "Get started",
+    "app": "Open app"
+  },
+  "hero": {
+    "title": "From first draft to final cut.",
+    "titleAccent": "Humanity's last screenwriting tool — dedicated to the professionals who still believe this art is beyond AI's reach.",
+    "description": "A complete pre-production SaaS—real-time collaborative screenplay editor with full-script AI context, plus AI-derived scene breakdowns, storyboards, character bios, relationship graphs, posters, cast management, location scouting, and budgeting. One platform for your entire writers' room. Built to accelerate human storytelling.",
+    "termsPrefix": "By using Laper, you agree to our",
+    "terms": "Terms of Service",
+    "and": "and",
+    "privacy": "Privacy Policy"
+  },
+  "stayAhead": {
+    "title": "Stay Ahead",
+    "formats": {
+      "title": "Multiple Script Formats",
+      "description": "Features, shorts, or social videos—all your creative needs covered.",
+      "explore": "Explore"
+    },
+    "collab": {
+      "title": "Team Collaboration",
+      "description": "Work together in real-time—comment, review, and refine scripts together."
+    },
+    "advisors": {
+      "title": "Professional Script Advisors",
+      "description": "Choose from different advisor styles for professional creative guidance.",
+      "cta": "Advisors"
+    }
+  },
+  "modules": {
+    "advisorTeam": {
+      "label": "Laper - AI Script Advisor Team",
+      "title": "AI Script Advisor Team",
+      "description": "Multi-agent AI collaboration for full-process professional screenwriting guidance"
+    },
+    "writing": {
+      "label": "Laper - Real-time Collaborative Screenplay",
+      "title": "AI Writing Assistant",
+      "description": "AI-powered creative workspace for brainstorming, character development, and story analysis"
+    },
+    "relations": {
+      "label": "Laper - Character Relationships",
+      "title": "Character Relationships",
+      "description": "Visual relationship networks that reveal complex character dynamics at a glance"
+    },
+    "storyboard": {
+      "label": "Laper - Storyboard Management",
+      "title": "Storyboard Management",
+      "description": "Visual storyboard to plan every shot with precision",
+      "demo": "Demo"
+    },
+    "learnMore": "Learn more"
+  },
+  "whatsNew": {
+    "title": "What's new",
+    "more": "More"
+  },
+  "footer": {
+    "builtWith": "Built with",
+    "product": "Product",
+    "resources": "Resources",
+    "company": "Company",
+    "legal": "Legal",
+    "connect": "Connect",
+    "myWorks": "My Works",
+    "changelog": "Changelog",
+    "about": "About",
+    "credits": "Credits Policy",
+    "copyright": "All rights reserved."
+  },
+  "pricingShowcase": {
+    "title": "Pricing",
+    "subtitle": "Beta pricing—subject to change."
+  },
+  "creators": {
+    "title": "What creators are saying"
+  },
+  "plans": {
+    "priceLabelMonth": " / mo.",
+    "badgePopular": "Popular",
+    "upsellSenior": "Everything in Junior, plus:",
+    "upsellMaster": "Everything in Senior, plus:",
+    "junior": {
+      "name": "Junior",
+      "description": "For writers getting started",
+      "buttonText": "Get started",
+      "features": [
+        "60 daily refresh credits",
+        "2 script projects",
+        "Basic script editing"
+      ]
+    },
+    "senior": {
+      "name": "Laper Senior",
+      "description": "Everything to birth your script",
+      "buttonText": "Upgrade to Senior",
+      "features": [
+        "80 daily refresh credits",
+        "+450 monthly bonus credits",
+        "Complete editing features",
+        "3 script projects"
+      ]
+    },
+    "master": {
+      "name": "Laper Master",
+      "description": "Unleash Laper's full potential",
+      "buttonText": "Upgrade to Master",
+      "features": [
+        "160 daily refresh credits",
+        "+4,000 monthly bonus credits",
+        "Unlimited script projects",
+        "Storyboard drawing unlocked",
+        "Multi-user collaboration"
+      ]
+    }
+  },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Beta pricing—subject to change."
+  },
+  "docs": {
+    "title": "Documentation",
+    "subtitle": "Everything you need to write, collaborate, and ship faster.",
+    "sections": {
+      "gettingStarted": "Getting started",
+      "screenplay": "Screenplay editor",
+      "collaboration": "Collaboration",
+      "ai": "AI advisors",
+      "export": "Export & integrations"
+    }
+  },
+  "features": {
+    "title": "Features",
+    "subtitle": "One platform from first draft to final cut."
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Industry insights and product updates."
+  },
+  "app": {
+    "title": "Writers' room",
+    "projects": "Projects",
+    "newProject": "New project",
+    "signOut": "Sign out",
+    "editorPlaceholder": "INT. WRITERS' ROOM - DAY\n\nA cursor blinks on an empty page. The story begins here.",
+    "configureAuth": "Configure Supabase in .env.local to enable login.",
+    "loginRequired": "Please sign in to open the app."
+  },
+  "auth": {
+    "signingIn": "Signing in…"
+  },
+  "common": {
+    "backHome": "Back to home"
+  }
+}
