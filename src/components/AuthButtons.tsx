@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/Button";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { signInWithGoogle, signOut } from "@/lib/auth";
+import { signInWithGoogle } from "@/lib/auth";
 import { localePath } from "@/lib/paths";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export function AuthButtons() {
   const { dict, locale } = useDictionary();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -27,32 +28,23 @@ export function AuthButtons() {
 
   if (user) {
     return (
-      <>
-        <Link
-          href={localePath(locale, "app")}
-          className="hidden items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted sm:inline-flex"
-        >
-          {dict.nav.app}
-        </Link>
-        <Button variant="ghost" onClick={() => signOut()}>
-          {dict.app.signOut}
-        </Button>
-      </>
+      <Button
+        variant="prismatic"
+        className="!h-9 !px-4 !text-sm xl:!h-10 xl:!px-5"
+        onClick={() => router.push(localePath(locale, "app"))}
+      >
+        {dict.nav.open}
+      </Button>
     );
   }
 
   return (
-    <>
-      <Button
-        variant="ghost"
-        className="hidden sm:inline-flex"
-        onClick={() => signInWithGoogle(locale)}
-      >
-        {dict.nav.login}
-      </Button>
-      <Button onClick={() => signInWithGoogle(locale)}>
-        {dict.nav.getStarted}
-      </Button>
-    </>
+    <Button
+      variant="prismatic"
+      className="!h-9 !px-4 !text-sm xl:!h-10 xl:!px-5"
+      onClick={() => signInWithGoogle(locale)}
+    >
+      {dict.nav.open}
+    </Button>
   );
 }

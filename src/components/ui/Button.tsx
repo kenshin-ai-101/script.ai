@@ -20,10 +20,11 @@ type Variant =
 
 type Size = "small" | "medium" | "large";
 
+/** laper.ai `uf` — prismatic uses a lighter pulse so it reads on the green ray field */
 const GLOW: Record<string, string> = {
   primary: "color-mix(in srgb, var(--primary) 30%, transparent)",
-  prismatic: "color-mix(in srgb, var(--primary) 40%, transparent)",
-  foreground: "color-mix(in srgb, var(--foreground) 25%, transparent)",
+  prismatic: "color-mix(in srgb, var(--primary-foreground) 50%, transparent)",
+  foreground: "color-mix(in srgb, var(--background) 35%, transparent)",
 };
 
 const VARIANT_CLASS: Record<Variant, string> = {
@@ -47,24 +48,22 @@ const SIZE_CLASS: Record<Size, string> = {
 
 const INTERACTIVE: Variant[] = ["primary", "prismatic", "foreground"];
 
+/** laper.ai LiquidGlassEffect / PrismaticEffect — opacity + scale pulse on hover */
 function HoverGlow({
   active,
   glow,
-  x,
-  y,
 }: {
   active: boolean;
   glow: string;
-  x: number;
-  y: number;
 }) {
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute inset-0 rounded-2xl"
+      className="pointer-events-none absolute inset-0 z-[25] rounded-2xl"
+      initial={false}
       animate={{
-        opacity: active ? [0, 0.28, 0] : 0,
-        scale: active ? [1, 1.3, 1.55] : 1,
+        opacity: active ? [0, 0.22, 0] : 0,
+        scale: active ? [1, 1.3, 1.6] : 1,
       }}
       transition={{
         duration: 1.2,
@@ -72,28 +71,18 @@ function HoverGlow({
         ease: "easeOut",
       }}
       style={{
-        background: `radial-gradient(circle at ${x}% ${y}%, ${glow}, transparent 70%)`,
+        background: `radial-gradient(circle, ${glow}, transparent 70%)`,
       }}
     />
   );
 }
 
-function PrismaticLayers({
-  active,
-  x,
-  y,
-  loading,
-}: {
-  active: boolean;
-  x: number;
-  y: number;
-  loading?: boolean;
-}) {
+function PrismaticLayers({ loading }: { loading?: boolean }) {
   return (
     <>
       <span
         aria-hidden
-        className="absolute inset-0 rounded-2xl"
+        className="absolute inset-0 z-0 rounded-2xl"
         style={{
           background:
             "linear-gradient(135deg, var(--primary) 0%, var(--tech-green-dark) 50%, var(--tech-green) 100%)",
@@ -102,7 +91,7 @@ function PrismaticLayers({
       {!loading && (
         <span
           aria-hidden
-          className="absolute inset-0 overflow-hidden rounded-2xl"
+          className="absolute inset-0 z-[10] overflow-hidden rounded-2xl"
           style={{
             transform: "translateZ(0)",
             backfaceVisibility: "hidden",
@@ -111,40 +100,12 @@ function PrismaticLayers({
           }}
         >
           <Suspense fallback={null}>
-            <PrismaticBurst
-              mouse={[x / 100, y / 100]}
-              performanceMode="high"
-            />
+            <PrismaticBurst performanceMode="high" />
           </Suspense>
         </span>
       )}
-      <HoverGlow active={active} glow={GLOW.prismatic} x={50} y={50} />
     </>
   );
-}
-
-function PrimaryLayers({
-  active,
-  x,
-  y,
-}: {
-  active: boolean;
-  x: number;
-  y: number;
-}) {
-  return <HoverGlow active={active} glow={GLOW.primary} x={x} y={y} />;
-}
-
-function ForegroundLayers({
-  active,
-  x,
-  y,
-}: {
-  active: boolean;
-  x: number;
-  y: number;
-}) {
-  return <HoverGlow active={active} glow={GLOW.foreground} x={x} y={y} />;
 }
 
 export function Button({
@@ -155,6 +116,9 @@ export function Button({
   disabled,
   loading,
   style,
+  onMouseEnter,
+  onMouseLeave,
+  onMouseMove,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
@@ -162,52 +126,46 @@ export function Button({
   loading?: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
-  const [mouse, setMouse] = useState({ x: 50, y: 50 });
 
   const interactive = INTERACTIVE.includes(variant) && !disabled && !loading;
   const isPrismatic = variant === "prismatic";
   const isPrimary = variant === "primary";
   const isForeground = variant === "foreground";
+  const hasHoverFx = interactive && (isPrimary || isPrismatic || isForeground);
 
-  const trackMouse = useCallback(
+  const glowColor =
+    isPrismatic
+      ? GLOW.prismatic
+      : isPrimary
+        ? GLOW.primary
+        : GLOW.foreground;
+
+  const handleEnter = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      if (!interactive) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      setMouse({
-        x: ((e.clientX - rect.left) / rect.width) * 100,
-        y: ((e.clientY - rect.top) / rect.height) * 100,
-      });
+      if (hasHoverFx) setHovered(true);
+      onMouseEnter?.(e);
     },
-    [interactive],
+    [hasHoverFx, onMouseEnter],
   );
 
-  const shadowColor =
-    variant === "prismatic" ? GLOW.prismatic : variant === "primary" ? GLOW.primary : GLOW.foreground;
+  const handleLeave = useCallback(
+    (e: MouseEvent<HTMLButtonElement>) => {
+      if (hasHoverFx) setHovered(false);
+      onMouseLeave?.(e);
+    },
+    [hasHoverFx, onMouseLeave],
+  );
 
-  const motionProps =
-    interactive && (isPrimary || isPrismatic || isForeground)
-      ? {
-          whileHover: {
-            scale: 1.02,
-            boxShadow: `0 4px 16px ${shadowColor}`,
-          },
-          whileTap: { scale: 0.98 },
-          transition: { type: "spring" as const, stiffness: 400, damping: 20 },
-        }
-      : {};
-
-  const layers = isPrismatic ? (
-    <PrismaticLayers
-      active={hovered}
-      x={mouse.x}
-      y={mouse.y}
-      loading={loading}
-    />
-  ) : isPrimary ? (
-    <PrimaryLayers active={hovered} x={mouse.x} y={mouse.y} />
-  ) : isForeground ? (
-    <ForegroundLayers active={hovered} x={mouse.x} y={mouse.y} />
-  ) : null;
+  const motionProps = hasHoverFx
+    ? {
+        whileHover: {
+          scale: 1.02,
+          boxShadow: `0 4px 16px ${GLOW.primary}`,
+        },
+        whileTap: { scale: 0.98 },
+        transition: { type: "spring" as const, stiffness: 400, damping: 20 },
+      }
+    : {};
 
   return (
     <motion.button
@@ -215,14 +173,11 @@ export function Button({
       disabled={disabled || loading}
       className={`relative inline-flex items-center justify-center overflow-hidden rounded-2xl whitespace-nowrap transition-[background-color,box-shadow,transform,color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
       style={style}
-      onMouseMove={trackMouse}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        setMouse({ x: 50, y: 50 });
-      }}
       {...motionProps}
       {...(props as object)}
+      onMouseMove={onMouseMove}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
     >
       {loading && (
         <span
@@ -232,8 +187,9 @@ export function Button({
           <span className="laper-button-shine block h-full w-full" />
         </span>
       )}
-      {layers}
-      <span className="relative z-30">{children}</span>
+      {isPrismatic && <PrismaticLayers loading={loading} />}
+      {hasHoverFx && <HoverGlow active={hovered} glow={glowColor} />}
+      <span className="relative z-30 pointer-events-none">{children}</span>
     </motion.button>
   );
 }

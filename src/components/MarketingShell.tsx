@@ -2,7 +2,7 @@
 
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { WebGLBackground } from "@/components/webgl/WebGLBackground";
+import { PageWaves } from "@/components/waves/PageWaves";
 
 export function MarketingShell({
   children,
@@ -13,7 +13,7 @@ export function MarketingShell({
 }) {
   return (
     <>
-      {webgl && <WebGLBackground />}
+      {webgl && <PageWaves />}
       <div className={webgl ? "relative z-10" : ""}>
         <Header />
         <main>{children}</main>

@@ -8,13 +8,13 @@ import { PricingSection } from "@/components/PricingSection";
 import { CreatorsTestimonials } from "@/components/CreatorsTestimonials";
 import { WhatsNew } from "@/components/WhatsNew";
 import { Footer } from "@/components/Footer";
-import { WebGLBackground } from "@/components/webgl/WebGLBackground";
+import { PageWaves } from "@/components/waves/PageWaves";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
 
 export function HomePage() {
   return (
     <>
-      <WebGLBackground />
+      <PageWaves />
       <div className="relative z-10">
         <Header />
         <div className="pt-36" data-fast-scroll="scroll_to_hero">

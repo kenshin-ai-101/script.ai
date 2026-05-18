@@ -53,6 +53,14 @@ export function PrismaticBurst({
   const mouseSmoothRef = useRef<[number, number]>([0.5, 0.5]);
   const pausedRef = useRef(paused);
   const visibleRef = useRef(true);
+  const uniformsRef = useRef<{
+    uAnimType: { value: number };
+    uIntensity: { value: number };
+    uSpeed: { value: number };
+    uDistort: { value: number };
+    uRayCount: { value: number };
+    uNoiseAmount: { value: number };
+  } | null>(null);
 
   mouseTargetRef.current = mouse;
   pausedRef.current = paused;
@@ -115,6 +123,8 @@ export function PrismaticBurst({
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
     scene.add(mesh);
+
+    uniformsRef.current = uniforms;
 
     const resize = () => {
       const w = container.clientWidth || 1;
@@ -185,6 +195,7 @@ export function PrismaticBurst({
       mesh.geometry.dispose();
       gradientTexture.dispose();
       renderer.dispose();
+      uniformsRef.current = null;
     };
   }, [
     animationType,
@@ -197,6 +208,17 @@ export function PrismaticBurst({
     rayCount,
     speed,
   ]);
+
+  useEffect(() => {
+    const u = uniformsRef.current;
+    if (!u) return;
+    u.uAnimType.value = ANIM_TYPE[animationType];
+    u.uIntensity.value = intensity;
+    u.uSpeed.value = speed;
+    u.uDistort.value = distort;
+    u.uRayCount.value = rayCount;
+    u.uNoiseAmount.value = noiseAmount;
+  }, [animationType, distort, intensity, noiseAmount, rayCount, speed]);
 
   return (
     <div
