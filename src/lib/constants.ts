@@ -6,6 +6,20 @@ export const ASSETS = {
   heroVideo: "https://r2.laper.ai/laper-web-assets/bgv.mp4",
 } as const;
 
+/** AI Script Advisor Team showcase — local copies avoid imagedelivery 400 via /_next/image. */
+export const MODULE_DEMO_ASSETS = {
+  frameBackground: "/demo/landing-back-1.png",
+  bitterMoonPoster: "/demo/landing-poster.jpg",
+  characters: [
+    "/demo/landing-oscar.jpg",
+    "/demo/landing-mimi.jpg",
+    "/demo/landing-nigel.jpg",
+  ],
+} as const;
+
+/** Character accent colors for avatar gradients (production demo data). */
+export const MODULE_DEMO_CHARACTER_COLORS = ["#4f46e5", "#dc2626", "#059669"] as const;
+
 export const NAV_LINKS = [
   "Features",
   "Blog",

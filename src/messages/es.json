@@ -46,7 +46,91 @@
     "advisorTeam": {
       "label": "Laper - Equipo de asesores IA",
       "title": "Equipo de asesores de guion IA",
-      "description": "Colaboración multiagente para orientación profesional de guion de principio a fin"
+      "description": "Colaboración multiagente para orientación profesional de guion de principio a fin",
+      "link": "coreModules.module1.link",
+      "demo": {
+        "zoom": "55%",
+        "project": {
+          "title": "Bitter Moon",
+          "genres": ["Drama", "Romance", "Thriller"],
+          "description": "En un crucero a Estambul, una pareja británica conoce a un escritor estadounidense en silla de ruedas y a su enigmática esposa francesa. Mediante relatos confesionales, se despliega una historia de amor obsesivo y destrucción.",
+          "edit": "Editar proyecto"
+        },
+        "characters": {
+          "items": [
+            {
+              "name": "Oscar",
+              "meta": "Hombre · 45 años · Escritor",
+              "bio": "Un escritor estadounidense antes apasionado, ahora confinado a una silla de ruedas. Su amor obsesivo por Mimi los llevó a la mutua destrucción, pero sigue cautivo de su hechizo.",
+              "edit": "Editar personaje"
+            },
+            {
+              "name": "Mimi",
+              "meta": "Mujer · 32 años · Bailarina",
+              "bio": "Una bailarina francesa cuya belleza oculta una psique compleja. Pasa de ingénue inocente a seductora calculadora a medida que avanza la historia.",
+              "edit": "Editar personaje"
+            },
+            {
+              "name": "Nigel",
+              "meta": "Hombre · 38 años · Empresario",
+              "bio": "Un empresario británico que viaja con su esposa Fiona. Las confesiones de Oscar despiertan deseos que llevaba mucho reprimidos.",
+              "edit": "Editar personaje"
+            }
+          ]
+        },
+        "outline": {
+          "label": "Esquema",
+          "wordCount": "276 palabras",
+          "acts": [
+            {
+              "title": "Acto I - Encuentro",
+              "scenes": [
+                {
+                  "title": "1. Apertura",
+                  "description": "Nigel y Fiona en el crucero, matrimonio apagado"
+                },
+                {
+                  "title": "2. Conocer a Oscar",
+                  "description": "El escritor en silla de ruedas se acerca a Nigel"
+                }
+              ]
+            },
+            {
+              "title": "Acto II - Confesión",
+              "scenes": [
+                {
+                  "title": "3. Romance en París",
+                  "description": "Oscar relata cómo conoció a Mimi en París"
+                }
+              ]
+            }
+          ],
+          "more": "… +13 líneas más",
+          "edit": "Editar"
+        },
+        "beats": {
+          "items": [
+            {
+              "badge": "Beat",
+              "minutes": "3 min",
+              "duration": "0′ - 3′",
+              "title": "Imagen de apertura",
+              "description": "Un crucero de lujo navega por el Mediterráneo. Nigel y Fiona cenan en silencio elegante; su matrimonio se asfixia en silencio.",
+              "tags": ["Crucero", "Noche"],
+              "edit": "Editar"
+            },
+            {
+              "badge": "Beat",
+              "minutes": "6 min",
+              "duration": "12′ - 18′",
+              "title": "Catalizador",
+              "description": "Oscar acorrala a Nigel en la cubierta y empieza su confesión: «Déjame contarte sobre Mimi...» Comienza la seducción del relato.",
+              "tags": ["Cubierta", "Confesión"],
+              "edit": "Editar"
+            }
+          ]
+        }
+      }
     },
     "writing": {
       "label": "Laper - Guion colaborativo en tiempo real",

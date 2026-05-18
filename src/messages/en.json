@@ -46,7 +46,91 @@
     "advisorTeam": {
       "label": "Laper - AI Script Advisor Team",
       "title": "AI Script Advisor Team",
-      "description": "Multi-agent AI collaboration for full-process professional screenwriting guidance"
+      "description": "Multi-agent AI collaboration for full-process professional screenwriting guidance",
+      "link": "coreModules.module1.link",
+      "demo": {
+        "zoom": "55%",
+        "project": {
+          "title": "Bitter Moon",
+          "genres": ["Drama", "Romance", "Thriller"],
+          "description": "On a cruise to Istanbul, a British couple encounters an American writer in a wheelchair and his enigmatic French wife. Through confessional storytelling, a tale of obsessive love and destruction unfolds.",
+          "edit": "Edit project"
+        },
+        "characters": {
+          "items": [
+            {
+              "name": "Oscar",
+              "meta": "Male · 45 y/o · Writer",
+              "bio": "A once-passionate American writer now confined to a wheelchair. His obsessive love for Mimi led to their mutual destruction, yet he remains captive to her spell.",
+              "edit": "Edit character"
+            },
+            {
+              "name": "Mimi",
+              "meta": "Female · 32 y/o · Dancer",
+              "bio": "A French dancer whose beauty masks a complex psyche. She transforms from innocent ingénue to calculating seductress as the story unfolds.",
+              "edit": "Edit character"
+            },
+            {
+              "name": "Nigel",
+              "meta": "Male · 38 y/o · Businessman",
+              "bio": "A proper British businessman traveling with his wife Fiona. Oscar's confessions awaken desires he has long suppressed.",
+              "edit": "Edit character"
+            }
+          ]
+        },
+        "outline": {
+          "label": "Outline",
+          "wordCount": "276 words",
+          "acts": [
+            {
+              "title": "Act I - Encounter",
+              "scenes": [
+                {
+                  "title": "1. Opening",
+                  "description": "Nigel and Fiona on the cruise, stale marriage"
+                },
+                {
+                  "title": "2. Meeting Oscar",
+                  "description": "The wheelchair-bound writer approaches Nigel"
+                }
+              ]
+            },
+            {
+              "title": "Act II - Confession",
+              "scenes": [
+                {
+                  "title": "3. Paris Romance",
+                  "description": "Oscar recounts meeting Mimi in Paris"
+                }
+              ]
+            }
+          ],
+          "more": "… +13 more lines",
+          "edit": "Edit"
+        },
+        "beats": {
+          "items": [
+            {
+              "badge": "Beat",
+              "minutes": "3 min",
+              "duration": "0′ - 3′",
+              "title": "Opening Image",
+              "description": "A luxury cruise ship glides through Mediterranean waters. Nigel and Fiona dine in elegant silence, their marriage quietly suffocating.",
+              "tags": ["Cruise Ship", "Night"],
+              "edit": "Edit"
+            },
+            {
+              "badge": "Beat",
+              "minutes": "6 min",
+              "duration": "12′ - 18′",
+              "title": "Catalyst",
+              "description": "Oscar corners Nigel on deck and begins his confession: \"Let me tell you about Mimi...\" The seduction of storytelling begins.",
+              "tags": ["Deck", "Confession"],
+              "edit": "Edit"
+            }
+          ]
+        }
+      }
     },
     "writing": {
       "label": "Laper - Real-time Collaborative Screenplay",

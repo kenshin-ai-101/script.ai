@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { AdvisorTeamDemo } from "@/components/AdvisorTeamDemo";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
 
@@ -57,88 +58,32 @@ function ModuleSection({
   );
 }
 
-function AdvisorDemo() {
-  const characters = [
-    {
-      name: "Oscar",
-      meta: "Male · 45 y/o · Writer",
-      bio: "A once-passionate American writer now confined to a wheelchair.",
-    },
-    {
-      name: "Mimi",
-      meta: "Female · 32 y/o · Dancer",
-      bio: "A French dancer whose beauty masks a complex psyche.",
-    },
-    {
-      name: "Nigel",
-      meta: "Male · 38 y/o · Businessman",
-      bio: "A proper British businessman traveling with his wife.",
-    },
-  ];
+function AdvisorTeamSection() {
+  const { dict } = useDictionary();
 
   return (
-    <div className="grid gap-0 md:grid-cols-[1fr_1.2fr]">
-      <div className="border-b border-border p-4 md:border-b-0 md:border-r">
-        <div className="mb-2 flex flex-wrap gap-1.5">
-          {["Drama", "Romance", "Thriller"].map((g) => (
-            <span
-              key={g}
-              className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground"
-            >
-              {g}
-            </span>
-          ))}
-        </div>
-        <h4 className="font-semibold">Bitter Moon</h4>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          On a cruise to Istanbul, a British couple encounters an American writer
-          in a wheelchair and his enigmatic French wife…
+    <motion.section
+      {...fadeUp}
+      className="flex flex-col items-center gap-10 md:flex-row md:gap-8"
+    >
+      <div className="w-full md:w-[30%]">
+        <h3 className="text-xl font-normal leading-snug tracking-[-1.25%] text-foreground md:text-2xl">
+          {dict.modules.advisorTeam.title}
+        </h3>
+        <p className="mt-3 text-sm font-normal leading-normal tracking-[0.5%] text-muted-foreground md:text-base">
+          {dict.modules.advisorTeam.description}
         </p>
-        <div className="mt-4 space-y-2">
-          {characters.map((c) => (
-            <div
-              key={c.name}
-              className="rounded-lg border border-border bg-background p-2.5"
-            >
-              <p className="text-sm font-medium">{c.name}</p>
-              <p className="text-[10px] text-muted-foreground">{c.meta}</p>
-              <p className="mt-1 text-[10px] text-foreground/70">{c.bio}</p>
-            </div>
-          ))}
-        </div>
+        <button
+          type="button"
+          className="mt-6 font-mono text-sm font-semibold tracking-tight text-[var(--tech-green-dark)] transition-colors hover:text-tech-green md:text-base"
+        >
+          {dict.modules.advisorTeam.link} →
+        </button>
       </div>
-      <div className="p-4">
-        <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span>Outline</span>
-          <span>276 words · 55%</span>
-        </div>
-        <div className="space-y-2 text-xs">
-          <p className="font-medium text-foreground">Act I - Encounter</p>
-          <p className="text-muted-foreground">1. Opening — Nigel and Fiona on the cruise</p>
-          <p className="text-muted-foreground">2. Meeting Oscar — The wheelchair-bound writer</p>
-          <p className="font-medium text-foreground mt-2">Act II - Confession</p>
-          <p className="text-muted-foreground">3. Paris Romance — Oscar recounts meeting Mimi</p>
-          <p className="text-muted-foreground/60">… +13 more lines</p>
-        </div>
-        <div className="mt-4 space-y-2">
-          {[
-            { title: "Opening Image", time: "0′ - 3′", loc: "Cruise Ship · Night" },
-            { title: "Catalyst", time: "12′ - 18′", loc: "Deck · Confession" },
-          ].map((beat) => (
-            <div
-              key={beat.title}
-              className="rounded-lg border border-border bg-muted/50 p-2.5"
-            >
-              <div className="flex justify-between text-[10px] text-muted-foreground">
-                <span>Beat · {beat.time}</span>
-              </div>
-              <p className="mt-1 text-sm font-medium">{beat.title}</p>
-              <p className="text-[10px] text-muted-foreground">{beat.loc}</p>
-            </div>
-          ))}
-        </div>
+      <div className="w-full md:w-[70%]">
+        <AdvisorTeamDemo />
       </div>
-    </div>
+    </motion.section>
   );
 }
 
@@ -241,13 +186,7 @@ export function CoreModules() {
   return (
     <section>
       <MarketingContainer className="space-y-20 md:space-y-24">
-        <ModuleSection
-          title={dict.modules.advisorTeam.title}
-          description={dict.modules.advisorTeam.description}
-          label={dict.modules.advisorTeam.label}
-        >
-          <AdvisorDemo />
-        </ModuleSection>
+        <AdvisorTeamSection />
 
         <ModuleSection
           title={dict.modules.writing.title}

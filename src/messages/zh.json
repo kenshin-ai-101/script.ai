@@ -46,7 +46,91 @@
     "advisorTeam": {
       "label": "Laper - AI 剧本顾问团队",
       "title": "AI 剧本顾问团队",
-      "description": "多智能体协作，提供全流程专业编剧指导"
+      "description": "多智能体协作，提供全流程专业编剧指导",
+      "link": "coreModules.module1.link",
+      "demo": {
+        "zoom": "55%",
+        "project": {
+          "title": "苦月亮",
+          "genres": ["剧情", "爱情", "惊悚"],
+          "description": "前往伊斯坦布尔的游轮上，一对英国夫妇遇见了一位坐轮椅的美国作家和他神秘的法国妻子。通过忏悔式的讲述，一段关于痴迷与毁灭的爱情故事徐徐展开。",
+          "edit": "编辑项目"
+        },
+        "characters": {
+          "items": [
+            {
+              "name": "Oscar",
+              "meta": "男 · 45 岁 · 作家",
+              "bio": "曾经充满激情的美国作家，如今困于轮椅。他对 Mimi 的痴迷之爱导致了彼此的毁灭，却仍无法摆脱她的魔咒。",
+              "edit": "编辑角色"
+            },
+            {
+              "name": "Mimi",
+              "meta": "女 · 32 岁 · 舞者",
+              "bio": "美貌之下藏着复杂心理的法国舞者。随着故事推进，她从天真少女蜕变为精于算计的诱惑者。",
+              "edit": "编辑角色"
+            },
+            {
+              "name": "Nigel",
+              "meta": "男 · 38 岁 · 商人",
+              "bio": "与妻子 Fiona 同行的英国绅士。Oscar 的忏悔唤醒了他长期压抑的欲望。",
+              "edit": "编辑角色"
+            }
+          ]
+        },
+        "outline": {
+          "label": "大纲",
+          "wordCount": "276 字",
+          "acts": [
+            {
+              "title": "第一幕 - 相遇",
+              "scenes": [
+                {
+                  "title": "1. 开场",
+                  "description": "Nigel 与 Fiona 在游轮上，婚姻日渐冷淡"
+                },
+                {
+                  "title": "2. 遇见 Oscar",
+                  "description": "坐轮椅的作家主动接近 Nigel"
+                }
+              ]
+            },
+            {
+              "title": "第二幕 - 忏悔",
+              "scenes": [
+                {
+                  "title": "3. 巴黎之恋",
+                  "description": "Oscar 讲述在巴黎遇见 Mimi 的往事"
+                }
+              ]
+            }
+          ],
+          "more": "… 还有 13 行",
+          "edit": "编辑"
+        },
+        "beats": {
+          "items": [
+            {
+              "badge": "节拍",
+              "minutes": "3 min",
+              "duration": "0′ - 3′",
+              "title": "开场画面",
+              "description": "豪华游轮行驶在地中海上。Nigel 与 Fiona 在优雅沉默中用餐，婚姻在无声中窒息。",
+              "tags": ["游轮", "夜晚"],
+              "edit": "编辑"
+            },
+            {
+              "badge": "节拍",
+              "minutes": "6 min",
+              "duration": "12′ - 18′",
+              "title": "催化剂",
+              "description": "Oscar 在甲板上拦住 Nigel，开始他的忏悔：「让我告诉你 Mimi 的故事……」讲故事的诱惑就此开始。",
+              "tags": ["甲板", "忏悔"],
+              "edit": "编辑"
+            }
+          ]
+        }
+      }
     },
     "writing": {
       "label": "Laper - 实时协作编剧",
