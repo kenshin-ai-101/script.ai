@@ -33,11 +33,14 @@ function ContentTypePreview() {
   );
 }
 
+const TAG_CLASS: Record<string, string> = {
+  important: "bg-destructive/15 text-destructive",
+  suggestion: "bg-amber-500/15 text-amber-700",
+};
+
 function CollabPreview() {
-  const comments = [
-    { user: "Alex Chen", time: "2h", tag: "Important", content: "Love this emotional beat—maybe strengthen the protagonist's inner voice?", tagClass: "bg-destructive/15 text-destructive" },
-    { user: "Sarah Kim", time: "5h", tag: "Suggestion", content: "Transitions could flow better here. Try a montage?", tagClass: "bg-amber-500/15 text-amber-700" },
-  ];
+  const { dict } = useDictionary();
+  const comments = dict.stayAhead.collab.preview.comments;
 
   return (
     <div className="absolute top-1/2 left-1/2 w-80 -translate-x-1/2 -translate-y-1/2 space-y-3">
@@ -63,7 +66,7 @@ function CollabPreview() {
                 />
                 <span className="text-xs leading-none text-muted-foreground">{c.user}</span>
               </div>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${c.tagClass}`}>{c.tag}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${TAG_CLASS[c.variant]}`}>{c.tag}</span>
             </div>
             <p className="px-4 pb-2 text-sm leading-relaxed text-foreground">{c.content}</p>
           </div>
@@ -74,12 +77,8 @@ function CollabPreview() {
 }
 
 function AdvisorPreview() {
-  const labels: Record<(typeof ADVISORS)[number], string> = {
-    hollywood: "Hollywood Writer",
-    classical: "Classical Narrative",
-    hero: "Hero's Journey",
-    nolan: "Nolan Style",
-  };
+  const { dict } = useDictionary();
+  const labels = dict.stayAhead.advisors.preview;
 
   return (
     <div className="absolute top-1/2 left-1/2 w-80 -translate-x-1/2 -translate-y-1/2">

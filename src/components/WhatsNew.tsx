@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { HIGHLIGHTS } from "@/lib/constants";
+import { getLatestChangelog } from "@/lib/changelog";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
 import { localePath } from "@/lib/paths";
 
 export function WhatsNew() {
   const { dict, locale } = useDictionary();
+  const entries = getLatestChangelog(4);
 
   return (
     <section id="whats-new">
@@ -19,14 +20,19 @@ export function WhatsNew() {
           viewport={{ once: true }}
           className="mb-4 text-xl font-normal leading-snug tracking-[-1.25%] text-foreground md:mb-6 md:text-2xl"
         >
-          {dict.whatsNew.title}
+          {dict.changelog.title}
         </motion.h2>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-          {HIGHLIGHTS.map((post, i) => (
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="grid grid-cols-1 gap-3 md:grid-cols-4"
+        >
+          {entries.map((entry, i) => (
             <Link
-              key={post.slug}
-              href={localePath(locale, `recent-highlights/${post.slug}`)}
+              key={entry.slug}
+              href={localePath(locale, `changelog/${entry.slug}`)}
               className="block"
             >
               <motion.div
@@ -39,21 +45,21 @@ export function WhatsNew() {
                 <div className="flex h-full flex-col justify-between gap-3 p-4 md:gap-0 md:p-5">
                   <div className="flex items-center gap-2 md:gap-3">
                     <span className="inline-flex items-center justify-center rounded-full border border-muted-foreground px-2 py-1 text-xs font-normal leading-none tracking-[1%] text-muted-foreground md:px-2.5 md:text-sm">
-                      {post.version}
+                      v{entry.version}
                     </span>
                     <span className="text-xs font-normal leading-normal tracking-[0.52%] text-muted-foreground md:text-base">
-                      {post.date}
+                      {entry.date}
                     </span>
                   </div>
                   <p className="text-sm font-normal leading-normal tracking-[0.5%] text-foreground md:text-base">
-                    {post.title}
+                    {entry.title}
                   </p>
                 </div>
                 <div className="pointer-events-none absolute inset-0 rounded border border-transparent transition-colors group-hover:border-primary/20" />
               </motion.div>
             </Link>
           ))}
-        </div>
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0 }}
@@ -63,10 +69,10 @@ export function WhatsNew() {
           className="mt-6 text-center md:mt-8"
         >
           <Link
-            href={localePath(locale, "blog")}
+            href={localePath(locale, "changelog")}
             className="text-sm font-normal leading-normal tracking-[0.51%] text-primary transition-colors hover:text-chart-4 md:text-base"
           >
-            {dict.whatsNew.more}
+            {dict.changelog.viewMore}
           </Link>
         </motion.div>
       </MarketingContainer>

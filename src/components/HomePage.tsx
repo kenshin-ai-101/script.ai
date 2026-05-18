@@ -7,6 +7,9 @@ import { CoreModules } from "@/components/CoreModules";
 import { PricingSection } from "@/components/PricingSection";
 import { CreatorsTestimonials } from "@/components/CreatorsTestimonials";
 import { WhatsNew } from "@/components/WhatsNew";
+import { JoinUsSection } from "@/components/JoinUsSection";
+import { RecentHighlights } from "@/components/RecentHighlights";
+import { TryLaperCta } from "@/components/TryLaperCta";
 import { Footer } from "@/components/Footer";
 import { PageWaves } from "@/components/waves/PageWaves";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
@@ -28,6 +31,9 @@ export function HomePage() {
           <PricingSection />
           <CreatorsTestimonials />
           <WhatsNew />
+          <JoinUsSection />
+          <RecentHighlights />
+          <TryLaperCta />
         </main>
         <Footer />
       </div>

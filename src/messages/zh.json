@@ -1,79 +1,103 @@
 {
   "nav": {
-    "features": "功能",
+    "features": "核心优势",
     "blog": "博客",
-    "docs": "文档",
-    "pricing": "定价",
+    "docs": "Docs",
+    "pricing": "价格",
     "more": "更多",
     "open": "打开",
     "login": "登录",
-    "getStarted": "开始使用",
+    "getStarted": "开始",
     "app": "打开应用"
   },
   "hero": {
-    "title": "从初稿到终剪。",
-    "titleAccent": "人类最后的编剧工具——献给那些仍相信这门艺术超越 AI 的专业人士。",
-    "description": "完整的前期制作 SaaS——具备全剧本 AI 上下文的实时协作编剧编辑器，以及 AI 生成的场景分解、分镜、角色小传、关系图、海报、选角、勘景与预算。一个平台承载整个编剧室，为人类叙事加速。",
-    "termsPrefix": "使用 Laper 即表示您同意我们的",
+    "title": "Laper — 从灵感乍现，到最终成片。",
+    "titleAccent": "人类最后一款剧本编辑器，献给那些仍相信 AI 无法胜任这项艺术的专业人员。",
+    "description": "提供完整的影视幕后工作流 SaaS 系统——实时协作剧本编辑器配全剧本 AI 上下文，AI 一键生成人物小传、关系图谱、海报、角色画像、分场分镜，到 AI 美术设计、演员表管理、勘景管理、预算管理，涵盖前期幕后工作的所有专业设施。让创作团队在统一平台高效协作。一切只为加速人类剧作与影像艺术发展进程。",
+    "termsPrefix": "使用即表示同意",
     "terms": "服务条款",
     "and": "和",
     "privacy": "隐私政策"
   },
   "stayAhead": {
-    "title": "保持领先",
+    "title": "保持创作前沿",
     "formats": {
-      "title": "多种剧本格式",
-      "description": "长片、短片或短视频——满足一切创作需求。",
+      "title": "多种剧本类型",
+      "description": "从电影长片、电影短片到短视频故事,支持多种创作类型。",
       "explore": "探索",
       "items": {
-        "filmLong": "长片",
-        "filmShort": "短片",
+        "filmLong": "电影长片",
+        "filmShort": "电影短片",
         "vlog": "短视频故事",
-        "animatedVideo": "动画视频"
+        "animatedVideo": "漫绘视频"
       }
     },
     "collab": {
-      "title": "团队协作",
-      "description": "实时协作——一起评论、审阅并打磨剧本。"
+      "title": "团队协同创作",
+      "description": "与创意团队实时协作,评论、反馈、共同打磨剧本。",
+      "preview": {
+        "comments": [
+          {
+            "user": "李明",
+            "time": "2h",
+            "tag": "重要",
+            "variant": "important",
+            "content": "这个节拍的情感转折很棒,建议加强主角的内心独白。"
+          },
+          {
+            "user": "王芳",
+            "time": "5h",
+            "tag": "建议",
+            "variant": "suggestion",
+            "content": "场次转换可以更流畅一些,考虑用蒙太奇手法。"
+          }
+        ]
+      }
     },
     "advisors": {
       "title": "专业剧本顾问",
-      "description": "选择不同风格的顾问，获得专业创作指导。",
-      "cta": "顾问"
+      "description": "选择不同风格的剧本顾问,获得专业的创作指导。",
+      "cta": "顾问",
+      "preview": {
+        "hollywood": "好莱坞编剧",
+        "classical": "古典叙事",
+        "hero": "英雄之旅",
+        "nolan": "诺兰风格"
+      }
     }
   },
   "modules": {
     "advisorTeam": {
-      "label": "Laper - AI 剧本顾问团队",
-      "title": "AI 剧本顾问团队",
-      "description": "多智能体协作，提供全流程专业编剧指导",
+      "label": "Laper - AI Script Advisor Team",
+      "title": "AI 剧本顾问团",
+      "description": "多 AI Agent 协作，专业剧本创作全流程顾问",
       "link": "coreModules.module1.link",
       "demo": {
         "zoom": "55%",
         "project": {
-          "title": "苦月亮",
-          "genres": ["剧情", "爱情", "惊悚"],
-          "description": "前往伊斯坦布尔的游轮上，一对英国夫妇遇见了一位坐轮椅的美国作家和他神秘的法国妻子。通过忏悔式的讲述，一段关于痴迷与毁灭的爱情故事徐徐展开。",
+          "title": "Bitter Moon",
+          "genres": ["Drama", "Romance", "Thriller"],
+          "description": "On a cruise to Istanbul, a British couple encounters an American writer in a wheelchair and his enigmatic French wife. Through confessional storytelling, a tale of obsessive love and destruction unfolds.",
           "edit": "编辑项目"
         },
         "characters": {
           "items": [
             {
               "name": "Oscar",
-              "meta": "男 · 45 岁 · 作家",
-              "bio": "曾经充满激情的美国作家，如今困于轮椅。他对 Mimi 的痴迷之爱导致了彼此的毁灭，却仍无法摆脱她的魔咒。",
+              "meta": "男 · 45 岁 · Writer",
+              "bio": "A once-passionate American writer now confined to a wheelchair. His obsessive love for Mimi led to their mutual destruction, yet he remains captive to her spell.",
               "edit": "编辑角色"
             },
             {
               "name": "Mimi",
-              "meta": "女 · 32 岁 · 舞者",
-              "bio": "美貌之下藏着复杂心理的法国舞者。随着故事推进，她从天真少女蜕变为精于算计的诱惑者。",
+              "meta": "女 · 32 岁 · Dancer",
+              "bio": "A French dancer whose beauty masks a complex psyche. She transforms from innocent ingénue to calculating seductress as the story unfolds.",
               "edit": "编辑角色"
             },
             {
               "name": "Nigel",
-              "meta": "男 · 38 岁 · 商人",
-              "bio": "与妻子 Fiona 同行的英国绅士。Oscar 的忏悔唤醒了他长期压抑的欲望。",
+              "meta": "男 · 38 岁 · Businessman",
+              "bio": "A proper British businessman traveling with his wife Fiona. Oscar's confessions awaken desires he has long suppressed.",
               "edit": "编辑角色"
             }
           ]
@@ -83,49 +107,49 @@
           "wordCount": "276 字",
           "acts": [
             {
-              "title": "第一幕 - 相遇",
+              "title": "Act I - Encounter",
               "scenes": [
                 {
-                  "title": "1. 开场",
-                  "description": "Nigel 与 Fiona 在游轮上，婚姻日渐冷淡"
+                  "title": "1. Opening",
+                  "description": "Nigel and Fiona on the cruise, stale marriage"
                 },
                 {
-                  "title": "2. 遇见 Oscar",
-                  "description": "坐轮椅的作家主动接近 Nigel"
+                  "title": "2. Meeting Oscar",
+                  "description": "The wheelchair-bound writer approaches Nigel"
                 }
               ]
             },
             {
-              "title": "第二幕 - 忏悔",
+              "title": "Act II - Confession",
               "scenes": [
                 {
-                  "title": "3. 巴黎之恋",
-                  "description": "Oscar 讲述在巴黎遇见 Mimi 的往事"
+                  "title": "3. Paris Romance",
+                  "description": "Oscar recounts meeting Mimi in Paris"
                 }
               ]
             }
           ],
-          "more": "… 还有 13 行",
+          "more": "... 还有 13 行",
           "edit": "编辑"
         },
         "beats": {
           "items": [
             {
               "badge": "节拍",
-              "minutes": "3 min",
+              "minutes": "3 分钟",
               "duration": "0′ - 3′",
-              "title": "开场画面",
-              "description": "豪华游轮行驶在地中海上。Nigel 与 Fiona 在优雅沉默中用餐，婚姻在无声中窒息。",
-              "tags": ["游轮", "夜晚"],
+              "title": "Opening Image",
+              "description": "A luxury cruise ship glides through Mediterranean waters. Nigel and Fiona dine in elegant silence, their marriage quietly suffocating.",
+              "tags": ["Cruise Ship", "Night"],
               "edit": "编辑"
             },
             {
               "badge": "节拍",
-              "minutes": "6 min",
+              "minutes": "6 分钟",
               "duration": "12′ - 18′",
-              "title": "催化剂",
-              "description": "Oscar 在甲板上拦住 Nigel，开始他的忏悔：「让我告诉你 Mimi 的故事……」讲故事的诱惑就此开始。",
-              "tags": ["甲板", "忏悔"],
+              "title": "Catalyst",
+              "description": "Oscar corners Nigel on deck and begins his confession: \"Let me tell you about Mimi...\" The seduction of storytelling begins.",
+              "tags": ["Deck", "Confession"],
               "edit": "编辑"
             }
           ]
@@ -133,14 +157,14 @@
       }
     },
     "writing": {
-      "label": "Laper - 实时协作编剧",
+      "label": "Laper - Real-time Collaborative Screenplay",
       "title": "AI 写作助手",
-      "description": "AI 驱动的创作工作区，用于头脑风暴、角色开发与故事分析",
+      "description": "AI 驱动的创意工作区, 头脑风暴、角色开发与故事分析",
       "link": "coreModules.module2.link",
       "demo": {
-        "writers": "2 位编剧",
-        "pageScene": "第 1 页 · 第 1 场",
-        "crdtSynced": "CRDT 已同步",
+        "writers": "2 writers",
+        "pageScene": "Page 1·Scene 1",
+        "crdtSynced": "CRDT synced",
         "lines": [
           {
             "type": "scene",
@@ -200,13 +224,13 @@
       }
     },
     "relations": {
-      "label": "Laper - 人物关系",
-      "title": "人物关系",
-      "description": "可视化关系网络，一眼看清复杂的人物动态",
+      "label": "Laper - Character Relationships",
+      "title": "人物关系管理",
+      "description": "可视化人物关系网络，直观展示角色之间的复杂关系",
       "link": "coreModules.module3.link",
       "demo": {
-        "networkLabel": "关系网络",
-        "relationsCount": "3 条关系",
+        "networkLabel": "Relation Network",
+        "relationsCount": "3 Relations",
         "edges": [
           { "from": 0, "to": 1, "label": "Obsession" },
           { "from": 1, "to": 2, "label": "Seduction" },
@@ -215,42 +239,42 @@
         "characters": [
           {
             "name": "Oscar",
-            "meta": "Male · 45 · Writer · Protagonist",
-            "scenes": "8 Scenes",
-            "lines": "42 Lines",
+            "meta": "Male · 45岁 · Writer · Protagonist",
+            "scenes": "8场",
+            "lines": "42句",
             "bio": "A once-passionate American writer now confined to a wheelchair.",
-            "generate": "Generate",
-            "edit": "Edit"
+            "generate": "生成形象",
+            "edit": "编辑"
           },
           {
             "name": "Mimi",
-            "meta": "Female · 32 · Dancer · Femme Fatale",
-            "scenes": "8 Scenes",
-            "lines": "42 Lines",
+            "meta": "Female · 32岁 · Dancer · Femme Fatale",
+            "scenes": "8场",
+            "lines": "42句",
             "bio": "A French dancer whose beauty masks a complex psyche.",
-            "generate": "Generate",
-            "edit": "Edit"
+            "generate": "生成形象",
+            "edit": "编辑"
           },
           {
             "name": "Nigel",
-            "meta": "Male · 38 · Businessman · Observer",
-            "scenes": "8 Scenes",
-            "lines": "42 Lines",
+            "meta": "Male · 38岁 · Businessman · Observer",
+            "scenes": "8场",
+            "lines": "42句",
             "bio": "A proper British businessman traveling with his wife.",
-            "generate": "Generate",
-            "edit": "Edit"
+            "generate": "生成形象",
+            "edit": "编辑"
           }
         ]
       }
     },
     "storyboard": {
-      "label": "Laper - 分镜管理",
+      "label": "Laper - Storyboard Management",
       "title": "分镜管理",
-      "description": "可视化分镜，精准规划每一个镜头",
+      "description": "可视化分镜板，轻松规划每一个镜头",
       "link": "演示",
       "demo": {
         "sceneHeader": "Scene 01 - EXT. CRUISE SHIP DECK - NIGHT",
-        "shotsCount": "8 个镜头",
+        "shotsCount": "8 Shots",
         "shots": [
           {
             "id": "1",
@@ -299,37 +323,76 @@
   },
   "whatsNew": {
     "title": "最新动态",
-    "more": "更多"
+    "more": "更多 →"
+  },
+  "changelog": {
+    "title": "更新日志",
+    "viewMore": "更新 →",
+    "indexSubtitle": "产品更新与版本说明。"
+  },
+  "joinUs": {
+    "title": "我们是一支纯粹远程工作的团队，甚至没有合影过。但我们共享着同一个使命——用技术重新定义剧本创作。",
+    "btnText": "加入",
+    "showcase": {
+      "transcription": "转写",
+      "minutes": "纪要",
+      "settings": "Settings02",
+      "ai": "AI",
+      "serviceNotice": "腾讯元宝提供服务。体验更多能力 ↗",
+      "intelligentVersion": "智能优化版",
+      "chapter": "章节",
+      "speaker": "发言人",
+      "topic": "主题",
+      "recordingFree": "智能录制现已免费开放。",
+      "askAi": "询问 AI 助手...",
+      "more": "更多",
+      "minutesGenerating": "正在生成会议纪要...",
+      "minutesProcessing": "AI 正在处理对话内容",
+      "aiPlaceholder": "询问本次会议的任何问题——摘要、待办或后续跟进。",
+      "settingsLanguage": "自动检测语言",
+      "settingsSpeakerLabels": "显示发言人标签",
+      "settingsAutoChapter": "自动生成章节",
+      "settingsSmartSummary": "保存时生成智能摘要"
+    }
+  },
+  "recentHighlights": {
+    "title": "最新动态",
+    "viewMore": "更多 →",
+    "indexSubtitle": "行业洞察与 Laper 团队故事。"
+  },
+  "cta": {
+    "title": "立即试用 Laper"
   },
   "footer": {
     "builtWith": "构建于",
     "product": "产品",
+    "featuresLink": "产品特性",
     "resources": "资源",
     "company": "公司",
     "legal": "法律",
-    "connect": "联系",
+    "connect": "连接",
     "myWorks": "我的作品",
     "changelog": "更新日志",
     "about": "关于",
-    "credits": "积分政策",
+    "credits": "积分协议",
     "copyright": "保留所有权利。"
   },
   "pricingShowcase": {
-    "title": "定价与套餐",
-    "subtitle": "公测期间价格可能随时调整。"
+    "title": "定价与计划",
+    "subtitle": "内测期间，我们的价格随时发生变化。"
   },
   "creators": {
-    "title": "创作者怎么说"
+    "title": "What creators are saying"
   },
   "plans": {
     "priceLabelMonth": " / 月",
-    "badgePopular": "热门",
-    "upsellSenior": "包含 Junior 全部功能，另加：",
-    "upsellMaster": "包含 Senior 全部功能，另加：",
+    "badgePopular": "流行",
+    "upsellSenior": "Junior 的全部内容, 以及:",
+    "upsellMaster": "Senior 的全部内容, 以及:",
     "junior": {
       "name": "Junior",
-      "description": "适合入门的编剧",
-      "buttonText": "开始使用",
+      "description": "适合入门用户",
+      "buttonText": "当前方案",
       "features": [
         "每日 60 刷新积分",
         "2 个剧本项目",
@@ -338,31 +401,31 @@
     },
     "senior": {
       "name": "Laper Senior",
-      "description": "让剧本完整落地的全部能力",
-      "buttonText": "升级至 Senior",
+      "description": "剧本诞生所需的一切",
+      "buttonText": "升级到 Senior",
       "features": [
         "每日 80 刷新积分",
-        "每月 +450 奖励积分",
-        "完整编辑功能",
+        "+450 月度奖励积分",
+        "完整的编辑功能",
         "3 个剧本项目"
       ]
     },
     "master": {
       "name": "Laper Master",
-      "description": "释放 Laper 的全部潜力",
-      "buttonText": "升级至 Master",
+      "description": "释放 Laper 全部潜力",
+      "buttonText": "升级到 Master",
       "features": [
         "每日 160 刷新积分",
-        "每月 +4,000 奖励积分",
+        "+4,000 月度奖励积分",
         "无限剧本项目",
-        "分镜绘制解锁",
+        "解锁分镜绘板功能",
         "多人协作"
       ]
     }
   },
   "pricing": {
-    "title": "定价",
-    "subtitle": "公测期间价格可能随时调整。"
+    "title": "定价与计划",
+    "subtitle": "内测期间，我们的价格随时发生变化。"
   },
   "docs": {
     "title": "文档",
@@ -376,12 +439,12 @@
     }
   },
   "features": {
-    "title": "功能",
+    "title": "产品特性",
     "subtitle": "从初稿到终剪，一个平台搞定。"
   },
   "blog": {
-    "title": "博客",
-    "subtitle": "行业洞察与产品更新。"
+    "title": "Laper 博客",
+    "subtitle": "剧本创作技巧、产品更新与行业洞察"
   },
   "app": {
     "title": "编剧室",

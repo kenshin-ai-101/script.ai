@@ -25,6 +25,8 @@
 }
 
 @theme inline {
+  /* laper.ai marketing display scale (CTA hero title) */
+  --text-display-xl: 7.5rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

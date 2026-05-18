@@ -34,12 +34,36 @@
     },
     "collab": {
       "title": "Team Collaboration",
-      "description": "Work together in real-time—comment, review, and refine scripts together."
+      "description": "Work together in real-time—comment, review, and refine scripts together.",
+      "preview": {
+        "comments": [
+          {
+            "user": "Alex Chen",
+            "time": "2h",
+            "tag": "Important",
+            "variant": "important",
+            "content": "Love this emotional beat—maybe strengthen the protagonist's inner voice?"
+          },
+          {
+            "user": "Sarah Kim",
+            "time": "5h",
+            "tag": "Suggestion",
+            "variant": "suggestion",
+            "content": "Transitions could flow better here. Try a montage?"
+          }
+        ]
+      }
     },
     "advisors": {
       "title": "Professional Script Advisors",
       "description": "Choose from different advisor styles for professional creative guidance.",
-      "cta": "Advisors"
+      "cta": "Advisors",
+      "preview": {
+        "hollywood": "Hollywood Writer",
+        "classical": "Classical Narrative",
+        "hero": "Hero's Journey",
+        "nolan": "Nolan Style"
+      }
     }
   },
   "modules": {
@@ -301,8 +325,47 @@
     "title": "What's new",
     "more": "More"
   },
+  "changelog": {
+    "title": "What's New",
+    "viewMore": "More",
+    "indexSubtitle": "Product updates and release notes."
+  },
+  "joinUs": {
+    "title": "We're a fully remote team—we've never even taken a group photo. But we share one mission: redefine screenwriting with technology.",
+    "btnText": "Join",
+    "showcase": {
+      "transcription": "Transcription",
+      "minutes": "Minutes",
+      "settings": "Settings02",
+      "ai": "AI",
+      "serviceNotice": "Tencent Yuanbao provides services. Experience more capabilities ↗",
+      "intelligentVersion": "Intelligent Optimized Version",
+      "chapter": "Chapter",
+      "speaker": "Speaker",
+      "topic": "Topic",
+      "recordingFree": "Intelligent recording is free now.",
+      "askAi": "Ask AI Assistant...",
+      "more": "More",
+      "minutesGenerating": "Minutes are being generated...",
+      "minutesProcessing": "AI is processing the conversation content",
+      "aiPlaceholder": "Ask anything about this meeting — summaries, action items, or follow-ups.",
+      "settingsLanguage": "Auto-detect language",
+      "settingsSpeakerLabels": "Show speaker labels",
+      "settingsAutoChapter": "Auto-generate chapters",
+      "settingsSmartSummary": "Smart summary on save"
+    }
+  },
+  "recentHighlights": {
+    "title": "What's new",
+    "viewMore": "More",
+    "indexSubtitle": "Industry insights and stories from the Laper team."
+  },
+  "cta": {
+    "title": "Try Laper Now"
+  },
   "footer": {
     "builtWith": "Built with",
+    "featuresLink": "Features",
     "product": "Product",
     "resources": "Resources",
     "company": "Company",

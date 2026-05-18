@@ -34,12 +34,36 @@
     },
     "collab": {
       "title": "Colaboración en equipo",
-      "description": "Trabajen juntos en tiempo real: comenten, revisen y refinen guiones."
+      "description": "Trabajen juntos en tiempo real: comenten, revisen y refinen guiones.",
+      "preview": {
+        "comments": [
+          {
+            "user": "Alex Chen",
+            "time": "2h",
+            "tag": "Importante",
+            "variant": "important",
+            "content": "Me encanta este momento emocional—¿quizá reforzar la voz interior del protagonista?"
+          },
+          {
+            "user": "Sarah Kim",
+            "time": "5h",
+            "tag": "Sugerencia",
+            "variant": "suggestion",
+            "content": "Las transiciones podrían fluir mejor aquí. ¿Probar un montaje?"
+          }
+        ]
+      }
     },
     "advisors": {
       "title": "Asesores profesionales",
       "description": "Elige distintos estilos de asesoría para orientación creativa profesional.",
-      "cta": "Asesores"
+      "cta": "Asesores",
+      "preview": {
+        "hollywood": "Guionista de Hollywood",
+        "classical": "Narrativa clásica",
+        "hero": "Viaje del héroe",
+        "nolan": "Estilo Nolan"
+      }
     }
   },
   "modules": {
@@ -301,8 +325,47 @@
     "title": "Novedades",
     "more": "Más"
   },
+  "changelog": {
+    "title": "Novedades",
+    "viewMore": "Más",
+    "indexSubtitle": "Actualizaciones del producto y notas de versión."
+  },
+  "joinUs": {
+    "title": "Somos un equipo totalmente remoto: nunca nos hemos sacado una foto juntos. Pero compartimos una misión: redefinir el guion con tecnología.",
+    "btnText": "Únete",
+    "showcase": {
+      "transcription": "Transcripción",
+      "minutes": "Actas",
+      "settings": "Settings02",
+      "ai": "AI",
+      "serviceNotice": "Tencent Yuanbao presta el servicio. Descubre más capacidades ↗",
+      "intelligentVersion": "Versión optimizada inteligente",
+      "chapter": "Capítulo",
+      "speaker": "Orador",
+      "topic": "Tema",
+      "recordingFree": "La grabación inteligente es gratis por ahora.",
+      "askAi": "Preguntar al asistente de IA...",
+      "more": "Más",
+      "minutesGenerating": "Generando actas...",
+      "minutesProcessing": "La IA está procesando el contenido de la conversación",
+      "aiPlaceholder": "Pregunta lo que quieras sobre esta reunión: resúmenes, tareas o seguimientos.",
+      "settingsLanguage": "Detectar idioma automáticamente",
+      "settingsSpeakerLabels": "Mostrar etiquetas de orador",
+      "settingsAutoChapter": "Generar capítulos automáticamente",
+      "settingsSmartSummary": "Resumen inteligente al guardar"
+    }
+  },
+  "recentHighlights": {
+    "title": "Novedades",
+    "viewMore": "Más",
+    "indexSubtitle": "Perspectivas del sector e historias del equipo Laper."
+  },
+  "cta": {
+    "title": "Prueba Laper ahora"
+  },
   "footer": {
     "builtWith": "Construido con",
+    "featuresLink": "Características",
     "product": "Producto",
     "resources": "Recursos",
     "company": "Empresa",
