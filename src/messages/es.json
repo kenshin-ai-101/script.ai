@@ -135,18 +135,165 @@
     "writing": {
       "label": "Laper - Guion colaborativo en tiempo real",
       "title": "Asistente de escritura IA",
-      "description": "Espacio creativo con IA para lluvia de ideas, desarrollo de personajes y análisis narrativo"
+      "description": "Espacio creativo con IA para lluvia de ideas, desarrollo de personajes y análisis narrativo",
+      "link": "coreModules.module2.link",
+      "demo": {
+        "writers": "2 guionistas",
+        "pageScene": "Página 1 · Escena 1",
+        "crdtSynced": "CRDT sincronizado",
+        "lines": [
+          {
+            "type": "scene",
+            "text": "INT. CRUISE SHIP DECK - NIGHT"
+          },
+          {
+            "type": "action",
+            "text": "Moonlight spills across the empty deck. OSCAR sits in his wheelchair, staring at the sea."
+          },
+          {
+            "type": "character",
+            "text": "OSCAR"
+          },
+          {
+            "type": "dialogue",
+            "text": "Do you believe in fate, Nigel?"
+          },
+          {
+            "type": "character",
+            "text": "NIGEL"
+          },
+          {
+            "type": "dialogue",
+            "text": "I believe in coincidence. Fate is just coincidence with better PR.",
+            "caret": "primary"
+          },
+          {
+            "type": "action",
+            "text": "Oscar laughs bitterly, wheeling closer to the railing."
+          },
+          {
+            "type": "character",
+            "text": "OSCAR"
+          },
+          {
+            "type": "dialogue",
+            "text": "Let me tell you about Mimi. The night we met, I thought I'd found paradise."
+          },
+          {
+            "type": "character",
+            "text": "NIGEL"
+          },
+          {
+            "type": "dialogue",
+            "text": "And now?"
+          },
+          {
+            "type": "character",
+            "text": "OSCAR"
+          },
+          {
+            "type": "dialogue",
+            "text": "Now I know paradise was just the anteroom to hell.",
+            "caret": "amber"
+          }
+        ]
+      }
     },
     "relations": {
       "label": "Laper - Relaciones entre personajes",
       "title": "Relaciones entre personajes",
-      "description": "Redes visuales que revelan dinámicas complejas de un vistazo"
+      "description": "Redes visuales que revelan dinámicas complejas de un vistazo",
+      "link": "coreModules.module3.link",
+      "demo": {
+        "networkLabel": "Relation Network",
+        "relationsCount": "3 Relations",
+        "edges": [
+          { "from": 0, "to": 1, "label": "Obsession" },
+          { "from": 1, "to": 2, "label": "Seduction" },
+          { "from": 0, "to": 2, "label": "Confession" }
+        ],
+        "characters": [
+          {
+            "name": "Oscar",
+            "meta": "Male · 45 · Writer · Protagonist",
+            "scenes": "8 Scenes",
+            "lines": "42 Lines",
+            "bio": "A once-passionate American writer now confined to a wheelchair.",
+            "generate": "Generate",
+            "edit": "Edit"
+          },
+          {
+            "name": "Mimi",
+            "meta": "Female · 32 · Dancer · Femme Fatale",
+            "scenes": "8 Scenes",
+            "lines": "42 Lines",
+            "bio": "A French dancer whose beauty masks a complex psyche.",
+            "generate": "Generate",
+            "edit": "Edit"
+          },
+          {
+            "name": "Nigel",
+            "meta": "Male · 38 · Businessman · Observer",
+            "scenes": "8 Scenes",
+            "lines": "42 Lines",
+            "bio": "A proper British businessman traveling with his wife.",
+            "generate": "Generate",
+            "edit": "Edit"
+          }
+        ]
+      }
     },
     "storyboard": {
       "label": "Laper - Gestión de storyboard",
       "title": "Gestión de storyboard",
       "description": "Storyboard visual para planificar cada plano con precisión",
-      "demo": "Demo"
+      "link": "Demo",
+      "demo": {
+        "sceneHeader": "Scene 01 - EXT. CRUISE SHIP DECK - NIGHT",
+        "shotsCount": "8 Shots",
+        "shots": [
+          {
+            "id": "1",
+            "size": "WS",
+            "description": "Cruise ship glides through moonlit waters"
+          },
+          {
+            "id": "2",
+            "size": "MS",
+            "description": "Oscar in wheelchair on deck"
+          },
+          {
+            "id": "3",
+            "size": "CU",
+            "description": "Oscar's intense gaze as he speaks"
+          },
+          {
+            "id": "4",
+            "size": "MCU",
+            "description": "Nigel listening, uncomfortable"
+          },
+          {
+            "id": "5",
+            "size": "ECU",
+            "description": "Mimi's eyes watching from shadows"
+          },
+          {
+            "id": "6",
+            "size": "MS",
+            "description": "Oscar and Nigel in conversation"
+          },
+          {
+            "id": "7",
+            "size": "WS",
+            "description": "The couple dances in dining hall"
+          },
+          {
+            "id": "8",
+            "size": "CU",
+            "description": "Mimi's seductive smile"
+          }
+        ]
+      }
     },
     "learnMore": "Saber más"
   },

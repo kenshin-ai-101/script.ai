@@ -9,6 +9,10 @@ export const ASSETS = {
 /** AI Script Advisor Team showcase — local copies avoid imagedelivery 400 via /_next/image. */
 export const MODULE_DEMO_ASSETS = {
   frameBackground: "/demo/landing-back-1.png",
+  writingFrameBackground: "/demo/landing-back-2.png",
+  relationsFrameBackground: "/demo/landing-back-3.png",
+  storyboardFrameBackground: "/demo/landing-back-4.png",
+  paperBackground: "/demo/paper-background.png",
   bitterMoonPoster: "/demo/landing-poster.jpg",
   characters: [
     "/demo/landing-oscar.jpg",
