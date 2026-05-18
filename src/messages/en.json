@@ -24,7 +24,13 @@
     "formats": {
       "title": "Multiple Script Formats",
       "description": "Features, shorts, or social videos—all your creative needs covered.",
-      "explore": "Explore"
+      "explore": "Explore",
+      "items": {
+        "filmLong": "Feature Film",
+        "filmShort": "Short Film",
+        "vlog": "Short-form Story",
+        "animatedVideo": "Animated Video"
+      }
     },
     "collab": {
       "title": "Team Collaboration",

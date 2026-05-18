@@ -59,7 +59,7 @@ function HoverGlow({
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute inset-0 z-[25] rounded-2xl"
+      className="pointer-events-none absolute inset-0 z-[25] rounded-full"
       initial={false}
       animate={{
         opacity: active ? [0, 0.22, 0] : 0,
@@ -82,7 +82,7 @@ function PrismaticLayers({ loading }: { loading?: boolean }) {
     <>
       <span
         aria-hidden
-        className="absolute inset-0 z-0 rounded-2xl"
+        className="absolute inset-0 z-0 rounded-full"
         style={{
           background:
             "linear-gradient(135deg, var(--primary) 0%, var(--tech-green-dark) 50%, var(--tech-green) 100%)",
@@ -91,7 +91,7 @@ function PrismaticLayers({ loading }: { loading?: boolean }) {
       {!loading && (
         <span
           aria-hidden
-          className="absolute inset-0 z-[10] overflow-hidden rounded-2xl"
+          className="absolute inset-0 z-[10] overflow-hidden rounded-full"
           style={{
             transform: "translateZ(0)",
             backfaceVisibility: "hidden",
@@ -171,7 +171,7 @@ export function Button({
     <motion.button
       type="button"
       disabled={disabled || loading}
-      className={`relative inline-flex items-center justify-center overflow-hidden rounded-2xl whitespace-nowrap transition-[background-color,box-shadow,transform,color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
+      className={`relative inline-flex items-center justify-center overflow-hidden rounded-full whitespace-nowrap transition-[background-color,box-shadow,transform,color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
       style={style}
       {...motionProps}
       {...(props as object)}
@@ -182,7 +182,7 @@ export function Button({
       {loading && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-2xl"
+          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full"
         >
           <span className="laper-button-shine block h-full w-full" />
         </span>

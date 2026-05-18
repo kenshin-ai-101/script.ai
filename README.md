@@ -19,7 +19,8 @@ Copy `.env.example` → `.env.local` and add Supabase keys to enable Google logi
 |-------|--------|
 | Framework | Next.js 16 (App Router) |
 | Styling | Tailwind CSS v4 + design tokens from laper.ai |
-| WebGL | Three.js fluid simulation (mouse-reactive background) |
+| Background | Canvas waves (vertical lines + mouse interaction) |
+| WebGL (buttons) | Three.js prismatic burst on CTA buttons |
 | Motion | Framer Motion |
 | Icons | Lucide React |
 
@@ -41,7 +42,7 @@ Copy `.env.example` → `.env.local` and add Supabase keys to enable Google logi
 src/
   app/[locale]/  # en | zh | es — home, pricing, docs, features, blog, app, legal
   app/auth/      # OAuth callback
-  components/webgl/  # Fluid background (Three.js)
+  components/waves/  # Page background (canvas)
   i18n/ + messages/  # Dictionaries
   lib/supabase/      # Auth clients
 ```
@@ -50,10 +51,10 @@ src/
 
 | Module | Status |
 |--------|--------|
-| WebGL fluid background | ✓ `WebGLBackground` on home |
+| Waves page background | ✓ `PageWaves` on home |
 | Supabase / Google login | ✓ wired (needs `.env.local`) |
 | App (editor shell) | ✓ `/[locale]/app` mock screenplay editor |
 | i18n (en / zh / es) | ✓ middleware + message files |
 | Pricing / docs / blog | ✓ localized sub-pages |
 
-Hero still uses the official watercolor **video** on top of the WebGL layer (matches marketing site). Production editor (Loro CRDT, full modules) is not ported — only a UI shell.
+Hero still uses the official watercolor **video** over the waves layer (matches marketing site). Production editor (Loro CRDT, full modules) is not ported — only a UI shell.

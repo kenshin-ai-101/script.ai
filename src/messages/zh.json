@@ -24,7 +24,13 @@
     "formats": {
       "title": "多种剧本格式",
       "description": "长片、短片或短视频——满足一切创作需求。",
-      "explore": "探索"
+      "explore": "探索",
+      "items": {
+        "filmLong": "长片",
+        "filmShort": "短片",
+        "vlog": "短视频故事",
+        "animatedVideo": "动画视频"
+      }
     },
     "collab": {
       "title": "团队协作",

@@ -6,15 +6,15 @@ import { PageWaves } from "@/components/waves/PageWaves";
 
 export function MarketingShell({
   children,
-  webgl = false,
+  waves = false,
 }: {
   children: React.ReactNode;
-  webgl?: boolean;
+  waves?: boolean;
 }) {
   return (
     <>
-      {webgl && <PageWaves />}
-      <div className={webgl ? "relative z-10" : ""}>
+      {waves && <PageWaves />}
+      <div className={waves ? "relative z-10" : ""}>
         <Header />
         <main>{children}</main>
         <Footer />

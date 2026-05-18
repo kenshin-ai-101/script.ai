@@ -8,9 +8,8 @@ import {
 } from "react";
 import { PerlinNoise } from "./PerlinNoise";
 
-/** laper.ai landing `IDt` */
+/** Landing config `DDt` from laper.ai `index-*.js` */
 export const LAPER_WAVES_DEFAULTS = {
-  /** Canvas 2D cannot parse CSS color-mix; matches light theme on laper.ai */
   lineColor: "rgba(0, 0, 0, 0.04)",
   backgroundColor: "transparent",
   waveSpeedX: 0.05,
@@ -38,6 +37,20 @@ export type WavesConfig = {
   maxCursorMove?: number;
 };
 
+type WavesRuntimeConfig = {
+  lineColor: string;
+  backgroundColor: string;
+  waveSpeedX: number;
+  waveSpeedY: number;
+  waveAmpX: number;
+  waveAmpY: number;
+  xGap: number;
+  yGap: number;
+  friction: number;
+  tension: number;
+  maxCursorMove: number;
+};
+
 type GridPoint = {
   x: number;
   y: number;
@@ -58,24 +71,43 @@ type CursorState = {
   set: boolean;
 };
 
-function project(
-  p: GridPoint,
+type Bounds = { width: number; height: number; left: number; top: number };
+
+/** Port of official `R($, G)` */
+function projectPoint(
+  point: GridPoint,
   includeCursor: boolean,
 ): { x: number; y: number } {
-  const x = p.x + p.wave.x + (includeCursor ? p.cursor.x : 0);
-  const y = p.y + p.wave.y + (includeCursor ? p.cursor.y : 0);
+  const x = point.x + point.wave.x + (includeCursor ? point.cursor.x : 0);
+  const y = point.y + point.wave.y + (includeCursor ? point.cursor.y : 0);
   return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
 }
 
+/**
+ * Faithful port of laper.ai `nS` (Waves) — vertical line grid, Perlin idle motion,
+ * mouse velocity push with spring physics. Canvas backing store = CSS px (no DPR).
+ */
 export function WavesBackground({
   className = "",
   style,
-  ...config
+  lineColor = LAPER_WAVES_DEFAULTS.lineColor,
+  backgroundColor = LAPER_WAVES_DEFAULTS.backgroundColor,
+  waveSpeedX = LAPER_WAVES_DEFAULTS.waveSpeedX,
+  waveSpeedY = LAPER_WAVES_DEFAULTS.waveSpeedY,
+  waveAmpX = LAPER_WAVES_DEFAULTS.waveAmpX,
+  waveAmpY = LAPER_WAVES_DEFAULTS.waveAmpY,
+  xGap = LAPER_WAVES_DEFAULTS.xGap,
+  yGap = LAPER_WAVES_DEFAULTS.yGap,
+  friction = LAPER_WAVES_DEFAULTS.friction,
+  tension = LAPER_WAVES_DEFAULTS.tension,
+  maxCursorMove = LAPER_WAVES_DEFAULTS.maxCursorMove,
+  ...rest
 }: WavesConfig & HTMLAttributes<HTMLDivElement>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const boundsRef = useRef({ width: 0, height: 0, left: 0, top: 0 });
+  const boundsRef = useRef<Bounds>({ width: 0, height: 0, left: 0, top: 0 });
   const gridRef = useRef<GridPoint[][]>([]);
+  const noiseRef = useRef(new PerlinNoise(Math.random()));
   const cursorRef = useRef<CursorState>({
     x: -10,
     y: 0,
@@ -88,13 +120,38 @@ export function WavesBackground({
     a: 0,
     set: false,
   });
-  const noiseRef = useRef(new PerlinNoise(Math.random()));
-  const configRef = useRef({ ...LAPER_WAVES_DEFAULTS, ...config });
+  const configRef = useRef<WavesRuntimeConfig>({
+    ...LAPER_WAVES_DEFAULTS,
+  });
   const rafRef = useRef(0);
 
   useEffect(() => {
-    configRef.current = { ...LAPER_WAVES_DEFAULTS, ...config };
-  }, [config]);
+    configRef.current = {
+      lineColor,
+      backgroundColor,
+      waveSpeedX,
+      waveSpeedY,
+      waveAmpX,
+      waveAmpY,
+      xGap,
+      yGap,
+      friction,
+      tension,
+      maxCursorMove,
+    };
+  }, [
+    lineColor,
+    backgroundColor,
+    waveSpeedX,
+    waveSpeedY,
+    waveAmpX,
+    waveAmpY,
+    xGap,
+    yGap,
+    friction,
+    tension,
+    maxCursorMove,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -112,26 +169,24 @@ export function WavesBackground({
         left: rect.left,
         top: rect.top,
       };
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = boundsRef.current.width;
+      canvas.height = boundsRef.current.height;
     };
 
     const buildGrid = () => {
       const { width, height } = boundsRef.current;
-      const { xGap, yGap } = configRef.current;
+      const { xGap: gx, yGap: gy } = configRef.current;
       const gridW = width + 200;
       const gridH = height + 30;
-      const cols = Math.ceil(gridW / xGap);
-      const rows = Math.ceil(gridH / yGap);
-      const offsetX = (width - xGap * cols) / 2;
-      const offsetY = (height - yGap * rows) / 2;
+      const cols = Math.ceil(gridW / gx);
+      const rows = Math.ceil(gridH / gy);
+      const offsetX = (width - gx * cols) / 2;
+      const offsetY = (height - gy * rows) / 2;
 
       gridRef.current = Array.from({ length: cols + 1 }, (_, col) =>
         Array.from({ length: rows + 1 }, (_, row) => ({
-          x: offsetX + xGap * col,
-          y: offsetY + yGap * row,
+          x: offsetX + gx * col,
+          y: offsetY + gy * row,
           wave: { x: 0, y: 0 },
           cursor: { x: 0, y: 0, vx: 0, vy: 0 },
         })),
@@ -163,11 +218,11 @@ export function WavesBackground({
       buildGrid();
     };
 
-    const tick = (time: number) => {
+    const updatePhysics = (time: number) => {
       const c = cursorRef.current;
       const cfg = configRef.current;
       const grid = gridRef.current;
-      const rootEl = rootRef.current;
+      const noise = noiseRef.current;
 
       c.sx += 0.1 * (c.x - c.sx);
       c.sy += 0.1 * (c.y - c.sy);
@@ -181,19 +236,17 @@ export function WavesBackground({
       c.ly = c.y;
       c.a = Math.atan2(dy, dx);
 
-      if (rootEl) {
-        rootEl.style.setProperty("--x", `${c.sx}px`);
-        rootEl.style.setProperty("--y", `${c.sy}px`);
-      }
+      root.style.setProperty("--x", `${c.sx}px`);
+      root.style.setProperty("--y", `${c.sy}px`);
 
-      const noise = noiseRef.current;
       grid.forEach((column) => {
         column.forEach((point) => {
           const angle =
+            12 *
             noise.perlin2(
               0.002 * (point.x + time * cfg.waveSpeedX),
               0.0015 * (point.y + time * cfg.waveSpeedY),
-            ) * 12;
+            );
           point.wave.x = Math.cos(angle) * cfg.waveAmpX;
           point.wave.y = Math.sin(angle) * cfg.waveAmpY;
 
@@ -206,9 +259,9 @@ export function WavesBackground({
             const falloff = 1 - len / influence;
             const push = Math.cos(len * 0.001) * falloff;
             point.cursor.vx +=
-              Math.cos(c.a) * push * influence * c.vs * 0.000065;
+              Math.cos(c.a) * push * influence * c.vs * 65e-5;
             point.cursor.vy +=
-              Math.sin(c.a) * push * influence * c.vs * 0.000065;
+              Math.sin(c.a) * push * influence * c.vs * 65e-5;
           }
 
           point.cursor.vx += (0 - point.cursor.x) * cfg.tension;
@@ -227,29 +280,40 @@ export function WavesBackground({
           );
         });
       });
+    };
 
+    const draw = () => {
       const { width, height } = boundsRef.current;
+      const grid = gridRef.current;
+      const cfg = configRef.current;
+
       ctx.clearRect(0, 0, width, height);
       ctx.beginPath();
       ctx.strokeStyle = cfg.lineColor;
-      ctx.lineWidth = 1;
 
       grid.forEach((column) => {
-        let from = project(column[0]!, false);
-        ctx.moveTo(from.x, from.y);
+        let current = projectPoint(column[0]!, false);
+        ctx.moveTo(current.x, current.y);
         column.forEach((point, rowIndex) => {
           const isLast = rowIndex === column.length - 1;
-          const current = project(point, !isLast);
-          const next = project(
+          current = projectPoint(point, !isLast);
+          const next = projectPoint(
             column[rowIndex + 1] ?? column[column.length - 1]!,
             !isLast,
           );
           ctx.lineTo(current.x, current.y);
-          if (isLast) ctx.moveTo(next.x, next.y);
+          if (isLast) {
+            ctx.moveTo(next.x, next.y);
+          }
         });
       });
 
       ctx.stroke();
+    };
+
+    const tick = (time: number) => {
+      updatePhysics(time);
+      draw();
       rafRef.current = requestAnimationFrame(tick);
     };
 
@@ -257,7 +321,7 @@ export function WavesBackground({
     rafRef.current = requestAnimationFrame(tick);
     window.addEventListener("resize", layout);
     window.addEventListener("mousemove", onMove);
-    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: false });
 
     return () => {
       cancelAnimationFrame(rafRef.current);
@@ -270,22 +334,20 @@ export function WavesBackground({
   return (
     <div
       ref={rootRef}
+      {...rest}
       className={`absolute top-0 left-0 h-full w-full overflow-hidden ${className}`}
-      style={{
-        backgroundColor: config.backgroundColor ?? LAPER_WAVES_DEFAULTS.backgroundColor,
-        ...style,
-      }}
+      style={{ backgroundColor, ...style }}
       aria-hidden
     >
       <div
-        className="absolute top-0 left-0 h-2 w-2 rounded-full bg-foreground/80 opacity-60 mix-blend-multiply"
+        className="absolute top-0 left-0 rounded-full bg-foreground"
         style={
           {
+            width: "0.5rem",
+            height: "0.5rem",
             transform:
               "translate3d(calc(var(--x) - 50%), calc(var(--y) - 50%), 0)",
             willChange: "transform",
-            "--x": "50%",
-            "--y": "50%",
           } as CSSProperties
         }
       />

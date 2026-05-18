@@ -5,15 +5,12 @@ import { useDictionary } from "@/i18n/dictionary-context";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
 import { SectionHeading } from "@/components/layout/SectionHeading";
 
-const CONTENT_TYPES = ["filmLong", "filmShort", "vlog"] as const;
+const CONTENT_TYPES = ["filmLong", "filmShort", "vlog", "animatedVideo"] as const;
 const ADVISORS = ["hollywood", "classical", "hero", "nolan"] as const;
 
 function ContentTypePreview() {
-  const labels: Record<(typeof CONTENT_TYPES)[number], string> = {
-    filmLong: "Feature Film",
-    filmShort: "Short Film",
-    vlog: "Short-form Story",
-  };
+  const { dict } = useDictionary();
+  const labels = dict.stayAhead.formats.items;
 
   return (
     <div className="absolute top-1/2 left-1/2 w-80 -translate-x-1/2 -translate-y-1/2">

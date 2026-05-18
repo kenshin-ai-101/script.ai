@@ -24,7 +24,13 @@
     "formats": {
       "title": "Múltiples formatos de guion",
       "description": "Largometrajes, cortos o videos sociales: todas tus necesidades creativas.",
-      "explore": "Explorar"
+      "explore": "Explorar",
+      "items": {
+        "filmLong": "Largometraje",
+        "filmShort": "Cortometraje",
+        "vlog": "Historia en formato corto",
+        "animatedVideo": "Video animado"
+      }
     },
     "collab": {
       "title": "Colaboración en equipo",
