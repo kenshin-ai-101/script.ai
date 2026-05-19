@@ -89,8 +89,7 @@ export function Footer() {
               href={localePath(locale)}
               className="flex items-center gap-2"
             >
-              <Logo size={24} className="shrink-0" />
-              <span className="font-semibold">Laper</span>
+              <Logo size={24} className="shrink-0" showWordmark />
             </Link>
           </div>
 

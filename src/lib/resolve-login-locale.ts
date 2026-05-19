@@ -1,4 +1,5 @@
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
+import { stripLocalePrefix } from "@/lib/paths";
 
 /** Locale for `/login` — matches production login i18n routing. */
 export function resolveLoginLocale(options: {
@@ -11,9 +12,12 @@ export function resolveLoginLocale(options: {
   }
 
   if (options.nextPath?.startsWith("/")) {
-    const segment = options.nextPath.split("/").filter(Boolean)[0];
-    if (segment && isLocale(segment)) {
-      return segment;
+    const normalized = stripLocalePrefix(options.nextPath);
+    if (normalized !== options.nextPath) {
+      const segment = options.nextPath.split("/").filter(Boolean)[0];
+      if (segment && isLocale(segment)) {
+        return segment;
+      }
     }
   }
 

@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Globe } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { localeOptions, locales, type Locale } from "@/i18n/config";
 import { useDictionary } from "@/i18n/dictionary-context";
 
 export function LocaleSwitcher() {
   const { locale } = useDictionary();
-  const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -26,10 +25,8 @@ export function LocaleSwitcher() {
   }, []);
 
   const switchLocale = (next: Locale) => {
-    const segments = pathname.split("/");
-    segments[1] = next;
     document.cookie = `NEXT_LOCALE=${next};path=/;max-age=31536000`;
-    router.push(segments.join("/") || `/${next}`);
+    router.refresh();
     setOpen(false);
   };
 

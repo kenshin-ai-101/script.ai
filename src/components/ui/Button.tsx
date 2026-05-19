@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  Suspense,
   useCallback,
   useState,
   type ButtonHTMLAttributes,
   type MouseEvent,
 } from "react";
 import { motion } from "framer-motion";
-import { PrismaticBurst } from "@/components/ui/prismatic/PrismaticBurstLazy";
+import { PrismaticBurst } from "@/components/ui/prismatic/PrismaticBurst";
+import { LAPER_PRISMATIC_DEFAULTS } from "@/components/ui/prismatic/constants";
 
 type Variant =
   | "primary"
@@ -20,10 +20,10 @@ type Variant =
 
 type Size = "small" | "medium" | "large";
 
-/** laper.ai `uf` — prismatic uses a lighter pulse so it reads on the green ray field */
+/** laper.ai `Fd` — hover glow mixes (from production LiquidGlassEffect / Button) */
 const GLOW: Record<string, string> = {
   primary: "color-mix(in srgb, var(--primary) 30%, transparent)",
-  prismatic: "color-mix(in srgb, var(--primary-foreground) 50%, transparent)",
+  prismatic: "color-mix(in srgb, var(--primary) 40%, transparent)",
   foreground: "color-mix(in srgb, var(--background) 35%, transparent)",
 };
 
@@ -59,7 +59,7 @@ function HoverGlow({
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute inset-0 z-[25] rounded-full"
+      className="pointer-events-none absolute inset-0 z-[25] rounded-2xl"
       initial={false}
       animate={{
         opacity: active ? [0, 0.22, 0] : 0,
@@ -77,12 +77,18 @@ function HoverGlow({
   );
 }
 
-function PrismaticLayers({ loading }: { loading?: boolean }) {
+function PrismaticLayers({
+  loading,
+  hovered,
+}: {
+  loading?: boolean;
+  hovered: boolean;
+}) {
   return (
     <>
       <span
         aria-hidden
-        className="absolute inset-0 z-0 rounded-full"
+        className="absolute inset-0 z-0 rounded-2xl"
         style={{
           background:
             "linear-gradient(135deg, var(--primary) 0%, var(--tech-green-dark) 50%, var(--tech-green) 100%)",
@@ -91,7 +97,7 @@ function PrismaticLayers({ loading }: { loading?: boolean }) {
       {!loading && (
         <span
           aria-hidden
-          className="absolute inset-0 z-[10] overflow-hidden rounded-full"
+          className="absolute inset-0 z-[10] overflow-hidden rounded-2xl"
           style={{
             transform: "translateZ(0)",
             backfaceVisibility: "hidden",
@@ -99,11 +105,13 @@ function PrismaticLayers({ loading }: { loading?: boolean }) {
             filter: "blur(6px)",
           }}
         >
-          <Suspense fallback={null}>
-            <PrismaticBurst performanceMode="high" />
-          </Suspense>
+          <PrismaticBurst
+            {...LAPER_PRISMATIC_DEFAULTS}
+            performanceMode="high"
+          />
         </span>
       )}
+      <HoverGlow active={hovered} glow={GLOW.prismatic} />
     </>
   );
 }
@@ -156,11 +164,17 @@ export function Button({
     [hasHoverFx, onMouseLeave],
   );
 
+  const hoverShadow = isPrismatic
+    ? GLOW.prismatic
+    : isPrimary
+      ? GLOW.primary
+      : GLOW.foreground;
+
   const motionProps = hasHoverFx
     ? {
         whileHover: {
           scale: 1.02,
-          boxShadow: `0 4px 16px ${GLOW.primary}`,
+          boxShadow: `0 4px 16px ${hoverShadow}`,
         },
         whileTap: { scale: 0.98 },
         transition: { type: "spring" as const, stiffness: 400, damping: 20 },
@@ -171,7 +185,7 @@ export function Button({
     <motion.button
       type="button"
       disabled={disabled || loading}
-      className={`relative inline-flex items-center justify-center overflow-hidden rounded-full whitespace-nowrap transition-[background-color,box-shadow,transform,color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
+      className={`relative inline-flex items-center justify-center overflow-hidden rounded-2xl whitespace-nowrap transition-[background-color,box-shadow,transform,color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${SIZE_CLASS[size]} ${className}`}
       style={style}
       {...motionProps}
       {...(props as object)}
@@ -182,13 +196,17 @@ export function Button({
       {loading && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-full"
+          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-2xl"
         >
           <span className="laper-button-shine block h-full w-full" />
         </span>
       )}
-      {isPrismatic && <PrismaticLayers loading={loading} />}
-      {hasHoverFx && <HoverGlow active={hovered} glow={glowColor} />}
+      {isPrismatic && (
+        <PrismaticLayers loading={loading} hovered={hovered} />
+      )}
+      {hasHoverFx && !isPrismatic && (
+        <HoverGlow active={hovered} glow={glowColor} />
+      )}
       <span className="relative z-30 pointer-events-none">{children}</span>
     </motion.button>
   );

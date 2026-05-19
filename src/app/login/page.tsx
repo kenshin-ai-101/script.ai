@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
-import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthFormClient } from "@/components/auth/AuthFormClient";
 import { DictionaryProvider } from "@/i18n/dictionary-context";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { stripLocalePrefix } from "@/lib/paths";
 import { resolveLoginLocale } from "@/lib/resolve-login-locale";
 
 type SearchParams = Promise<{
@@ -18,7 +19,9 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const initialMode = params.mode === "register" ? "register" : "login";
-  const nextPath = params.next?.startsWith("/") ? params.next : undefined;
+  const nextPath = params.next?.startsWith("/")
+    ? stripLocalePrefix(params.next)
+    : undefined;
 
   const cookieStore = await cookies();
   const locale = resolveLoginLocale({
@@ -30,9 +33,7 @@ export default async function LoginPage({
 
   return (
     <DictionaryProvider dict={dict} locale={locale}>
-      <AuthForm
-        dict={dict}
-        locale={locale}
+      <AuthFormClient
         initialMode={initialMode}
         nextPath={nextPath}
         authError={params.auth === "error"}

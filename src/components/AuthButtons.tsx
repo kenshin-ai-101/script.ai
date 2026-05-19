@@ -13,7 +13,7 @@ export function AuthButtons() {
   return (
     <Button
       variant="prismatic"
-      size="large"
+      size="small"
       onClick={() => router.push(localePath(locale, "login"))}
     >
       {dict.nav.login}

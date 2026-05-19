@@ -18,8 +18,8 @@ function authCallbackUrl(nextPath: string) {
   return `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
 }
 
-export function defaultPostAuthPath(locale: string) {
-  return `/${locale}/app`;
+export function defaultPostAuthPath(_locale: string) {
+  return "/app";
 }
 
 export async function signInWithOAuth(

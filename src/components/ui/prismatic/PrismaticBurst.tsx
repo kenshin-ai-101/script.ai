@@ -69,13 +69,14 @@ export function PrismaticBurst({
     const container = containerRef.current;
     if (!container) return;
 
-    const dpr = performanceMode === "high" ? 0.5 : 1;
+    /** Match laper.ai OGL `Renderer({ dpr })` — not `devicePixelRatio * dpr`. */
+    const pixelRatio = performanceMode === "high" ? 0.5 : 1;
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: false,
       powerPreference: "low-power",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio * dpr, 2));
+    renderer.setPixelRatio(pixelRatio);
 
     const canvas = renderer.domElement;
     canvas.style.position = "absolute";

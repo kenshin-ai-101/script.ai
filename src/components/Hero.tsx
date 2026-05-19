@@ -1,14 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { ASSETS } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { localePath } from "@/lib/paths";
 import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
 
 export function Hero() {
-  const { dict, locale } = useDictionary();
+  const { dict } = useDictionary();
   const startGoogleSignIn = useGoogleSignIn();
 
   return (
@@ -28,32 +26,14 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="prismatic"
-              size="large"
-              onClick={() => startGoogleSignIn()}
-            >
-              {dict.nav.getStarted}
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground/60">
-            {dict.hero.termsPrefix}{" "}
-            <Link
-              href={localePath(locale, "legal/terms")}
-              className="transition-colors hover:text-muted-foreground"
-            >
-              {dict.hero.terms}
-            </Link>{" "}
-            {dict.hero.and}{" "}
-            <Link
-              href={localePath(locale, "legal/privacy")}
-              className="transition-colors hover:text-muted-foreground"
-            >
-              {dict.hero.privacy}
-            </Link>
-          </p>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="prismatic"
+            size="large"
+            onClick={() => startGoogleSignIn()}
+          >
+            {dict.nav.getStarted}
+          </Button>
         </div>
 
         <div className="mt-3 md:mt-4">

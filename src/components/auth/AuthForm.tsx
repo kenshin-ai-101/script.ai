@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { LoginSideShowcase } from "@/components/auth/LoginSideShowcase";
+import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/Button";
 import {
   LAPER_WAVES_DEFAULTS,
   WavesBackground,
 } from "@/components/waves/WavesBackground";
-import type { Dictionary } from "@/i18n/get-dictionary";
-import type { Locale } from "@/i18n/config";
+import { useDictionary } from "@/i18n/dictionary-context";
 import {
   defaultPostAuthPath,
   signInWithEmail,
@@ -135,18 +135,15 @@ function PasswordInput({
 }
 
 export function AuthForm({
-  dict,
-  locale,
   initialMode = "login",
   nextPath,
   authError,
 }: {
-  dict: Dictionary;
-  locale: Locale;
   initialMode?: Mode;
   nextPath?: string;
   authError?: boolean;
 }) {
+  const { dict, locale } = useDictionary();
   const copy = dict.loginPage;
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
@@ -237,24 +234,26 @@ export function AuthForm({
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-background">
+    <div className="relative min-h-screen w-full overflow-hidden bg-background">
       <div className="pointer-events-none fixed inset-0 z-0">
         <WavesBackground {...LAPER_WAVES_DEFAULTS} />
       </div>
 
-      <div className="absolute inset-0 z-10 flex items-center justify-center">
-        <div className="flex h-full w-full max-w-7xl items-center justify-center gap-24 px-12">
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Header showAuthButtons={false} />
+        <div className="flex flex-1 items-center justify-center px-4 pb-8 pt-16 md:px-12">
+          <div className="flex w-full max-w-7xl items-center justify-center gap-24">
           <div className="flex w-96 shrink-0 flex-col justify-center gap-6">
-            <header className="text-center">
-              <h1 className="text-2xl leading-normal font-normal text-foreground">
+            <div className="text-center">
+              <h1 className="text-3xl font-normal leading-tight text-foreground lg:text-5xl">
                 {copy.title}
                 <br />
                 {copy.titleSecondLine}
               </h1>
-              <p className="mt-0 text-lg leading-relaxed text-foreground">
+              <p className="text-base leading-relaxed text-foreground lg:text-lg">
                 {copy.subtitle}
               </p>
-            </header>
+            </div>
 
             <div className="rounded-2xl bg-card px-7 pt-11 pb-7 shadow-[var(--shadow-lg)]">
               <div className="mb-3">
@@ -275,7 +274,7 @@ export function AuthForm({
               </OAuthButton>
 
               <div className="my-3 flex items-center justify-center">
-                <span className="text-xs text-foreground uppercase">
+                <span className="text-xs uppercase text-foreground">
                   {copy.or}
                 </span>
               </div>
@@ -352,41 +351,26 @@ export function AuthForm({
                 {mode === "login" ? (
                   <>
                     {copy.noAccount}{" "}
-                    <span className="font-medium text-primary">
+                    <span className="text-primary font-medium">
                       {copy.register}
                     </span>
                   </>
                 ) : (
                   <>
                     {copy.hasAccount}{" "}
-                    <span className="font-medium text-primary">
+                    <span className="text-primary font-medium">
                       {copy.login}
                     </span>
                   </>
                 )}
               </button>
 
-              <p className="mt-6 pt-2 text-center text-xs leading-relaxed text-muted-foreground">
-                {copy.legalPrefix}{" "}
-                <Link
-                  href={localePath(locale, "legal/terms")}
-                  className="text-muted-foreground underline hover:text-foreground"
-                >
-                  {copy.termsLink}
-                </Link>{" "}
-                {copy.and}{" "}
-                <Link
-                  href={localePath(locale, "legal/privacy")}
-                  className="text-muted-foreground underline hover:text-foreground"
-                >
-                  {copy.privacyLink}
-                </Link>
-              </p>
             </div>
           </div>
 
           <div className="hidden h-full shrink-0 items-center py-12 lg:flex">
             <LoginSideShowcase />
+          </div>
           </div>
         </div>
       </div>

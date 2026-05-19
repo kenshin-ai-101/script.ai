@@ -1,35 +1,57 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { defaultLocale, isLocale, locales } from "@/i18n/config";
+import { isLocale } from "@/i18n/config";
+import {
+  LOCALE_COOKIE,
+  resolveRequestLocale,
+} from "@/i18n/resolve-request-locale";
 import { updateSession } from "@/lib/supabase/middleware";
 
-export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+const ONE_YEAR = 60 * 60 * 24 * 365;
 
-  if (
+function shouldBypassLocaleRouting(pathname: string) {
+  return (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/auth") ||
     pathname === "/login" ||
     pathname === "/register" ||
     pathname.includes(".")
-  ) {
+  );
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (shouldBypassLocaleRouting(pathname)) {
     return updateSession(request);
   }
 
-  const pathnameLocale = pathname.split("/")[1];
-  if (isLocale(pathnameLocale)) {
-    return updateSession(request);
+  const firstSegment = pathname.split("/")[1];
+
+  if (isLocale(firstSegment)) {
+    const url = request.nextUrl.clone();
+    const stripped =
+      pathname.slice(`/${firstSegment}`.length) || "/";
+    url.pathname = stripped === "" ? "/" : stripped;
+
+    const response = NextResponse.redirect(url);
+    response.cookies.set(LOCALE_COOKIE, firstSegment, {
+      path: "/",
+      maxAge: ONE_YEAR,
+    });
+    return updateSession(request, response);
   }
 
-  const locale =
-    request.cookies.get("NEXT_LOCALE")?.value &&
-    isLocale(request.cookies.get("NEXT_LOCALE")!.value)
-      ? request.cookies.get("NEXT_LOCALE")!.value
-      : defaultLocale;
-
+  const locale = resolveRequestLocale(request);
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+
+  const response = NextResponse.rewrite(url);
+  response.cookies.set(LOCALE_COOKIE, locale, {
+    path: "/",
+    maxAge: ONE_YEAR,
+  });
+  return updateSession(request, response);
 }
 
 export const config = {

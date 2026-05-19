@@ -42,13 +42,13 @@ Full checklist is in `.env.example`.
 | Auth | Supabase (Google OAuth) |
 | Assets | Cloudflare Images, Cloudflare R2 |
 | Analytics | Google Analytics, Mixpanel, Datafa.st |
-| i18n | `/`, `/zh/`, `/es/` |
+| i18n | Locale in `NEXT_LOCALE` cookie (URLs match production: no `/en` or `/zh` prefix) |
 
 ## Project structure
 
 ```
 src/
-  app/[locale]/  # en | zh | es — home, pricing, docs, features, blog, app, legal
+  app/[locale]/  # internal rewrite from /pricing etc.; cookie picks en | zh | es
   app/auth/      # OAuth callback
   components/waves/  # Page background (canvas)
   i18n/ + messages/  # Dictionaries
@@ -61,7 +61,7 @@ src/
 |--------|--------|
 | Waves page background | ✓ `PageWaves` on home |
 | Supabase / Google login | ✓ wired (needs `.env.local`) |
-| App (editor shell) | ✓ `/[locale]/app` mock screenplay editor |
+| App (editor shell) | ✓ `/app` mock screenplay editor |
 | i18n (en / zh / es) | ✓ middleware + message files |
 | Pricing / docs / blog | ✓ localized sub-pages |
 

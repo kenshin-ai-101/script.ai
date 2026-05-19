@@ -11,7 +11,7 @@ export default async function AppLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale)) redirect("/en");
+  if (!isLocale(locale)) redirect("/");
 
   if (!isSupabaseConfigured()) {
     return children;
@@ -23,7 +23,7 @@ export default async function AppLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(`/login?next=/${locale as Locale}/app`);
+    redirect("/login?next=/app");
   }
 
   return children;

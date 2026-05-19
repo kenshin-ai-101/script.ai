@@ -12,7 +12,7 @@ import { AuthButtons } from "@/components/AuthButtons";
 const NAV_ITEM_CLASS =
   "whitespace-nowrap px-4 py-1.5 text-base font-normal text-foreground transition-colors hover:text-primary";
 
-export function Header() {
+export function Header({ showAuthButtons = true }: { showAuthButtons?: boolean }) {
   const { dict, locale } = useDictionary();
   const router = useRouter();
 
@@ -26,13 +26,19 @@ export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/20 bg-background">
       <div className="mx-auto flex h-full w-full max-w-7xl flex-row items-center px-4 md:px-12">
-        <div className="flex w-24 shrink-0 items-center md:w-32">
+        <div className="flex shrink-0 items-center">
           <Link
             href={localePath(locale)}
-            className="inline-flex items-center transition-opacity hover:opacity-80"
+            className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"
             aria-label="返回首页"
           >
-            <Logo size={28} className="h-6 w-auto shrink-0 md:h-6" priority />
+            <Logo
+              size={28}
+              className="h-6 w-auto shrink-0 md:h-6"
+              priority
+              showWordmark
+              wordmarkClassName="text-base"
+            />
           </Link>
         </div>
 
@@ -58,7 +64,7 @@ export function Header() {
 
         <div className="ml-auto hidden flex-none items-center justify-end gap-2 md:flex">
           <LocaleSwitcher />
-          <AuthButtons />
+          {showAuthButtons ? <AuthButtons /> : null}
         </div>
       </div>
     </header>

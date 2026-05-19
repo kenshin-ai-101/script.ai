@@ -23,7 +23,7 @@ export default async function LocaleLoginRedirect({
   }
 
   if (!query.has("next")) {
-    query.set("next", `/${locale as Locale}/app`);
+    query.set("next", "/app");
   }
 
   query.set("locale", locale);
