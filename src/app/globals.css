@@ -38,8 +38,8 @@
   --color-tech-green: var(--tech-green);
   --color-chart-4: var(--chart-4);
   --font-sans: var(--font-montserrat);
-  --font-screenplay: "Courier New", Courier, "Noto Serif SC", "Songti SC",
-    "Songti TC", SimSun, serif;
+  --font-screenplay: var(--font-courier-prime), "Courier New", Courier,
+    "Noto Serif SC", "Songti SC", "Songti TC", SimSun, monospace;
   --font-weight-extralight: 200;
   --font-weight-light: 300;
   --font-weight-normal: 400;

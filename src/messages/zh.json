@@ -459,14 +459,14 @@
     "signingIn": "登录中…"
   },
   "loginPage": {
-    "title": "写下",
-    "titleSecondLine": "那个故事",
-    "subtitle": "放大创造力的工具",
-    "continueGoogle": "使用 Google 继续",
-    "continueWeChat": "使用微信继续",
+    "title": "把那个故事，",
+    "titleSecondLine": "写下来。",
+    "subtitle": "辅佐你的创意，以人类创意为本",
+    "continueGoogle": "使用 Google 账号继续",
+    "continueWeChat": "使用微信账号继续",
     "or": "或",
-    "email": "邮箱",
-    "password": "密码",
+    "email": "输入你的电子邮箱",
+    "password": "输入密码",
     "confirmPassword": "确认密码",
     "submitLogin": "登录",
     "submitRegister": "注册",
@@ -474,14 +474,19 @@
     "hasAccount": "已有账号？",
     "register": "注册",
     "login": "登录",
-    "legalPrefix": "继续即表示你同意 Laper, Inc 的",
+    "legalPrefix": "继续即表示您同意 Laper, Inc 的",
     "termsLink": "服务条款",
     "and": "和",
     "privacyLink": "隐私政策",
     "passwordMismatch": "两次输入的密码不一致。",
     "signUpSuccess": "请查收邮件完成验证后再登录。",
     "oauthError": "登录失败，请重试。",
-    "genericError": "出了点问题，请重试。"
+    "genericError": "出了点问题，请重试。",
+    "scriptCarousel": {
+      "draft": "草稿",
+      "revision": "修订",
+      "screenplay": "剧本"
+    }
   },
   "common": {
     "backHome": "返回首页"

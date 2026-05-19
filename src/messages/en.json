@@ -465,9 +465,9 @@
     "continueGoogle": "Continue with Google",
     "continueWeChat": "Continue with WeChat",
     "or": "or",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm password",
+    "email": "Enter your email",
+    "password": "Enter your password",
+    "confirmPassword": "Confirm your password",
     "submitLogin": "Login",
     "submitRegister": "Register",
     "noAccount": "Don't have an account?",
@@ -481,7 +481,12 @@
     "passwordMismatch": "Passwords do not match.",
     "signUpSuccess": "Check your email to confirm your account, then sign in.",
     "oauthError": "Sign-in failed. Please try again.",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "scriptCarousel": {
+      "draft": "Draft",
+      "revision": "Revision",
+      "screenplay": "Screenplay"
+    }
   },
   "common": {
     "backHome": "Back to home"

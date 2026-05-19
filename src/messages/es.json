@@ -459,29 +459,34 @@
     "signingIn": "Iniciando sesión…"
   },
   "loginPage": {
-    "title": "Escribe esa",
-    "titleSecondLine": "historia",
-    "subtitle": "Herramientas que amplifican tu creatividad",
+    "title": "Esa historia,",
+    "titleSecondLine": "escríbela.",
+    "subtitle": "Una herramienta al servicio de tu creatividad humana",
     "continueGoogle": "Continuar con Google",
     "continueWeChat": "Continuar con WeChat",
-    "or": "O",
-    "email": "Correo electrónico",
-    "password": "Contraseña",
-    "confirmPassword": "Confirmar contraseña",
+    "or": "o",
+    "email": "Introduce tu correo electrónico",
+    "password": "Introduce tu contraseña",
+    "confirmPassword": "Confirma la contraseña",
     "submitLogin": "Iniciar sesión",
     "submitRegister": "Registrarse",
     "noAccount": "¿No tienes cuenta?",
     "hasAccount": "¿Ya tienes cuenta?",
     "register": "Registrarse",
     "login": "Iniciar sesión",
-    "legalPrefix": "Al continuar, aceptas los de Laper, Inc",
-    "termsLink": "Términos del servicio",
-    "and": "y",
-    "privacyLink": "Política de privacidad",
+    "legalPrefix": "Al continuar, aceptas los",
+    "termsLink": "Términos del Servicio",
+    "and": "y la",
+    "privacyLink": "Política de Privacidad",
     "passwordMismatch": "Las contraseñas no coinciden.",
     "signUpSuccess": "Revisa tu correo para confirmar la cuenta y luego inicia sesión.",
     "oauthError": "Error al iniciar sesión. Inténtalo de nuevo.",
-    "genericError": "Algo salió mal. Inténtalo de nuevo."
+    "genericError": "Algo salió mal. Inténtalo de nuevo.",
+    "scriptCarousel": {
+      "draft": "Borrador",
+      "revision": "Revisión",
+      "screenplay": "Guion"
+    }
   },
   "common": {
     "backHome": "Volver al inicio"

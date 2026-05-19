@@ -9,7 +9,8 @@ import {
   LAPER_WAVES_DEFAULTS,
   WavesBackground,
 } from "@/components/waves/WavesBackground";
-import { useDictionary } from "@/i18n/dictionary-context";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import type { Locale } from "@/i18n/config";
 import {
   defaultPostAuthPath,
   signInWithEmail,
@@ -134,15 +135,18 @@ function PasswordInput({
 }
 
 export function AuthForm({
+  dict,
+  locale,
   initialMode = "login",
   nextPath,
   authError,
 }: {
+  dict: Dictionary;
+  locale: Locale;
   initialMode?: Mode;
   nextPath?: string;
   authError?: boolean;
 }) {
-  const { dict, locale } = useDictionary();
   const copy = dict.loginPage;
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");

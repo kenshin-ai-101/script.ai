@@ -26,6 +26,8 @@ export default async function LocaleLoginRedirect({
     query.set("next", `/${locale as Locale}/app`);
   }
 
+  query.set("locale", locale);
+
   const suffix = query.toString();
-  redirect(suffix ? `/login?${suffix}` : "/login");
+  redirect(`/login?${suffix}`);
 }
