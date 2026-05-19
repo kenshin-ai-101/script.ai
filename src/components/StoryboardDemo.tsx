@@ -30,8 +30,8 @@ function StoryboardShotCard({
         <div className="flex items-center justify-between">
           <span className="font-mono text-xs font-medium text-muted-foreground">
             01-{shotNumber}
+            {size}
           </span>
-          <span className="text-xs font-medium text-foreground">{size}</span>
         </div>
         <p className="line-clamp-2 text-xs text-muted-foreground">{description}</p>
       </div>

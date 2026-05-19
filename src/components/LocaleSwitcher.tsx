@@ -41,7 +41,6 @@ export function LocaleSwitcher() {
         size="small"
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="!gap-1.5"
         onClick={() => setOpen((v) => !v)}
       >
         <span className="inline-flex items-center gap-1.5">

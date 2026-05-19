@@ -11,7 +11,15 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) — redirects to `/en` (also `/zh`, `/es`).
 
-Copy `.env.example` → `.env.local` and add Supabase keys to enable Google login and protected `/app`.
+### Supabase (login)
+
+1. Copy `.env.example` → `.env.local` (or edit the existing `.env.local`).
+2. In [Supabase Dashboard](https://supabase.com/dashboard/project/xzofqhvflgsohpmelqoz) → **Settings → API**, paste the **anon public** key into `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. **Authentication → URL configuration**: Site URL `http://localhost:3000`; add redirect `http://localhost:3000/auth/callback`.
+4. Enable **Google** (and **Email** if using password sign-in) under **Authentication → Providers**.
+5. Run `npm run check:supabase`, then `npm run dev` → [http://localhost:3000/login](http://localhost:3000/login).
+
+Full checklist is in `.env.example`.
 
 ## Stack (this repo)
 

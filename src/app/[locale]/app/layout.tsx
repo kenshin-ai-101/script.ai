@@ -23,7 +23,7 @@ export default async function AppLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect(`/${locale as Locale}?login=required`);
+    redirect(`/login?next=/${locale as Locale}/app`);
   }
 
   return children;

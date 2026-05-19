@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { signInWithGoogle } from "@/lib/auth";
+import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
 
 const GLOW_COLORS = [
@@ -51,6 +51,7 @@ const GLOW_ORBS = GLOW_COLORS.map((color, index) => {
 
 export function TryLaperCta() {
   const { dict, locale } = useDictionary();
+  const startGoogleSignIn = useGoogleSignIn();
   const [hovered, setHovered] = useState(false);
   const [glowReady, setGlowReady] = useState(false);
 
@@ -68,7 +69,7 @@ export function TryLaperCta() {
           transition={{ duration: 0.5 }}
           className="relative mx-auto max-w-7xl px-0"
         >
-          <h2 className="mb-8 text-center text-2xl font-medium leading-tight tracking-[-0.02em] text-foreground md:mb-12 md:text-display-xl">
+          <h2 className="mb-8 text-center text-2xl font-medium leading-none tracking-[-0.02em] text-foreground md:mb-12 md:text-display-xl">
             {dict.cta.title}
           </h2>
 
@@ -109,10 +110,10 @@ export function TryLaperCta() {
                 />
               )}
               <Button
-                variant="foreground"
+                variant="secondary"
                 size="large"
-                className="relative z-10 !border-background !bg-background !text-primary shadow-lg"
-                onClick={() => signInWithGoogle(locale)}
+                className="relative z-10 text-primary shadow-lg"
+                onClick={() => startGoogleSignIn()}
               >
                 {dict.nav.getStarted}
               </Button>

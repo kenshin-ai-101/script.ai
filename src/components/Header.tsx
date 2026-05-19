@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useDictionary } from "@/i18n/dictionary-context";
@@ -8,8 +9,12 @@ import { localePath } from "@/lib/paths";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { AuthButtons } from "@/components/AuthButtons";
 
+const NAV_ITEM_CLASS =
+  "whitespace-nowrap px-4 py-1.5 text-base font-normal text-foreground transition-colors hover:text-primary";
+
 export function Header() {
   const { dict, locale } = useDictionary();
+  const router = useRouter();
 
   const links = [
     { href: "features", label: dict.nav.features },
@@ -19,36 +24,39 @@ export function Header() {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-12">
-        <Link
-          href={localePath(locale)}
-          className="flex items-center gap-2.5"
-        >
-          <Logo size={28} className="h-7 w-7 shrink-0" priority />
-          <span className="text-lg font-semibold tracking-tight">Laper</span>
-        </Link>
+    <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/20 bg-background">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-row items-center px-4 md:px-12">
+        <div className="flex w-24 shrink-0 items-center md:w-32">
+          <Link
+            href={localePath(locale)}
+            className="inline-flex items-center transition-opacity hover:opacity-80"
+            aria-label="返回首页"
+          >
+            <Logo size={28} className="h-6 w-auto shrink-0 md:h-6" priority />
+          </Link>
+        </div>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden flex-1 flex-row flex-nowrap items-center justify-center md:flex">
           {links.map((item) => (
-            <Link
+            <button
               key={item.href}
-              href={localePath(locale, item.href)}
-              className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+              type="button"
+              className={NAV_ITEM_CLASS}
+              onClick={() => router.push(localePath(locale, item.href))}
             >
               {item.label}
-            </Link>
+            </button>
           ))}
           <button
             type="button"
-            className="flex items-center gap-1 text-sm text-foreground/80 transition-colors hover:text-foreground"
+            className={`flex items-center gap-1 ${NAV_ITEM_CLASS}`}
           >
             {dict.nav.more}
             <ChevronDown className="h-3.5 w-3.5 opacity-60" />
           </button>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="ml-auto hidden flex-none items-center justify-end gap-2 md:flex">
           <LocaleSwitcher />
           <AuthButtons />
         </div>

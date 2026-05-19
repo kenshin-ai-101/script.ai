@@ -4,12 +4,13 @@ import Link from "next/link";
 import { MarketingShell } from "@/components/MarketingShell";
 import { PlanCard } from "@/components/pricing/PlanCard";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { signInWithGoogle } from "@/lib/auth";
 import { localePath } from "@/lib/paths";
+import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
 import { PLANS } from "@/lib/plans";
 
 export function PricingPage() {
   const { dict, locale } = useDictionary();
+  const startGoogleSignIn = useGoogleSignIn();
 
   const plans = PLANS.map((config) => {
     const tier = dict.plans[config.id];
@@ -50,7 +51,7 @@ export function PricingPage() {
               key={plan.id}
               plan={plan}
               index={index}
-              onSelect={() => signInWithGoogle(locale)}
+              onSelect={() => startGoogleSignIn()}
             />
           ))}
         </div>

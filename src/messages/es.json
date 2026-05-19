@@ -71,7 +71,7 @@
       "label": "Laper - Equipo de asesores IA",
       "title": "Equipo de asesores de guion IA",
       "description": "Colaboración multiagente para orientación profesional de guion de principio a fin",
-      "link": "coreModules.module1.link",
+      "link": "Saber más",
       "demo": {
         "zoom": "55%",
         "project": {
@@ -160,7 +160,7 @@
       "label": "Laper - Guion colaborativo en tiempo real",
       "title": "Asistente de escritura IA",
       "description": "Espacio creativo con IA para lluvia de ideas, desarrollo de personajes y análisis narrativo",
-      "link": "coreModules.module2.link",
+      "link": "Saber más",
       "demo": {
         "writers": "2 guionistas",
         "pageScene": "Página 1 · Escena 1",
@@ -227,7 +227,7 @@
       "label": "Laper - Relaciones entre personajes",
       "title": "Relaciones entre personajes",
       "description": "Redes visuales que revelan dinámicas complejas de un vistazo",
-      "link": "coreModules.module3.link",
+      "link": "Saber más",
       "demo": {
         "networkLabel": "Relation Network",
         "relationsCount": "3 Relations",
@@ -457,6 +457,31 @@
   },
   "auth": {
     "signingIn": "Iniciando sesión…"
+  },
+  "loginPage": {
+    "title": "Escribe esa",
+    "titleSecondLine": "historia",
+    "subtitle": "Herramientas que amplifican tu creatividad",
+    "continueGoogle": "Continuar con Google",
+    "continueWeChat": "Continuar con WeChat",
+    "or": "O",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "submitLogin": "Iniciar sesión",
+    "submitRegister": "Registrarse",
+    "noAccount": "¿No tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "register": "Registrarse",
+    "login": "Iniciar sesión",
+    "legalPrefix": "Al continuar, aceptas los de Laper, Inc",
+    "termsLink": "Términos del servicio",
+    "and": "y",
+    "privacyLink": "Política de privacidad",
+    "passwordMismatch": "Las contraseñas no coinciden.",
+    "signUpSuccess": "Revisa tu correo para confirmar la cuenta y luego inicia sesión.",
+    "oauthError": "Error al iniciar sesión. Inténtalo de nuevo.",
+    "genericError": "Algo salió mal. Inténtalo de nuevo."
   },
   "common": {
     "backHome": "Volver al inicio"

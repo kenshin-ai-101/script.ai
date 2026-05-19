@@ -112,7 +112,8 @@ export function PlanCard({
 
         <Button
           variant={planButtonVariant(plan.id)}
-          className="mt-5 h-10 w-full text-sm"
+          size="large"
+          className="mt-5 w-full"
           onClick={() => onSelect(plan.id)}
         >
           {plan.buttonText}

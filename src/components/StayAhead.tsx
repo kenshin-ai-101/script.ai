@@ -66,9 +66,18 @@ function CollabPreview() {
                 />
                 <span className="text-xs leading-none text-muted-foreground">{c.user}</span>
               </div>
+              <span className="text-xs text-muted-foreground">{c.time}</span>
               <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${TAG_CLASS[c.variant]}`}>{c.tag}</span>
             </div>
             <p className="px-4 pb-2 text-sm leading-relaxed text-foreground">{c.content}</p>
+            <div className="px-4 pb-2">
+              <button
+                type="button"
+                className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Reply
+              </button>
+            </div>
           </div>
         </motion.div>
       ))}

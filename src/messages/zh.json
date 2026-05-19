@@ -71,7 +71,7 @@
       "label": "Laper - AI Script Advisor Team",
       "title": "AI 剧本顾问团",
       "description": "多 AI Agent 协作，专业剧本创作全流程顾问",
-      "link": "coreModules.module1.link",
+      "link": "了解更多",
       "demo": {
         "zoom": "55%",
         "project": {
@@ -160,7 +160,7 @@
       "label": "Laper - Real-time Collaborative Screenplay",
       "title": "AI 写作助手",
       "description": "AI 驱动的创意工作区, 头脑风暴、角色开发与故事分析",
-      "link": "coreModules.module2.link",
+      "link": "了解更多",
       "demo": {
         "writers": "2 writers",
         "pageScene": "Page 1·Scene 1",
@@ -227,7 +227,7 @@
       "label": "Laper - Character Relationships",
       "title": "人物关系管理",
       "description": "可视化人物关系网络，直观展示角色之间的复杂关系",
-      "link": "coreModules.module3.link",
+      "link": "了解更多",
       "demo": {
         "networkLabel": "Relation Network",
         "relationsCount": "3 Relations",
@@ -457,6 +457,31 @@
   },
   "auth": {
     "signingIn": "登录中…"
+  },
+  "loginPage": {
+    "title": "写下",
+    "titleSecondLine": "那个故事",
+    "subtitle": "放大创造力的工具",
+    "continueGoogle": "使用 Google 继续",
+    "continueWeChat": "使用微信继续",
+    "or": "或",
+    "email": "邮箱",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "submitLogin": "登录",
+    "submitRegister": "注册",
+    "noAccount": "还没有账号？",
+    "hasAccount": "已有账号？",
+    "register": "注册",
+    "login": "登录",
+    "legalPrefix": "继续即表示你同意 Laper, Inc 的",
+    "termsLink": "服务条款",
+    "and": "和",
+    "privacyLink": "隐私政策",
+    "passwordMismatch": "两次输入的密码不一致。",
+    "signUpSuccess": "请查收邮件完成验证后再登录。",
+    "oauthError": "登录失败，请重试。",
+    "genericError": "出了点问题，请重试。"
   },
   "common": {
     "backHome": "返回首页"

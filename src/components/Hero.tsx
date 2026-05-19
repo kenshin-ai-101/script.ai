@@ -4,11 +4,12 @@ import Link from "next/link";
 import { ASSETS } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { signInWithGoogle } from "@/lib/auth";
 import { localePath } from "@/lib/paths";
+import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
 
 export function Hero() {
   const { dict, locale } = useDictionary();
+  const startGoogleSignIn = useGoogleSignIn();
 
   return (
     <section className="w-full pb-12 md:pb-20">
@@ -31,8 +32,8 @@ export function Hero() {
           <div className="flex items-center gap-3">
             <Button
               variant="prismatic"
-              className="!h-10 !px-5 !text-sm md:!h-11 md:!px-6"
-              onClick={() => signInWithGoogle(locale)}
+              size="large"
+              onClick={() => startGoogleSignIn()}
             >
               {dict.nav.getStarted}
             </Button>

@@ -2,16 +2,17 @@
 
 import { motion } from "framer-motion";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { signInWithGoogle } from "@/lib/auth";
 import { PLANS, type PlanId } from "@/lib/plans";
+import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
 import { PlanCard } from "@/components/pricing/PlanCard";
 import { MarketingContainer } from "@/components/layout/MarketingContainer";
 
 export function PricingSection() {
-  const { dict, locale } = useDictionary();
+  const { dict } = useDictionary();
+  const startGoogleSignIn = useGoogleSignIn();
 
-  const handleSelect = (id: PlanId) => {
-    void signInWithGoogle(locale);
+  const handleSelect = (_id: PlanId) => {
+    startGoogleSignIn();
   };
 
   const plans = PLANS.map((config) => {

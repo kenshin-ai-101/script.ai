@@ -4,6 +4,7 @@ export const ASSETS = {
   heroPoster:
     "https://imagedelivery.net/1W11ZO-eGbuX7N6NEDrE4Q/bgv-poster/public",
   heroVideo: "https://r2.laper.ai/laper-web-assets/bgv.mp4",
+  loginSideVideo: "https://r2.laper.ai/laper-web-assets/loginside.mp4",
 } as const;
 
 /** AI Script Advisor Team showcase — local copies avoid imagedelivery 400 via /_next/image. */
