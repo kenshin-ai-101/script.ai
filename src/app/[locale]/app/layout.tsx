@@ -23,7 +23,7 @@ export default async function AppLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login?next=/app");
+    redirect("/login?next=/app/recents");
   }
 
   return children;

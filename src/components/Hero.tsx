@@ -1,7 +1,7 @@
 "use client";
 
-import { ASSETS } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
+import { HeroVideoPreview } from "@/components/HeroVideoPreview";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { useGoogleSignIn } from "@/hooks/useGoogleSignIn";
 
@@ -37,18 +37,7 @@ export function Hero() {
         </div>
 
         <div className="mt-3 md:mt-4">
-          <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-muted/30 shadow-[0_24px_80px_-24px_rgba(26,74,53,0.15)]">
-            <video
-              className="aspect-[21/9] w-full object-cover"
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster={ASSETS.heroPoster}
-            >
-              <source src={ASSETS.heroVideo} type="video/mp4" />
-            </video>
-          </div>
+          <HeroVideoPreview />
         </div>
       </div>
     </section>

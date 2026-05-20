@@ -453,7 +453,156 @@
     "signOut": "Cerrar sesión",
     "editorPlaceholder": "INT. SALA DE GUIONISTAS - DÍA\n\nUn cursor parpadea en una página en blanco. La historia comienza aquí.",
     "configureAuth": "Configura Supabase en .env.local para habilitar el inicio de sesión.",
-    "loginRequired": "Inicia sesión para abrir la aplicación."
+    "loginRequired": "Inicia sesión para abrir la aplicación.",
+    "shell": {
+      "recents": "Recientes",
+      "community": "Comunidad",
+      "projects": "Proyectos",
+      "trash": "Papelera",
+      "createScript": "+ Guion",
+      "newProject": "Nuevo",
+      "design": "Diseño",
+      "gift": "Regalo",
+      "expandSidebar": "Expandir barra lateral",
+      "collapseSidebar": "Contraer barra lateral",
+      "earn": "Ganar",
+      "upgrade": "Mejorar",
+      "credits": "Créditos",
+      "creditsUnit": "créditos",
+      "creditsInviteHint": "Invita amigos a registrarse y ambos ganan créditos.",
+      "userFallback": "Guionista",
+      "earnDescription": "Publica sobre Laper en redes sociales y gana hasta 2000 créditos o 3 meses de membresía.",
+      "plans": {
+        "junior": "Junior",
+        "senior": "Senior",
+        "master": "Master"
+      }
+    },
+    "list": {
+      "newScript": "Nuevo guion",
+      "importScript": "Importar guion",
+      "importHint": "Final Draft (.fdx), Fountain o texto plano",
+      "emptyRecents": "Sin guiones recientes. Crea uno o importa para empezar.",
+      "emptyProjects": "Aún no hay proyectos. Crea un guion o importa desde Final Draft.",
+      "emptyTrash": "La papelera está vacía.",
+      "notFound": "No se encontró este guion o fue eliminado.",
+      "scriptTitle": "Título del guion",
+      "moveToTrash": "Mover a papelera",
+      "restoreHint": "Clic para restaurar",
+      "loading": "Cargando…",
+      "newCardTitle": "Nuevo guion",
+      "newCardSubtitle": "El mejor editor de guiones",
+      "importCardTitle": "Importar guion",
+      "importCardSubtitle": "Final Draft (.fdx)",
+      "projectCardEmptySubtitle": "Comienza tu viaje creativo…"
+    },
+    "editor": {
+      "formatLabel": "GUION · Courier Prime 12pt",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "shortcuts": "Tab: tipo de bloque · ⌘↵: encabezado · Enter: salto inteligente",
+      "blocks": {
+        "scene_heading": "Encabezado",
+        "action": "Acción",
+        "character": "Personaje",
+        "parenthetical": "Paréntesis",
+        "dialogue": "Diálogo",
+        "transition": "Transición",
+        "shot": "Plano",
+        "general": "General",
+        "paragraph": "Párrafo"
+      },
+      "syncOffline": "Solo local",
+      "syncLocal": "Local · pestañas sincronizadas",
+      "syncConnecting": "Conectando…",
+      "syncSyncing": "Sincronizando…",
+      "syncLive": "En vivo",
+      "syncDisconnected": "Reconectando…",
+      "syncError": "Error de sincronización"
+    },
+    "community": {
+      "tabHot": "Popular",
+      "tabLatest": "Reciente",
+      "like": "Me gusta",
+      "comment": "Comentar",
+      "copy": "Copiar a mis proyectos",
+      "anonymous": "Anónimo",
+      "empty": "Aún no hay guiones públicos.",
+      "loadError": "No se pudo cargar la comunidad.",
+      "apiRequired": "Configura NEXT_PUBLIC_LAPER_API_URL para usar Comunidad.",
+      "close": "Cerrar",
+      "openProject": "Abrir en el editor",
+      "comments": "Comentarios",
+      "commentPlaceholder": "Escribe un comentario…",
+      "postComment": "Publicar"
+    },
+    "earn": {
+      "apiRequired": "Configura NEXT_PUBLIC_LAPER_API_URL para ver créditos e invitaciones.",
+      "loadError": "No se pudieron cargar los datos.",
+      "balanceTitle": "Saldo de créditos",
+      "creditsUnit": "créditos",
+      "referralTitle": "Tu enlace de referido",
+      "copyLink": "Copiar",
+      "linkCopied": "Enlace copiado.",
+      "copyFailed": "No se pudo copiar.",
+      "redeemTitle": "Canjear código",
+      "redeemPlaceholder": "Introduce el código",
+      "redeem": "Canjear",
+      "codeApplied": "Código aplicado.",
+      "referralsTitle": "Historial de referidos",
+      "referralsEmpty": "Sin referidos aún.",
+      "anonymous": "Usuario"
+    },
+    "design": {
+      "description": "Pósters, storyboards y recursos visuales generados por IA.",
+      "apiRequired": "Configura NEXT_PUBLIC_LAPER_API_URL para usar Diseño.",
+      "loadError": "No se pudieron cargar las tareas.",
+      "refresh": "Actualizar",
+      "empty": "Sin tareas de diseño. Genera recursos desde un proyecto.",
+      "untitled": "Sin título",
+      "noPreview": "Sin vista previa",
+      "retry": "Reintentar",
+      "delete": "Eliminar",
+      "close": "Cerrar",
+      "typeOther": "Diseño",
+      "filters": {
+        "all": "Todos",
+        "poster": "Póster",
+        "storyboard": "Storyboard",
+        "character": "Personaje",
+        "cover": "Portada",
+        "location": "Ubicación"
+      },
+      "status_pending": "Pendiente",
+      "status_processing": "Procesando",
+      "status_completed": "Listo",
+      "status_failed": "Error"
+    },
+    "modals": {
+      "close": "Cerrar",
+      "import": {
+        "title": "Importar guion",
+        "description": "Final Draft (.fdx), Fountain o texto plano. Conservamos los tipos de bloque cuando es posible.",
+        "chooseFile": "Elegir archivo",
+        "titleLabel": "Título del proyecto",
+        "blocks": "{count} bloques detectados",
+        "confirm": "Importar y abrir",
+        "cancel": "Cancelar",
+        "error": "No se pudo leer el archivo."
+      },
+      "settings": {
+        "title": "Ajustes",
+        "tabs": {
+          "account": "Cuenta",
+          "gift": "Regalo",
+          "referrals": "Referidos",
+          "credits": "Créditos"
+        }
+      }
+    },
+    "placeholders": {
+      "comingSoon": "Próximamente."
+    }
   },
   "auth": {
     "signingIn": "Iniciando sesión…"

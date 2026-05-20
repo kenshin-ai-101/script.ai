@@ -1,0 +1,53 @@
+"use client";
+
+/** Production-style dialog launcher (`Dl.open`). */
+
+export type ModalId = "fdx-import" | "settings";
+
+export type SettingsTab = "account" | "gift" | "referrals" | "credits";
+
+export type ModalPayload = {
+  "fdx-import": Record<string, never>;
+  settings: { tab?: SettingsTab };
+};
+
+export type ModalState = {
+  [K in ModalId]: { id: K; props: ModalPayload[K] };
+}[ModalId];
+
+type Listener = () => void;
+
+let current: ModalState | null = null;
+const listeners = new Set<Listener>();
+
+function emit() {
+  listeners.forEach((fn) => fn());
+}
+
+export const Dl = {
+  open<K extends ModalId>(id: K, props?: ModalPayload[K]) {
+    current = { id, props: (props ?? {}) as ModalPayload[K] } as ModalState;
+    emit();
+  },
+
+  close() {
+    if (!current) return;
+    current = null;
+    emit();
+    if (typeof window !== "undefined" && window.location.hash) {
+      const path = window.location.pathname + window.location.search;
+      window.history.replaceState(null, "", path);
+    }
+  },
+
+  getState(): ModalState | null {
+    return current;
+  },
+
+  subscribe(listener: Listener) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+};

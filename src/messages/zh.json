@@ -453,7 +453,156 @@
     "signOut": "退出登录",
     "editorPlaceholder": "内景. 编剧室 - 日\n\n光标在空白页上闪烁。故事从这里开始。",
     "configureAuth": "请在 .env.local 中配置 Supabase 以启用登录。",
-    "loginRequired": "请登录后打开应用。"
+    "loginRequired": "请登录后打开应用。",
+    "shell": {
+      "recents": "最近",
+      "community": "社区",
+      "projects": "项目",
+      "trash": "回收站",
+      "createScript": "+ 剧本",
+      "newProject": "新建",
+      "design": "设计",
+      "gift": "礼物",
+      "earn": "赚取",
+      "expandSidebar": "展开侧栏",
+      "collapseSidebar": "收起侧栏",
+      "upgrade": "升级",
+      "credits": "积分",
+      "creditsUnit": "积分",
+      "creditsInviteHint": "邀请好友注册，双方均可获得积分奖励。",
+      "userFallback": "编剧",
+      "earnDescription": "在社交媒体分享 Laper，最高可获得 2000 积分或 3 个月会员。",
+      "plans": {
+        "junior": "Junior",
+        "senior": "Senior",
+        "master": "Master"
+      }
+    },
+    "list": {
+      "newScript": "新建剧本",
+      "importScript": "导入剧本",
+      "importHint": "Final Draft（.fdx）、Fountain 或纯文本",
+      "emptyRecents": "暂无最近剧本。新建或导入一个剧本开始创作。",
+      "emptyProjects": "还没有项目。新建剧本或从 Final Draft 导入。",
+      "emptyTrash": "回收站是空的。",
+      "notFound": "找不到该剧本，或已被删除。",
+      "scriptTitle": "剧本标题",
+      "moveToTrash": "移到回收站",
+      "restoreHint": "点击恢复",
+      "loading": "加载中…",
+      "newCardTitle": "新剧本",
+      "newCardSubtitle": "最好的剧本编辑器",
+      "importCardTitle": "导入剧本",
+      "importCardSubtitle": "Final Draft (.fdx)",
+      "projectCardEmptySubtitle": "开始你的创作之旅…"
+    },
+    "editor": {
+      "formatLabel": "剧本 · Courier Prime 12pt",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "shortcuts": "Tab：段落类型 · ⌘↵：场景标题 · Enter：智能换行",
+      "blocks": {
+        "scene_heading": "场景标题",
+        "action": "动作",
+        "character": "角色",
+        "parenthetical": "括注",
+        "dialogue": "对白",
+        "transition": "转场",
+        "shot": "镜头",
+        "general": "通用",
+        "paragraph": "段落"
+      },
+      "syncOffline": "仅本地",
+      "syncLocal": "本机 · 标签页已同步",
+      "syncConnecting": "连接中…",
+      "syncSyncing": "同步中…",
+      "syncLive": "已连接",
+      "syncDisconnected": "重连中…",
+      "syncError": "同步异常"
+    },
+    "community": {
+      "tabHot": "热门",
+      "tabLatest": "最新",
+      "like": "点赞",
+      "comment": "评论",
+      "copy": "复制到我的项目",
+      "anonymous": "匿名",
+      "empty": "暂无公开剧本。",
+      "loadError": "无法加载社区内容。",
+      "apiRequired": "请配置 NEXT_PUBLIC_LAPER_API_URL 以使用社区。",
+      "close": "关闭",
+      "openProject": "在编辑器中打开",
+      "comments": "评论",
+      "commentPlaceholder": "写下评论…",
+      "postComment": "发布"
+    },
+    "earn": {
+      "apiRequired": "请配置 NEXT_PUBLIC_LAPER_API_URL 以查看积分与邀请。",
+      "loadError": "无法加载赚取数据。",
+      "balanceTitle": "积分余额",
+      "creditsUnit": "积分",
+      "referralTitle": "你的邀请链接",
+      "copyLink": "复制",
+      "linkCopied": "链接已复制。",
+      "copyFailed": "无法复制链接。",
+      "redeemTitle": "兑换邀请码",
+      "redeemPlaceholder": "输入邀请码",
+      "redeem": "兑换",
+      "codeApplied": "兑换成功。",
+      "referralsTitle": "邀请记录",
+      "referralsEmpty": "暂无邀请记录。",
+      "anonymous": "用户"
+    },
+    "design": {
+      "description": "为项目生成海报、分镜等 AI 视觉素材。",
+      "apiRequired": "请配置 NEXT_PUBLIC_LAPER_API_URL 以使用设计。",
+      "loadError": "无法加载设计任务。",
+      "refresh": "刷新",
+      "empty": "暂无设计任务。可在项目中生成视觉素材。",
+      "untitled": "未命名",
+      "noPreview": "无预览",
+      "retry": "重试",
+      "delete": "删除",
+      "close": "关闭",
+      "typeOther": "设计",
+      "filters": {
+        "all": "全部",
+        "poster": "海报",
+        "storyboard": "分镜",
+        "character": "角色",
+        "cover": "封面",
+        "location": "场景"
+      },
+      "status_pending": "排队中",
+      "status_processing": "生成中",
+      "status_completed": "已完成",
+      "status_failed": "失败"
+    },
+    "modals": {
+      "close": "关闭",
+      "import": {
+        "title": "导入剧本",
+        "description": "支持 Final Draft（.fdx）、Fountain 或纯文本，尽可能保留段落类型。",
+        "chooseFile": "选择文件",
+        "titleLabel": "项目标题",
+        "blocks": "检测到 {count} 个段落",
+        "confirm": "导入并打开",
+        "cancel": "取消",
+        "error": "无法读取该文件。"
+      },
+      "settings": {
+        "title": "设置",
+        "tabs": {
+          "account": "账户",
+          "gift": "礼物",
+          "referrals": "邀请",
+          "credits": "积分"
+        }
+      }
+    },
+    "placeholders": {
+      "comingSoon": "即将推出"
+    }
   },
   "auth": {
     "signingIn": "登录中…"

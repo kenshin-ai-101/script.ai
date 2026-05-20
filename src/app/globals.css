@@ -15,10 +15,24 @@
   --accent-foreground: #171a19;
   --border: #e4e8e6;
   --ring: #1a4a35;
+  --destructive: #dc2626;
+  --destructive-foreground: #f9fbfa;
+  --error: #dc2626;
+  --success: #1a4a35;
   --tech-green: #0fa958;
   --tech-green-dark: #2d6a4f;
-  --chart-4: #0fa958;
+  --chart-4: #9ca3a0;
+  --sidebar: #f4f6f5;
+  --sidebar-foreground: #171a19;
+  --sidebar-primary: #1a4a35;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4e8e6;
+  --sidebar-accent-foreground: #171a19;
+  --sidebar-border: #d2d9d6;
+  --sidebar-ring: #1a4a35;
   --radius: 0.5rem;
+  --shadow-card: 0 2px 8px -1px rgba(0, 0, 0, 0.08),
+    0 4px 16px -2px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 40px -12px rgba(23, 26, 25, 0.12),
     0 4px 16px -8px rgba(23, 26, 25, 0.08);
   --shadow-md: 0 4px 12px -2px rgba(23, 26, 25, 0.08);
@@ -35,6 +49,11 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-error: var(--error);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
   --color-tech-green: var(--tech-green);
   --color-chart-4: var(--chart-4);
   --font-sans: var(--font-montserrat);
@@ -69,6 +88,19 @@ body {
   font-size: var(--text-display-xl);
   line-height: 1;
   letter-spacing: -0.02em;
+}
+
+@keyframes hero-entrance {
+  0% {
+    filter: blur(30px);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 @keyframes laper-button-shine {

@@ -1,9 +1,15 @@
+const IMAGE_DELIVERY = "https://imagedelivery.net/1W11ZO-eGbuX7N6NEDrE4Q";
+
 export const ASSETS = {
   /** Local copy — Next.js `/_next/image` cannot optimize remote SVG (400). */
   logo: "/brand/logo.svg",
-  heroPoster:
-    "https://imagedelivery.net/1W11ZO-eGbuX7N6NEDrE4Q/bgv-poster/public",
+  heroPoster: `${IMAGE_DELIVERY}/bgv-poster/public`,
   heroVideo: "https://r2.laper.ai/laper-web-assets/bgv.mp4",
+  /** Product UI screenshots cycled after the hero video ends (laper.ai VideoPreview). */
+  heroSlides: [
+    `${IMAGE_DELIVERY}/hero-1/public`,
+    `${IMAGE_DELIVERY}/hero-2/public`,
+  ] as const,
   loginSideVideo: "https://r2.laper.ai/laper-web-assets/loginside.mp4",
 } as const;
 

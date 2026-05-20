@@ -1,6 +1,14 @@
-import { AppEditor } from "@/components/app/AppEditor";
-import { isSupabaseConfigured } from "@/lib/env";
+import { redirect } from "next/navigation";
+import { isLocale, type Locale } from "@/i18n/config";
+import { localePath } from "@/lib/paths";
 
-export default function AppPage() {
-  return <AppEditor authOptional={!isSupabaseConfigured()} />;
+export default async function AppIndexPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) redirect("/");
+
+  redirect(localePath(locale as Locale, "app/recents"));
 }

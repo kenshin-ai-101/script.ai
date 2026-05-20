@@ -453,7 +453,156 @@
     "signOut": "Sign out",
     "editorPlaceholder": "INT. WRITERS' ROOM - DAY\n\nA cursor blinks on an empty page. The story begins here.",
     "configureAuth": "Configure Supabase in .env.local to enable login.",
-    "loginRequired": "Please sign in to open the app."
+    "loginRequired": "Please sign in to open the app.",
+    "shell": {
+      "recents": "Recents",
+      "community": "Community",
+      "projects": "Projects",
+      "trash": "Trash",
+      "createScript": "+ Script",
+      "newProject": "New",
+      "design": "Design",
+      "gift": "Gift",
+      "earn": "Earn",
+      "expandSidebar": "Expand sidebar",
+      "collapseSidebar": "Collapse sidebar",
+      "upgrade": "Upgrade",
+      "credits": "Credits",
+      "creditsUnit": "credits",
+      "creditsInviteHint": "Invite friends to sign up and both of you earn credits.",
+      "userFallback": "Writer",
+      "earnDescription": "Post about Laper on social media to earn up to 2,000 credits or 3 months of membership.",
+      "plans": {
+        "junior": "Junior",
+        "senior": "Senior",
+        "master": "Master"
+      }
+    },
+    "list": {
+      "newScript": "New script",
+      "importScript": "Import script",
+      "importHint": "Final Draft (.fdx), Fountain, or plain text",
+      "emptyRecents": "No recent scripts. Create one or import a screenplay to get started.",
+      "emptyProjects": "No projects yet. Create a script or import from Final Draft.",
+      "emptyTrash": "Trash is empty.",
+      "notFound": "This script was not found or was deleted.",
+      "scriptTitle": "Script title",
+      "moveToTrash": "Move to trash",
+      "restoreHint": "Click to restore",
+      "loading": "Loading…",
+      "newCardTitle": "New script",
+      "newCardSubtitle": "The best script editor",
+      "importCardTitle": "Import script",
+      "importCardSubtitle": "Final Draft (.fdx)",
+      "projectCardEmptySubtitle": "Start your creative journey…"
+    },
+    "editor": {
+      "formatLabel": "SCREENPLAY · Courier Prime 12pt",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "shortcuts": "Tab: block type · ⌘↵: scene heading · Enter: smart line break",
+      "blocks": {
+        "scene_heading": "Scene heading",
+        "action": "Action",
+        "character": "Character",
+        "parenthetical": "Parenthetical",
+        "dialogue": "Dialogue",
+        "transition": "Transition",
+        "shot": "Shot",
+        "general": "General",
+        "paragraph": "Paragraph"
+      },
+      "syncOffline": "Local only",
+      "syncLocal": "Local · tabs synced",
+      "syncConnecting": "Connecting…",
+      "syncSyncing": "Syncing…",
+      "syncLive": "Live",
+      "syncDisconnected": "Reconnecting…",
+      "syncError": "Sync error"
+    },
+    "community": {
+      "tabHot": "Hot",
+      "tabLatest": "Latest",
+      "like": "Like",
+      "comment": "Comment",
+      "copy": "Copy to my projects",
+      "anonymous": "Anonymous",
+      "empty": "No public scripts yet.",
+      "loadError": "Could not load community feed.",
+      "apiRequired": "Set NEXT_PUBLIC_LAPER_API_URL to your API to use Community.",
+      "close": "Close",
+      "openProject": "Open in editor",
+      "comments": "Comments",
+      "commentPlaceholder": "Write a comment…",
+      "postComment": "Post"
+    },
+    "earn": {
+      "apiRequired": "Set NEXT_PUBLIC_LAPER_API_URL to your API to view credits and referrals.",
+      "loadError": "Could not load earn data.",
+      "balanceTitle": "Credit balance",
+      "creditsUnit": "credits",
+      "referralTitle": "Your referral link",
+      "copyLink": "Copy",
+      "linkCopied": "Link copied.",
+      "copyFailed": "Could not copy link.",
+      "redeemTitle": "Redeem invite code",
+      "redeemPlaceholder": "Enter code",
+      "redeem": "Redeem",
+      "codeApplied": "Code applied.",
+      "referralsTitle": "Referral history",
+      "referralsEmpty": "No referrals yet.",
+      "anonymous": "User"
+    },
+    "design": {
+      "description": "AI-generated posters, storyboards, and visual assets for your projects.",
+      "apiRequired": "Set NEXT_PUBLIC_LAPER_API_URL to your API to use Design.",
+      "loadError": "Could not load design tasks.",
+      "refresh": "Refresh",
+      "empty": "No design tasks yet. Generate assets from a project in production.",
+      "untitled": "Untitled",
+      "noPreview": "No preview",
+      "retry": "Retry",
+      "delete": "Delete",
+      "close": "Close",
+      "typeOther": "Design",
+      "filters": {
+        "all": "All",
+        "poster": "Poster",
+        "storyboard": "Storyboard",
+        "character": "Character",
+        "cover": "Cover",
+        "location": "Location"
+      },
+      "status_pending": "Pending",
+      "status_processing": "Processing",
+      "status_completed": "Done",
+      "status_failed": "Failed"
+    },
+    "modals": {
+      "close": "Close",
+      "import": {
+        "title": "Import screenplay",
+        "description": "Final Draft (.fdx), Fountain, or plain text. We preserve screenplay block types when possible.",
+        "chooseFile": "Choose file",
+        "titleLabel": "Project title",
+        "blocks": "{count} blocks detected",
+        "confirm": "Import and open",
+        "cancel": "Cancel",
+        "error": "Could not read this file."
+      },
+      "settings": {
+        "title": "Settings",
+        "tabs": {
+          "account": "Account",
+          "gift": "Gift",
+          "referrals": "Referrals",
+          "credits": "Credits"
+        }
+      }
+    },
+    "placeholders": {
+      "comingSoon": "Coming soon."
+    }
   },
   "auth": {
     "signingIn": "Signing in…"

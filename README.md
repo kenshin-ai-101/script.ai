@@ -13,10 +13,12 @@ Open [http://localhost:3000](http://localhost:3000) — redirects to `/en` (also
 
 ### Supabase (login)
 
-1. Copy `.env.example` → `.env.local` (or edit the existing `.env.local`).
-2. In [Supabase Dashboard](https://supabase.com/dashboard/project/xzofqhvflgsohpmelqoz) → **Settings → API**, paste the **anon public** key into `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-3. **Authentication → URL configuration**: Site URL `http://localhost:3000`; add redirect `http://localhost:3000/auth/callback`.
-4. Enable **Google** (and **Email** if using password sign-in) under **Authentication → Providers**.
+Use a **separate Supabase project** for local dev (not the production Laper project). Auth is only for signing in; project/script data stays in the browser unless you opt into a remote API.
+
+1. Copy `.env.example` → `.env.local`.
+2. Create a project at [Supabase Dashboard](https://supabase.com/dashboard) → **Settings → API** → copy URL + anon key.
+3. Leave `NEXT_PUBLIC_LAPER_API_URL` **unset** so scripts never call production `api.laper.ai`.
+4. **Authentication → URL configuration**: Site URL `http://localhost:3000`; add redirect `http://localhost:3000/auth/callback`.
 5. Run `npm run check:supabase`, then `npm run dev` → [http://localhost:3000/login](http://localhost:3000/login).
 
 Full checklist is in `.env.example`.

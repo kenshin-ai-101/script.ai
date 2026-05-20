@@ -19,7 +19,7 @@ function authCallbackUrl(nextPath: string) {
 }
 
 export function defaultPostAuthPath(_locale: string) {
-  return "/app";
+  return "/app/recents";
 }
 
 export async function signInWithOAuth(
