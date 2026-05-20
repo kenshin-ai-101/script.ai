@@ -1,10 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ProjectCardActionsMenu } from "@/components/app/ProjectCardActionsMenu";
 import { StackedProjectCard } from "@/components/app/ScriptCardFrame";
 import type { Locale } from "@/i18n/config";
 import type { AppProject } from "@/lib/projects";
 import { localePath } from "@/lib/paths";
+import { renameAppProject, trashAppProject } from "@/lib/projects";
 
 type ProjectCoverCardProps = {
   project: AppProject;
@@ -14,6 +16,7 @@ type ProjectCoverCardProps = {
   emptySubtitle: string;
   muted?: boolean;
   onRestore?: () => void;
+  showActions?: boolean;
 };
 
 function formatRelativeTime(ts: number, locale: string) {
@@ -35,6 +38,7 @@ export function ProjectCoverCard({
   emptySubtitle,
   muted,
   onRestore,
+  showActions = true,
 }: ProjectCoverCardProps) {
   const router = useRouter();
   const ts =
@@ -49,16 +53,33 @@ export function ProjectCoverCard({
     project.content?.trim().slice(0, 200) ||
     emptySubtitle;
 
+  const openEditor = () => {
+    router.push(localePath(locale, `app/project/${project.id}`));
+  };
+
   const handleClick = () => {
     if (onRestore) {
       onRestore();
       return;
     }
-    router.push(localePath(locale, `app/project/${project.id}`));
+    openEditor();
   };
 
   return (
-    <StackedProjectCard onClick={handleClick} muted={muted}>
+    <StackedProjectCard
+      onClick={handleClick}
+      muted={muted}
+      actions={
+        showActions && !onRestore ? (
+          <ProjectCardActionsMenu
+            title={project.title || "Untitled"}
+            onOpen={openEditor}
+            onRenamed={(nextTitle) => renameAppProject(project.id, nextTitle)}
+            onDeleted={() => trashAppProject(project.id)}
+          />
+        ) : undefined
+      }
+    >
       <div className="mb-2">
         <h3 className="line-clamp-2 text-base font-semibold text-foreground">
           {project.title || "Untitled"}

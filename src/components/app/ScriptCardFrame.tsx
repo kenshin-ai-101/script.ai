@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 import {
   SCRIPT_CARD_HEIGHT_PX,
@@ -29,6 +29,8 @@ type ScriptCardFrameProps = {
   className?: string;
   muted?: boolean;
   title?: string;
+  /** Top-right slot (e.g. ⋯ menu). Must call stopPropagation on pointer events. */
+  actions?: ReactNode;
 };
 
 /** Dashed “new / import” screenplay card (production AddProjectCard / ImportProjectCard). */

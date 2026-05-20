@@ -459,7 +459,7 @@
       "community": "Community",
       "projects": "Projects",
       "trash": "Trash",
-      "createScript": "+ Script",
+      "createScript": "Script",
       "newProject": "New",
       "design": "Design",
       "gift": "Gift",
@@ -494,7 +494,17 @@
       "newCardSubtitle": "The best script editor",
       "importCardTitle": "Import script",
       "importCardSubtitle": "Final Draft (.fdx)",
-      "projectCardEmptySubtitle": "Start your creative journey…"
+      "projectCardEmptySubtitle": "Start your creative journey…",
+      "openProject": "Open",
+      "renameProject": "Rename",
+      "deleteProject": "Delete",
+      "moreActions": "More actions",
+      "renameTitle": "Rename script",
+      "deleteTitle": "Delete script",
+      "deleteConfirm": "This script will be moved to trash. You can restore it anytime.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "confirmDelete": "Delete"
     },
     "editor": {
       "formatLabel": "SCREENPLAY · Courier Prime 12pt",

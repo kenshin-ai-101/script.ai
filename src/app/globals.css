@@ -39,8 +39,25 @@
 }
 
 @theme inline {
-  /* laper.ai marketing display scale (CTA hero title) */
+  /* laper.ai app + marketing type scale (matches production Vite bundle) */
   --text-display-xl: 7.5rem;
+  --text-xs: 0.625rem;
+  --text-xs--line-height: calc(1 / 0.625);
+  --text-sm: 0.75rem;
+  --text-sm--line-height: calc(1.25 / 0.75);
+  --text-base: 0.8125rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 0.875rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.25rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-price: 2.25rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -56,9 +73,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-tech-green: var(--tech-green);
   --color-chart-4: var(--chart-4);
-  --font-sans: var(--font-montserrat);
-  --font-screenplay: var(--font-courier-prime), "Courier New", Courier,
-    "Noto Serif SC", "Songti SC", "Songti TC", SimSun, monospace;
+  --font-sans: var(--font-montserrat), "Montserrat", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans SC",
+    "PingFang SC", sans-serif;
+  --font-screenplay: var(--font-courier-prime), "Courier Prime", "Courier New",
+    Courier, "Noto Serif SC", "Songti SC", "Songti TC", SimSun, serif;
+  --font-number: var(--font-montserrat), "Montserrat", -apple-system, "Segoe UI",
+    "Helvetica Neue", sans-serif;
   --font-weight-extralight: 200;
   --font-weight-light: 300;
   --font-weight-normal: 400;
@@ -71,12 +92,23 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (max-width: 639px) {
+  :root {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    font-size: 16px;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-montserrat), -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC",
-    sans-serif;
+  font-family: var(--font-sans);
+  letter-spacing: normal;
 }
 
 .font-screenplay {

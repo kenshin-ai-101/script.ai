@@ -459,7 +459,7 @@
       "community": "Comunidad",
       "projects": "Proyectos",
       "trash": "Papelera",
-      "createScript": "+ Guion",
+      "createScript": "Guion",
       "newProject": "Nuevo",
       "design": "Diseño",
       "gift": "Regalo",
@@ -494,7 +494,17 @@
       "newCardSubtitle": "El mejor editor de guiones",
       "importCardTitle": "Importar guion",
       "importCardSubtitle": "Final Draft (.fdx)",
-      "projectCardEmptySubtitle": "Comienza tu viaje creativo…"
+      "projectCardEmptySubtitle": "Comienza tu viaje creativo…",
+      "openProject": "Abrir",
+      "renameProject": "Renombrar",
+      "deleteProject": "Eliminar",
+      "moreActions": "Más acciones",
+      "renameTitle": "Renombrar guion",
+      "deleteTitle": "Eliminar guion",
+      "deleteConfirm": "El guion se moverá a la papelera. Puedes restaurarlo cuando quieras.",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "confirmDelete": "Eliminar"
     },
     "editor": {
       "formatLabel": "GUION · Courier Prime 12pt",

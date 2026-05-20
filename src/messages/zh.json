@@ -459,7 +459,7 @@
       "community": "社区",
       "projects": "项目",
       "trash": "回收站",
-      "createScript": "+ 剧本",
+      "createScript": "剧本",
       "newProject": "新建",
       "design": "设计",
       "gift": "礼物",
@@ -494,7 +494,17 @@
       "newCardSubtitle": "最好的剧本编辑器",
       "importCardTitle": "导入剧本",
       "importCardSubtitle": "Final Draft (.fdx)",
-      "projectCardEmptySubtitle": "开始你的创作之旅…"
+      "projectCardEmptySubtitle": "开始你的创作之旅…",
+      "openProject": "打开",
+      "renameProject": "重命名",
+      "deleteProject": "删除",
+      "moreActions": "更多操作",
+      "renameTitle": "重命名剧本",
+      "deleteTitle": "删除剧本",
+      "deleteConfirm": "此剧本将移至回收站，可随时恢复。",
+      "cancel": "取消",
+      "save": "保存",
+      "confirmDelete": "删除"
     },
     "editor": {
       "formatLabel": "剧本 · Courier Prime 12pt",

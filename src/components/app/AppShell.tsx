@@ -11,7 +11,6 @@ import {
   FolderKanban,
   Gift,
   Globe,
-  LayoutTemplate,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -51,9 +50,9 @@ function navLinkClass(active: boolean, expanded: boolean) {
     ? "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-base transition-colors"
     : "flex h-10 w-10 items-center justify-center rounded-lg transition-colors";
   if (active) {
-    return `${base} bg-sidebar-accent font-medium text-foreground`;
+    return `${base} bg-sidebar-accent text-foreground`;
   }
-  return `${base} font-normal text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground`;
+  return `${base} text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground`;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -159,25 +158,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
-
-              <Link
-                href={localePath(locale, "app/design")}
-                className={navLinkClass(
-                  pathname.startsWith(localePath(locale, "app/design")),
-                  expanded,
-                )}
-                title={!expanded ? shell.design : undefined}
-              >
-                <LayoutTemplate
-                  className="h-4 w-4 shrink-0"
-                  style={{
-                    color: pathname.startsWith(localePath(locale, "app/design"))
-                      ? "var(--foreground)"
-                      : "var(--muted-foreground)",
-                  }}
-                />
-                {expanded && <span>{shell.design}</span>}
-              </Link>
 
               <div className={expanded ? "mt-2" : "mt-2 flex justify-center"}>
                 <button
