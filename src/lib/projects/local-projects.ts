@@ -4,7 +4,12 @@ import { openLaperCache, clearLoroForProject } from "@/lib/laper-idb";
 import { extractPlateText } from "@/lib/laper-script/plate-text";
 import { seedScriptPlainText, seedScriptPlateRoot } from "@/lib/laper-script";
 import { emitProjectsUpdated } from "./events";
-import type { AppProject, ProjectListMode } from "./types";
+import type {
+  AppProject,
+  ProjectListMode,
+  ProjectSettingsPatch,
+  ProjectVisibility,
+} from "./types";
 
 /** Local-only project row (IndexedDB `projects` store). */
 export type LocalProjectRow = {
@@ -17,10 +22,15 @@ export type LocalProjectRow = {
   updatedAtMs: number;
   lastOpenedAtMs: number;
   deletedAtMs: number | null;
+  visibility: ProjectVisibility;
 };
 
 function newProjectId() {
   return `local_${crypto.randomUUID()}`;
+}
+
+function normalizeVisibility(raw: unknown): ProjectVisibility {
+  return raw === "public" ? "public" : "private";
 }
 
 function rowToApp(row: LocalProjectRow): AppProject {
@@ -29,6 +39,7 @@ function rowToApp(row: LocalProjectRow): AppProject {
     title: row.title,
     content: row.contentPreview,
     description: row.description,
+    visibility: row.visibility,
     createdAt: row.createdAtMs,
     updatedAt: row.updatedAtMs,
     lastOpenedAt: row.lastOpenedAtMs,
@@ -39,7 +50,11 @@ function rowToApp(row: LocalProjectRow): AppProject {
 function normalizeRow(raw: Record<string, unknown>, userId: string): LocalProjectRow | null {
   if (raw.userId !== userId || typeof raw.id !== "string") return null;
   if (typeof raw.lastOpenedAtMs === "number") {
-    return raw as LocalProjectRow;
+    const row = raw as LocalProjectRow;
+    return {
+      ...row,
+      visibility: normalizeVisibility(row.visibility),
+    };
   }
   const updated =
     typeof raw.updated_at === "string" ? Date.parse(raw.updated_at) : NaN;
@@ -58,6 +73,7 @@ function normalizeRow(raw: Record<string, unknown>, userId: string): LocalProjec
     updatedAtMs: Number.isFinite(updated) ? updated : now,
     lastOpenedAtMs: Number.isFinite(updated) ? updated : now,
     deletedAtMs: null,
+    visibility: normalizeVisibility(raw.visibility),
   };
 }
 
@@ -130,6 +146,7 @@ export async function createLocalProject(
     updatedAtMs: now,
     lastOpenedAtMs: now,
     deletedAtMs: null,
+    visibility: "private",
   };
   await putRow(row);
   if (input?.plateRoot) {
@@ -137,6 +154,7 @@ export async function createLocalProject(
   } else if (content) {
     await seedScriptPlainText(userId, row.id, content);
   }
+  emitProjectsUpdated({ type: "created", projectId: row.id });
   return rowToApp(row);
 }
 
@@ -147,17 +165,18 @@ export async function touchLocalProject(userId: string, projectId: string) {
   await putRow({ ...row, lastOpenedAtMs: now, updatedAtMs: now });
 }
 
-export async function updateLocalProjectTitle(
+export async function updateLocalProjectSettings(
   userId: string,
   projectId: string,
-  title: string,
+  patch: ProjectSettingsPatch,
 ) {
   const row = await getLocalProject(userId, projectId);
   if (!row) return;
   const now = Date.now();
   await putRow({
     ...row,
-    title: title.trim() || "Untitled screenplay",
+    title: patch.title.trim() || "Untitled screenplay",
+    visibility: patch.visibility === "public" ? "public" : "private",
     updatedAtMs: now,
     lastOpenedAtMs: now,
   });

@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:supabase": "node scripts/check-supabase-env.mjs"
+    "check:supabase": "node scripts/check-supabase-env.mjs",
+    "check:app-storage": "node scripts/check-app-storage.mjs",
+    "check:api-routes": "node scripts/list-api-routes.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.3",

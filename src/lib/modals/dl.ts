@@ -2,13 +2,15 @@
 
 /** Production-style dialog launcher (`Dl.open`). */
 
-export type ModalId = "fdx-import" | "settings";
+export type ModalId = "fdx-import" | "settings" | "new-project" | "subscription";
 
 export type SettingsTab = "account" | "gift" | "referrals" | "credits";
 
 export type ModalPayload = {
   "fdx-import": Record<string, never>;
   settings: { tab?: SettingsTab };
+  "new-project": { onSuccess: (projectId: string) => void };
+  subscription: { reason?: "project_limit" | "invite_limit" };
 };
 
 export type ModalState = {
@@ -25,8 +27,8 @@ function emit() {
 }
 
 export const Dl = {
-  open<K extends ModalId>(id: K, props?: ModalPayload[K]) {
-    current = { id, props: (props ?? {}) as ModalPayload[K] } as ModalState;
+  open<K extends ModalId>(id: K, props: ModalPayload[K]) {
+    current = { id, props } as ModalState;
     emit();
   },
 

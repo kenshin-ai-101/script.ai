@@ -3,13 +3,26 @@
 import { useEffect } from "react";
 
 import { bindLaperApiSession, isRemoteProjectsEnabled } from "@/lib/projects";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-/** Mirrors production session bootstrap (API bind on app mount). */
+/** Keeps `laperApi` aligned with Supabase auth when using remote project storage. */
 export function useLaperSession() {
   useEffect(() => {
-    if (!isRemoteProjectsEnabled()) return;
+    if (!isRemoteProjectsEnabled() || !isSupabaseConfigured()) return;
+
+    const supabase = createClient();
     void bindLaperApiSession().catch(() => {
-      /* non-fatal for local-only mode */
+      /* non-fatal */
     });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(() => {
+      void bindLaperApiSession().catch(() => {
+        /* non-fatal */
+      });
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 }

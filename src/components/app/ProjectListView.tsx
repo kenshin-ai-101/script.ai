@@ -12,9 +12,10 @@ import { useDictionary } from "@/i18n/dictionary-context";
 import { localePath } from "@/lib/paths";
 import { LaperApiError } from "@/lib/laper-api";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { getAlignedModeConfigError } from "@/lib/app-storage";
+import { beginCreateProject } from "@/lib/modals/create-project-flow";
 import {
   bindLaperApiSession,
-  createAppProject,
   isRemoteProjectsEnabled,
   listAppProjects,
   restoreAppProject,
@@ -49,6 +50,12 @@ export function ProjectListView({ mode }: { mode: ProjectListMode }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
+    const alignedError = getAlignedModeConfigError();
+    if (alignedError) {
+      setLoadError(alignedError);
+      setLoading(false);
+      return;
+    }
     try {
       if (isRemoteProjectsEnabled()) {
         await bindLaperApiSession();
@@ -83,29 +90,21 @@ export function ProjectListView({ mode }: { mode: ProjectListMode }) {
     });
   }, [shell.userFallback]);
 
-  const openEditor = useCallback(
-    (id: string) => {
-      router.push(localePath(locale, `app/project/${id}`));
-    },
-    [locale, router],
-  );
-
-  const handleCreate = useCallback(async () => {
-    const project = await createAppProject();
-    openEditor(project.id);
-  }, [openEditor]);
+  const handleCreate = useCallback(() => {
+    void beginCreateProject(() => {
+      void refresh();
+    });
+  }, [refresh]);
 
   useEffect(() => {
-    if (searchParams.get("create") === "1" && mode !== "trash") {
-      void handleCreate().then(() => {
-        router.replace(
-          localePath(
-            locale,
-            mode === "recents" ? "app/recents" : "app/all_projects",
-          ),
-        );
-      });
-    }
+    if (searchParams.get("create") !== "1" || mode === "trash") return;
+    router.replace(
+      localePath(
+        locale,
+        mode === "recents" ? "app/recents" : "app/all_projects",
+      ),
+    );
+    handleCreate();
   }, [searchParams, handleCreate, mode, locale, router]);
 
   const title =
@@ -144,8 +143,8 @@ export function ProjectListView({ mode }: { mode: ProjectListMode }) {
         <div style={PROJECT_CARD_GRID_STYLE}>
           {showActions && (
             <>
-              <AddProjectCard onClick={() => void handleCreate()} />
-              <ImportProjectCard onClick={() => Dl.open("fdx-import")} />
+              <AddProjectCard onClick={handleCreate} />
+              <ImportProjectCard onClick={() => Dl.open("fdx-import", {})} />
             </>
           )}
           {projects.map((project) => (

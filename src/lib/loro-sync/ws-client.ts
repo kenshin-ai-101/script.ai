@@ -2,6 +2,7 @@
 
 import type { VersionVector } from "loro-crdt";
 
+import { isLoroWebSyncEnabled } from "@/lib/app-storage";
 import { getSupabaseSession } from "@/lib/projects/session";
 
 import {
@@ -62,7 +63,7 @@ export class LoroWsClient {
   ) {}
 
   static isEnabled() {
-    return Boolean(process.env.NEXT_PUBLIC_LORO_SYNC_URL?.trim());
+    return isLoroWebSyncEnabled();
   }
 
   private setState(next: WsSyncState) {

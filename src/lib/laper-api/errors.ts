@@ -14,4 +14,8 @@ export class LaperApiError extends Error {
   get isUnauthorized() {
     return this.status === 401 || this.code === 10003;
   }
+
+  get isProjectLimitReached() {
+    return this.code === 10101;
+  }
 }

@@ -1,10 +1,15 @@
-import { ScreenplayEditor } from "@/components/app/ScreenplayEditor";
+import { redirect } from "next/navigation";
+import { isLocale, type Locale } from "@/i18n/config";
+import { localePath } from "@/lib/paths";
+import { projectScriptPath } from "@/lib/project-routes";
 
-type Props = {
-  params: Promise<{ id: string }>;
-};
+export default async function ProjectRedirectPage({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}) {
+  const { locale, id } = await params;
+  if (!isLocale(locale)) redirect("/");
 
-export default async function ProjectEditorPage({ params }: Props) {
-  const { id } = await params;
-  return <ScreenplayEditor projectId={id} />;
+  redirect(localePath(locale as Locale, projectScriptPath(id)));
 }

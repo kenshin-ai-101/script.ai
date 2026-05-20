@@ -1,5 +1,7 @@
 import type { VersionVector } from "loro-crdt";
 
+import { assertBackendUrlSafe } from "@/lib/app-storage";
+
 /** JSON version map exchanged with lorosync.laper.ai (production WorkerSyncClient). */
 export type LoroVersionJson = Record<string, number>;
 
@@ -28,7 +30,9 @@ export function loroSyncBaseUrl() {
   if (!url) {
     throw new Error("NEXT_PUBLIC_LORO_SYNC_URL is not set");
   }
-  return url.replace(/\/$/, "");
+  const normalized = url.replace(/\/$/, "");
+  assertBackendUrlSafe(normalized, "NEXT_PUBLIC_LORO_SYNC_URL");
+  return normalized;
 }
 
 export function loroHttpBaseUrl() {

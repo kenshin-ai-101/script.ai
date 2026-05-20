@@ -11,17 +11,40 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) — redirects to `/en` (also `/zh`, `/es`).
 
-### Supabase (login)
+### Supabase + app data (login & scripts)
 
-Use a **separate Supabase project** for local dev (not the production Laper project). Auth is only for signing in; project/script data stays in the browser unless you opt into a remote API.
+Production and local use the **same client stack**; only backend URLs differ so data stays isolated.
+
+| Layer | Production | Local default (`isolated`) | Local parity (`aligned`) |
+|-------|------------|---------------------------|--------------------------|
+| Auth | Supabase | Your Supabase project | Your Supabase project |
+| Project list | `api.laper.ai` | IndexedDB in this browser | Your staging API URL |
+| Script body | Loro + IndexedDB + lorosync WS | Loro + IndexedDB (+ tab sync) | Loro + IndexedDB + your lorosync URL |
 
 1. Copy `.env.example` → `.env.local`.
-2. Create a project at [Supabase Dashboard](https://supabase.com/dashboard) → **Settings → API** → copy URL + anon key.
-3. Leave `NEXT_PUBLIC_LAPER_API_URL` **unset** so scripts never call production `api.laper.ai`.
-4. **Authentication → URL configuration**: Site URL `http://localhost:3000`; add redirect `http://localhost:3000/auth/callback`.
-5. Run `npm run check:supabase`, then `npm run dev` → [http://localhost:3000/login](http://localhost:3000/login).
+2. Create a **separate** Supabase project → **Settings → API** → URL + anon key (never production’s project).
+3. **Default (`isolated`)**: leave `NEXT_PUBLIC_LAPER_API_URL` unset — projects stay in IndexedDB; scripts still use Loro/IDB like production’s editor.
+4. **Parity (`aligned`)**: set `NEXT_PUBLIC_APP_STORAGE_MODE=aligned`, plus staging `NEXT_PUBLIC_LAPER_API_URL` and `NEXT_PUBLIC_LORO_SYNC_URL` (do not use `api.laper.ai` / `lorosync.laper.ai` unless you explicitly allow production data).
+5. **Authentication → URL configuration**: Site URL `http://localhost:3000`; redirect `http://localhost:3000/auth/callback`.
+6. Run `npm run check:supabase` and `npm run check:app-storage`, then `npm run dev` → [http://localhost:3000/login](http://localhost:3000/login).
 
-Full checklist is in `.env.example`.
+Details: `.env.example`, `src/lib/app-storage/config.ts`.
+
+### Built-in Laper API (local companion server)
+
+This repo includes a **minimal `api.laper.ai`-compatible backend** at `/api/v1/*`, backed by **your Supabase Postgres** (not production).
+
+1. Run SQL in `supabase/migrations/20260520000000_laper_api.sql` (see `supabase/README.md`).
+2. In `.env.local`:
+
+   ```bash
+   NEXT_PUBLIC_APP_STORAGE_MODE=aligned
+   NEXT_PUBLIC_LAPER_API_URL=http://localhost:3000
+   ```
+
+3. `npm run dev` — project list, trash, credits, community, and design tabs call `http://localhost:3000/api/v1/...` with your Supabase JWT.
+
+Implementation: `src/lib/laper-api-server/`, route `src/app/api/v1/[...path]/route.ts`.
 
 ## Stack (this repo)
 

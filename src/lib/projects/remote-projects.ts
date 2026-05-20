@@ -12,6 +12,7 @@ import {
   updateProject as apiUpdateProject,
   type LaperProject,
 } from "@/lib/laper-api";
+import type { ProjectSettingsPatch, ProjectVisibility } from "./types";
 import {
   cacheProjectRow,
   cacheProjectRows,
@@ -35,6 +36,10 @@ function parseTimestamp(iso?: string | null): number {
   return Number.isFinite(t) ? t : Date.now();
 }
 
+function toVisibility(raw?: string | null): ProjectVisibility {
+  return raw === "public" ? "public" : "private";
+}
+
 function laperToApp(
   project: LaperProject,
   extras?: Partial<AppProject>,
@@ -48,6 +53,7 @@ function laperToApp(
     title: project.title,
     content: extras?.content ?? project.description?.trim() ?? "",
     description: project.description ?? null,
+    visibility: extras?.visibility ?? toVisibility(project.visibility),
     createdAt: created,
     updatedAt: updated,
     lastOpenedAt: extras?.lastOpenedAt ?? lastOpened,
@@ -73,7 +79,7 @@ export async function listRemoteProjects(
 ): Promise<AppProject[]> {
   return withLaperApiSession(async () => {
     if (mode === "recents") {
-      const data = await apiListRecents({ page_size: 50 });
+      const data = await apiListRecents({ limit: 50 });
       await cacheProjectRows(data.items.map((p) => toCachedRow(userId, p)));
       return data.items.map((p) => laperToApp(p));
     }
@@ -124,27 +130,45 @@ export async function updateRemoteProjectTitle(
   title: string,
 ) {
   return withLaperApiSession(async () => {
-    const project = await apiUpdateProject({
-      id: projectId,
+    const project = await apiUpdateProject(projectId, {
       title: title.trim() || "Untitled screenplay",
     });
     await cacheProjectRow(toCachedRow(userId, project));
-    emitProjectsUpdated();
+    emitProjectsUpdated({ type: "updated", projectId });
+  });
+}
+
+export async function updateRemoteProjectSettings(
+  userId: string,
+  projectId: string,
+  patch: ProjectSettingsPatch,
+) {
+  return withLaperApiSession(async () => {
+    const project = await apiUpdateProject(projectId, {
+      title: patch.title.trim() || "Untitled screenplay",
+      visibility: patch.visibility,
+    });
+    await cacheProjectRow(toCachedRow(userId, project));
+    emitProjectsUpdated({ type: "updated", projectId });
   });
 }
 
 export async function trashRemoteProject(userId: string, projectId: string) {
   return withLaperApiSession(async () => {
     await apiDeleteProject(projectId);
-    await removeCachedProject(projectId);
-    emitProjectsUpdated();
+    try {
+      await removeCachedProject(projectId);
+    } catch {
+      /* match production: soft-delete still succeeds if IDB row missing */
+    }
+    emitProjectsUpdated({ type: "softDeleted", projectId });
   });
 }
 
 export async function restoreRemoteProject(userId: string, projectId: string) {
   return withLaperApiSession(async () => {
     await restoreFromTrash(projectId);
-    emitProjectsUpdated();
+    emitProjectsUpdated({ type: "restored", projectIds: [projectId] });
   });
 }
 

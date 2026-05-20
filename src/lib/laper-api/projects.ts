@@ -4,7 +4,19 @@ import type { LaperProject, PaginatedProjects } from "./types";
 export type ListProjectsParams = {
   page?: number;
   page_size?: number;
+  limit?: number;
   search?: string;
+};
+
+export type ProjectUpdatePatch = {
+  title?: string;
+  description?: string;
+  visibility?: "private" | "public" | string;
+};
+
+export type TrashItem = {
+  target_id: string;
+  type: "project" | string;
 };
 
 export async function listProjects(params: ListProjectsParams = {}) {
@@ -15,7 +27,13 @@ export async function listProjects(params: ListProjectsParams = {}) {
   });
 }
 
+/** Production uses `{ limit }` on recents; keep page_size for local API stub. */
 export async function listRecentProjects(params: ListProjectsParams = {}) {
+  if (params.limit != null) {
+    return laperApi.post<PaginatedProjects>("projects/recents", {
+      limit: params.limit,
+    });
+  }
   return laperApi.post<PaginatedProjects>("projects/recents", {
     page: params.page ?? 1,
     page_size: params.page_size ?? 50,
@@ -23,8 +41,8 @@ export async function listRecentProjects(params: ListProjectsParams = {}) {
   });
 }
 
-export async function getProjectDetail(id: string) {
-  return laperApi.post<LaperProject>("projects/detail", { id });
+export async function getProjectDetail(projectId: string) {
+  return laperApi.post<LaperProject>("projects/detail", { project_id: projectId });
 }
 
 export async function createProject(input: {
@@ -35,21 +53,26 @@ export async function createProject(input: {
   return laperApi.post<LaperProject>("projects/create", input);
 }
 
-export async function updateProject(input: {
-  id: string;
-  title?: string;
-  description?: string;
-  visibility?: string;
-}) {
-  return laperApi.post<LaperProject>("projects/update", input);
+/** Matches production: POST projects/update { project_id, title?, visibility?, ... } */
+export async function updateProject(
+  projectId: string,
+  patch: ProjectUpdatePatch,
+) {
+  return laperApi.post<LaperProject>("projects/update", {
+    project_id: projectId,
+    ...patch,
+  });
 }
 
-export async function deleteProject(id: string) {
-  return laperApi.post<unknown>("projects/delete", { id });
+/** Soft-delete → trash (production shape). */
+export async function deleteProject(projectId: string) {
+  return laperApi.post<unknown>("projects/delete", { project_id: projectId });
 }
 
-export async function recordProjectOpen(id: string) {
-  return laperApi.post<unknown>("projects/record-open", { id });
+export async function recordProjectOpen(projectId: string) {
+  return laperApi.post<unknown>("projects/record-open", {
+    project_id: projectId,
+  });
 }
 
 export async function listTrash(params: ListProjectsParams = {}) {
@@ -60,10 +83,22 @@ export async function listTrash(params: ListProjectsParams = {}) {
   });
 }
 
-export async function restoreFromTrash(id: string) {
-  return laperApi.post<unknown>("trash/restore", { id });
+export async function restoreFromTrash(projectIds: string | string[]) {
+  const ids = Array.isArray(projectIds) ? projectIds : [projectIds];
+  return laperApi.post<unknown>("trash/restore", {
+    items: ids.map((target_id) => ({ target_id, type: "project" as const })),
+  });
 }
 
-export async function emptyTrash() {
+/** Permanent delete from trash when `items` provided (production). */
+export async function emptyTrash(projectIds?: string[]) {
+  if (projectIds?.length) {
+    return laperApi.post<unknown>("trash/empty", {
+      items: projectIds.map((target_id) => ({
+        target_id,
+        type: "project" as const,
+      })),
+    });
+  }
   return laperApi.post<unknown>("trash/empty", {});
 }

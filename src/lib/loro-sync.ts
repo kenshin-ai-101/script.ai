@@ -15,6 +15,7 @@ import {
   broadcastScriptFlush,
   subscribeScriptFlush,
 } from "@/lib/loro-sync/tab-broadcast";
+import { isLoroWebSyncEnabled } from "@/lib/app-storage";
 import { LoroWsClient } from "@/lib/loro-sync/ws-client";
 
 export type LoroScriptSyncStatus =
@@ -104,12 +105,12 @@ export class LoroProjectSession {
   }
 
   getSyncStatus(): LoroScriptSyncStatus {
-    if (!LoroWsClient.isEnabled()) return "local";
+    if (!isLoroWebSyncEnabled()) return "local";
     return this.wsStatus;
   }
 
   private async connectWs() {
-    if (!LoroWsClient.isEnabled()) return;
+    if (!isLoroWebSyncEnabled()) return;
 
     this.wsStatus = "CONNECTING";
     this.notify();
@@ -170,7 +171,7 @@ export class LoroProjectSession {
   }
 
   async flush() {
-    this.wsStatus = LoroWsClient.isEnabled() ? "SYNCING" : "local";
+    this.wsStatus = isLoroWebSyncEnabled() ? "SYNCING" : "local";
     this.notify();
     await persistDoc(this.userId, this.projectId, this.doc);
     broadcastScriptFlush(this.userId, this.projectId);
@@ -178,13 +179,13 @@ export class LoroProjectSession {
     if (this.ws) {
       try {
         this.pushWsUpdate();
-        if (LoroWsClient.isEnabled()) {
+        if (isLoroWebSyncEnabled()) {
           this.wsStatus = "SYNCED";
         }
       } catch {
         this.wsStatus = "error";
       }
-    } else if (LoroWsClient.isEnabled()) {
+    } else if (isLoroWebSyncEnabled()) {
       this.wsStatus = "DISCONNECTED";
     } else {
       this.wsStatus = "local";

@@ -108,17 +108,17 @@ export function PlateScreenplayEditor({
   );
 
   return (
-    <div key={editorKey} className="flex h-full flex-col">
+    <div key={editorKey} className="flex min-h-[60vh] flex-col">
       <ScreenplayToolbar
         editor={editor}
         formatLabel={formatLabel}
         shortcutsHint={shortcutsHint}
         blockLabels={blockLabels}
       />
-      <div className="flex-1 overflow-y-auto px-8 py-8 md:px-12">
+      <div className="min-h-0 flex-1">
         <Slate editor={editor} initialValue={value} onChange={handleChange}>
           <Editable
-            className="mx-auto min-h-[70vh] max-w-[48rem] font-screenplay text-[12pt] leading-[1.35] outline-none"
+            className="min-h-[52vh] font-screenplay text-[12pt] leading-[1.35] outline-none"
             placeholder={placeholder}
             renderElement={renderElement}
             spellCheck

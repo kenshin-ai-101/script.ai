@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { localePath } from "@/lib/paths";
+import { projectScriptPath } from "@/lib/project-routes";
 
 export default async function ScriptRedirectPage({
   params,
@@ -10,5 +11,5 @@ export default async function ScriptRedirectPage({
   const { locale, id } = await params;
   if (!isLocale(locale)) redirect("/");
 
-  redirect(localePath(locale as Locale, `app/project/${id}`));
+  redirect(localePath(locale as Locale, projectScriptPath(id)));
 }

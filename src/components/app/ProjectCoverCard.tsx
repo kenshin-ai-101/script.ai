@@ -1,12 +1,21 @@
 "use client";
 
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ProjectCardActionsMenu } from "@/components/app/ProjectCardActionsMenu";
+import {
+  ProjectCardActionsMenu,
+  type ProjectCardActionsMenuHandle,
+} from "@/components/app/ProjectCardActionsMenu";
 import { StackedProjectCard } from "@/components/app/ScriptCardFrame";
 import type { Locale } from "@/i18n/config";
 import type { AppProject } from "@/lib/projects";
 import { localePath } from "@/lib/paths";
-import { renameAppProject, trashAppProject } from "@/lib/projects";
+import { projectScriptPath } from "@/lib/project-routes";
+import {
+  updateAppProjectSettings,
+  trashAppProject,
+  type ProjectSettingsPatch,
+} from "@/lib/projects";
 
 type ProjectCoverCardProps = {
   project: AppProject;
@@ -41,6 +50,8 @@ export function ProjectCoverCard({
   showActions = true,
 }: ProjectCoverCardProps) {
   const router = useRouter();
+  const actionsMenuRef = useRef<ProjectCardActionsMenuHandle>(null);
+  const canUseActions = showActions && !onRestore;
   const ts =
     timeSource === "lastOpenedAt"
       ? project.lastOpenedAt
@@ -54,7 +65,7 @@ export function ProjectCoverCard({
     emptySubtitle;
 
   const openEditor = () => {
-    router.push(localePath(locale, `app/project/${project.id}`));
+    router.push(localePath(locale, projectScriptPath(project.id)));
   };
 
   const handleClick = () => {
@@ -69,12 +80,21 @@ export function ProjectCoverCard({
     <StackedProjectCard
       onClick={handleClick}
       muted={muted}
+      onContextMenu={
+        canUseActions
+          ? (event) => actionsMenuRef.current?.openFromContextMenu(event)
+          : undefined
+      }
       actions={
-        showActions && !onRestore ? (
+        canUseActions ? (
           <ProjectCardActionsMenu
+            ref={actionsMenuRef}
             title={project.title || "Untitled"}
+            visibility={project.visibility}
             onOpen={openEditor}
-            onRenamed={(nextTitle) => renameAppProject(project.id, nextTitle)}
+            onSettingsSaved={(patch: ProjectSettingsPatch) =>
+              updateAppProjectSettings(project.id, patch)
+            }
             onDeleted={() => trashAppProject(project.id)}
           />
         ) : undefined

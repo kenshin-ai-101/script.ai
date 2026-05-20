@@ -1,48 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ChevronLeft, Trash2 } from "lucide-react";
-import { PlateScreenplayEditor } from "@/components/app/editor/PlateScreenplayEditor";
-import { useDictionary } from "@/i18n/dictionary-context";
-import { useLoroScriptSession } from "@/hooks/use-loro-script-session";
-import type { LoroScriptSyncStatus } from "@/lib/loro-sync";
-import { localePath } from "@/lib/paths";
-import {
-  loadAppProjectScript,
-  renameAppProject,
-  trashAppProject,
-} from "@/lib/projects";
+import { BarChart3 } from "lucide-react";
 
-function syncStatusLabel(
-  status: LoroScriptSyncStatus,
-  dict: ReturnType<typeof useDictionary>["dict"],
-): string {
-  switch (status) {
-    case "offline":
-      return dict.app.editor.syncOffline;
-    case "local":
-      return dict.app.editor.syncLocal;
-    case "CONNECTING":
-      return dict.app.editor.syncConnecting;
-    case "SYNCING":
-      return dict.app.editor.syncSyncing;
-    case "SYNCED":
-    case "IDLE":
-      return dict.app.editor.syncLive;
-    case "DISCONNECTED":
-      return dict.app.editor.syncDisconnected;
-    case "error":
-      return dict.app.editor.syncError;
-    default:
-      return "";
-  }
-}
+import { PlateScreenplayEditor } from "@/components/app/editor/PlateScreenplayEditor";
+import { CollaboratorsBadge } from "@/components/app/project/CollaboratorsBadge";
+import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
+import { useProjectScript } from "@/components/app/project/project-script-context";
+import { ScriptEditorCanvas } from "@/components/app/project/ScriptEditorCanvas";
+import { ScriptEditorFooter } from "@/components/app/project/ScriptEditorFooter";
+import { ScriptFormatToggle } from "@/components/app/project/ScriptFormatToggle";
+import { Button } from "@/components/ui/Button";
+import { useDictionary } from "@/i18n/dictionary-context";
+import { extractScenesFromPlate } from "@/lib/plate-scenes";
+import { loadAppProjectScript } from "@/lib/projects";
+
+const LIVE_SYNC = new Set(["SYNCED", "IDLE", "local"]);
 
 export function ScreenplayEditor({ projectId }: { projectId: string }) {
-  const { dict, locale } = useDictionary();
-  const router = useRouter();
+  const { dict } = useDictionary();
+  const p = dict.app.project;
   const [title, setTitle] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
 
@@ -53,7 +30,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     syncStatus,
     remoteTick,
     savePlate,
-  } = useLoroScriptSession(projectId);
+  } = useProjectScript();
 
   useEffect(() => {
     let cancelled = false;
@@ -62,19 +39,12 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
         if (!cancelled) setTitle(project.title);
       })
       .catch(() => {
-        /* title optional if script session loaded */
+        /* optional */
       });
     return () => {
       cancelled = true;
     };
   }, [projectId]);
-
-  const persistTitle = useCallback(
-    (nextTitle: string) => {
-      void renameAppProject(projectId, nextTitle);
-    },
-    [projectId],
-  );
 
   const handleChange = useCallback(
     (nodes: Parameters<typeof savePlate>[0]) => {
@@ -86,71 +56,71 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     [savePlate],
   );
 
+  const sceneCount = plateValue
+    ? extractScenesFromPlate(plateValue).length
+    : 1;
+
   if (loading) {
-    return <CenteredMessage>{dict.app.list.loading}</CenteredMessage>;
+    return (
+      <div className="flex flex-1 items-center justify-center p-8">
+        <p className="text-sm text-muted-foreground">{dict.app.list.loading}</p>
+      </div>
+    );
   }
 
   if (error || !plateValue) {
     return (
-      <NotFoundPanel>
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
         <p className="text-sm text-muted-foreground">{dict.app.list.notFound}</p>
-        <Link
-          href={localePath(locale, "app/recents")}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          {dict.app.shell.recents}
-        </Link>
-      </NotFoundPanel>
+      </div>
     );
   }
 
-  const syncLabel = syncStatusLabel(syncStatus, dict);
+  const showCollaborators = LIVE_SYNC.has(syncStatus);
 
   return (
-    <div className="flex h-full flex-col bg-[#f3f4f3]">
-      <header className="flex shrink-0 items-center gap-3 border-b border-border bg-background px-4 py-2">
-        <Link
-          href={localePath(locale, "app/recents")}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          {dict.app.shell.recents}
-        </Link>
-        <input
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            persistTitle(e.target.value);
-          }}
-          className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"
-          aria-label={dict.app.list.scriptTitle}
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="sticky top-0 z-10 shrink-0 bg-background">
+        <ProjectPanelToolbar
+          title={title || p.scriptTitle}
+          center={<ScriptFormatToggle />}
+          actions={
+            <>
+              <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
+                {saveState === "saving"
+                  ? dict.app.editor.saving
+                  : saveState === "saved"
+                    ? dict.app.editor.saved
+                    : ""}
+              </span>
+              <Button
+                variant="ghost"
+                size="small"
+                className="h-8 w-8 rounded-lg p-0"
+                title={p.statsTitle}
+                aria-label={p.statsTitle}
+                onClick={() => {
+                  /* production opens writing stats modal */
+                }}
+              >
+                <BarChart3 className="h-4 w-4" />
+              </Button>
+            </>
+          }
         />
-        <span className="hidden text-xs text-muted-foreground sm:inline">
-          {syncLabel}
-        </span>
-        <span className="min-w-[4rem] text-right text-xs text-muted-foreground tabular-nums">
-          {saveState === "saving"
-            ? dict.app.editor.saving
-            : saveState === "saved"
-              ? dict.app.editor.saved
-              : ""}
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            void trashAppProject(projectId).then(() => {
-              router.push(localePath(locale, "app/trash"));
-            });
-          }}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-destructive"
-        >
-          <Trash2 className="h-4 w-4" />
-          {dict.app.list.moveToTrash}
-        </button>
-      </header>
+      </div>
 
-      <div className="flex-1 overflow-hidden p-4 md:p-6">
-        <div className="mx-auto h-full max-w-[820px] overflow-hidden rounded-sm border border-border bg-white shadow-[var(--shadow-md)]">
+      <div className="min-h-0 flex-1 overflow-hidden p-3 md:p-4">
+        <ScriptEditorCanvas
+          header={showCollaborators ? <CollaboratorsBadge /> : undefined}
+          footer={
+            <ScriptEditorFooter
+              page={1}
+              scene={sceneCount}
+              syncStatus={syncStatus}
+            />
+          }
+        >
           <PlateScreenplayEditor
             editorKey={`${projectId}-${remoteTick}`}
             initialValue={plateValue}
@@ -159,24 +129,8 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
             shortcutsHint={dict.app.editor.shortcuts}
             onChange={({ nodes }) => handleChange(nodes)}
           />
-        </div>
+        </ScriptEditorCanvas>
       </div>
-    </div>
-  );
-}
-
-function CenteredMessage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex flex-1 items-center justify-center p-8">
-      <p className="text-sm text-muted-foreground">{children}</p>
-    </div>
-  );
-}
-
-function NotFoundPanel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
-      {children}
     </div>
   );
 }

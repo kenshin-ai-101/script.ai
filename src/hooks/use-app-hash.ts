@@ -26,7 +26,7 @@ function applyHash(hash: string) {
   }
 
   if (normalized === "import" || normalized === "fdx-import") {
-    Dl.open("fdx-import");
+    Dl.open("fdx-import", {});
     return;
   }
 

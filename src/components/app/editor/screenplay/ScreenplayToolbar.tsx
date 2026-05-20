@@ -74,7 +74,7 @@ export function ScreenplayToolbar({
   const current = getActiveBlockType(editor);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-card/80 px-3 py-2 backdrop-blur-sm">
+    <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-border/40 pb-3">
       <ToolbarMeta
         formatLabel={formatLabel}
         activeLabel={blockLabels[current] ?? current}

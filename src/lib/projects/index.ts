@@ -1,4 +1,15 @@
-export type { AppProject, ProjectListMode } from "./types";
+export type {
+  AppProject,
+  ProjectListMode,
+  ProjectSettingsPatch,
+  ProjectVisibility,
+} from "./types";
+export {
+  getAppStorageMode,
+  getAppStorageProfile,
+  type AppStorageMode,
+  type AppStorageProfile,
+} from "@/lib/app-storage";
 export {
   createAppProject,
   fileToPlainText,
@@ -8,6 +19,7 @@ export {
   loadAppProjectScript,
   parseImportedFilename,
   renameAppProject,
+  updateAppProjectSettings,
   restoreAppProject,
   saveAppProjectScript,
   subscribeAppProjectsChanged,

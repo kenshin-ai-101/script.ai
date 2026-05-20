@@ -500,6 +500,17 @@
       "deleteProject": "删除",
       "moreActions": "更多操作",
       "renameTitle": "重命名剧本",
+      "projectSettings": {
+        "title": "项目设置",
+        "description": "调整标题与可见性",
+        "confirm": "保存更改",
+        "renameSuccess": "项目已更新",
+        "visibilityLabel": "可见性",
+        "visibilityPrivate": "私密",
+        "visibilityPublic": "公开",
+        "visibilityPrivateHint": "仅你和受邀协作者可访问",
+        "visibilityPublicHint": "任何人可访问 · 展示在社区 · 可被复制"
+      },
       "deleteTitle": "删除剧本",
       "deleteConfirm": "此剧本将移至回收站，可随时恢复。",
       "cancel": "取消",
@@ -529,6 +540,34 @@
       "syncLive": "已连接",
       "syncDisconnected": "重连中…",
       "syncError": "同步异常"
+    },
+    "project": {
+      "dimensionsLabel": "项目模块",
+      "scriptTitle": "剧本",
+      "scriptFormatPlate": "Plate",
+      "pageScene": "第 {page} 页 · 第 {scene} 场",
+      "writers": "{count} 位编剧",
+      "crdtSynced": "CRDT 已同步",
+      "emptyScenes": "暂无场景，使用 ⌘↵ 添加场景标题。",
+      "moduleComingSoon": "该模块即将在本地版开放。",
+      "statsTitle": "写作统计",
+      "dimensions": {
+        "script": "剧本",
+        "beats": "节拍",
+        "characters": "角色",
+        "props": "道具",
+        "locations": "场景地点",
+        "storyboard": "分镜",
+        "scenes": "场次"
+      },
+      "listTitles": {
+        "scenes": "场次",
+        "beats": "节拍",
+        "characters": "角色",
+        "props": "道具",
+        "locations": "场景地点",
+        "storyboard": "分镜"
+      }
     },
     "community": {
       "tabHot": "热门",
@@ -607,6 +646,27 @@
           "gift": "礼物",
           "referrals": "邀请",
           "credits": "积分"
+        }
+      },
+      "newProject": {
+        "title": "新建剧本",
+        "description": "一部伟大的影片诞生的地方，也是您的团队与 Laper 开始漫长协作的时刻。",
+        "nameLabel": "名称",
+        "namePlaceholder": "输入剧本名称…",
+        "createProject": "创建剧本",
+        "projectNameError": "请输入剧本名称"
+      },
+      "subscription": {
+        "viewPricing": "查看完整定价页",
+        "gate": {
+          "projectLimit": {
+            "title": "剧本数量已达上限",
+            "description": "升级计划以创建更多剧本项目。"
+          },
+          "inviteLimit": {
+            "title": "邀请名额已满",
+            "description": "升级计划以邀请更多协作者。"
+          }
         }
       }
     },

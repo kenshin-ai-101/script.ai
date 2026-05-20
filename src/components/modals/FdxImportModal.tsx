@@ -6,7 +6,10 @@ import { FileUp, X } from "lucide-react";
 
 import { useDictionary } from "@/i18n/dictionary-context";
 import { buildImportPreview } from "@/lib/laper-script/import-plate";
+import { LaperApiError } from "@/lib/laper-api";
+import { openSubscriptionLimitModal } from "@/lib/modals/create-project-flow";
 import { localePath } from "@/lib/paths";
+import { projectScriptPath } from "@/lib/project-routes";
 import {
   createAppProject,
   parseImportedFilename,
@@ -57,8 +60,13 @@ export function FdxImportModal({ onClose }: FdxImportModalProps) {
         plateRoot,
       });
       onClose();
-      router.push(localePath(locale, `app/project/${project.id}`));
-    } catch {
+      router.push(localePath(locale, projectScriptPath(project.id)));
+    } catch (err) {
+      if (err instanceof LaperApiError && err.isProjectLimitReached) {
+        onClose();
+        openSubscriptionLimitModal("project_limit");
+        return;
+      }
       setError(m.error);
     } finally {
       setBusy(false);

@@ -500,6 +500,17 @@
       "deleteProject": "Eliminar",
       "moreActions": "Más acciones",
       "renameTitle": "Renombrar guion",
+      "projectSettings": {
+        "title": "Configuración del proyecto",
+        "description": "Ajustar título y visibilidad",
+        "confirm": "Guardar cambios",
+        "renameSuccess": "Proyecto actualizado",
+        "visibilityLabel": "Visibilidad",
+        "visibilityPrivate": "Privado",
+        "visibilityPublic": "Público",
+        "visibilityPrivateHint": "Solo tú y los colaboradores invitados",
+        "visibilityPublicHint": "Cualquiera puede acceder · listado en la comunidad · se puede copiar"
+      },
       "deleteTitle": "Eliminar guion",
       "deleteConfirm": "El guion se moverá a la papelera. Puedes restaurarlo cuando quieras.",
       "cancel": "Cancelar",
@@ -529,6 +540,34 @@
       "syncLive": "En vivo",
       "syncDisconnected": "Reconectando…",
       "syncError": "Error de sincronización"
+    },
+    "project": {
+      "dimensionsLabel": "Módulos del proyecto",
+      "scriptTitle": "Guion",
+      "scriptFormatPlate": "Plate",
+      "pageScene": "Pág. {page} · Escena {scene}",
+      "writers": "{count} guionistas",
+      "crdtSynced": "CRDT sincronizado",
+      "emptyScenes": "Sin escenas. Añade un encabezado (⌘↵).",
+      "moduleComingSoon": "Este módulo llegará pronto en la app local.",
+      "statsTitle": "Estadísticas de escritura",
+      "dimensions": {
+        "script": "Guion",
+        "beats": "Ritmo",
+        "characters": "Personajes",
+        "props": "Atrezzo",
+        "locations": "Locaciones",
+        "storyboard": "Storyboard",
+        "scenes": "Escenas"
+      },
+      "listTitles": {
+        "scenes": "Escenas",
+        "beats": "Ritmo",
+        "characters": "Personajes",
+        "props": "Atrezzo",
+        "locations": "Locaciones",
+        "storyboard": "Storyboard"
+      }
     },
     "community": {
       "tabHot": "Popular",
@@ -607,6 +646,27 @@
           "gift": "Regalo",
           "referrals": "Referidos",
           "credits": "Créditos"
+        }
+      },
+      "newProject": {
+        "title": "Nuevo guion",
+        "description": "Donde nace una gran película y donde tu equipo empieza una larga colaboración con Laper.",
+        "nameLabel": "Nombre",
+        "namePlaceholder": "Nombre del guion…",
+        "createProject": "Crear guion",
+        "projectNameError": "Introduce un nombre de guion"
+      },
+      "subscription": {
+        "viewPricing": "Ver página de precios",
+        "gate": {
+          "projectLimit": {
+            "title": "Límite de guiones alcanzado",
+            "description": "Mejora tu plan para crear más proyectos de guion."
+          },
+          "inviteLimit": {
+            "title": "Límite de invitaciones alcanzado",
+            "description": "Mejora tu plan para invitar a más colaboradores."
+          }
         }
       }
     },

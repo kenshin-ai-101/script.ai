@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { motion } from "framer-motion";
 import {
@@ -22,6 +22,8 @@ import { ModalHost } from "@/components/modals/ModalHost";
 import { useAppHash } from "@/hooks/use-app-hash";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { useLaperSession } from "@/hooks/use-laper-session";
+import { warnStorageMisconfiguration } from "@/lib/app-storage/guard";
+import { beginCreateProject } from "@/lib/modals/create-project-flow";
 import { localePath } from "@/lib/paths";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -59,12 +61,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { dict, locale } = useDictionary();
   const shell = dict.app.shell;
   const pathname = usePathname();
-  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [expanded, setExpanded] = useState(true);
 
   useLaperSession();
   useAppHash();
+
+  useEffect(() => {
+    warnStorageMisconfiguration();
+  }, []);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
@@ -162,9 +167,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className={expanded ? "mt-2" : "mt-2 flex justify-center"}>
                 <button
                   type="button"
-                  onClick={() =>
-                    router.push(localePath(locale, "app/recents?create=1"))
-                  }
+                  onClick={() => {
+                    void beginCreateProject(() => {});
+                  }}
                   className={
                     expanded
                       ? "flex w-full flex-row items-center justify-start gap-2.5 overflow-hidden rounded-lg border border-dashed px-2.5 py-1.5 text-base text-muted-foreground transition-colors duration-200 hover:bg-accent"

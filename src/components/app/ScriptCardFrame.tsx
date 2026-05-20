@@ -1,6 +1,12 @@
 "use client";
 
-import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useId,
+  type CSSProperties,
+  type KeyboardEventHandler,
+  type MouseEventHandler,
+  type ReactNode,
+} from "react";
 
 import {
   SCRIPT_CARD_HEIGHT_PX,
@@ -112,12 +118,27 @@ export function StackedProjectCard({
   children,
   onClick,
   muted = false,
-}: ScriptCardFrameProps) {
+  actions,
+  onContextMenu,
+}: ScriptCardFrameProps & {
+  onContextMenu?: MouseEventHandler<HTMLDivElement>;
+}) {
+  const handleKeyDown: KeyboardEventHandler<HTMLDivElement> = (event) => {
+    if (!onClick) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onClick();
+    }
+  };
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      className={`group relative inline-block text-left transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] ${muted ? "opacity-70" : ""}`}
+      onKeyDown={handleKeyDown}
+      onContextMenu={onContextMenu}
+      className={`group relative inline-block cursor-pointer text-left transition-transform duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] ${muted ? "opacity-70" : ""}`}
       style={{ width: SCRIPT_CARD_WIDTH_PX, height: SCRIPT_CARD_HEIGHT_PX }}
     >
       <div
@@ -129,12 +150,13 @@ export function StackedProjectCard({
         style={{ transform: "rotate(0.8deg)", transformOrigin: "center center" }}
       />
       <div className="relative h-full overflow-hidden rounded-sm border border-border bg-background">
+        {actions}
         <div
           className="absolute bottom-0 left-0 top-0 w-6 border-r border-dashed border-border"
           style={BINDING_STYLE}
         />
         <div className="flex h-full flex-col p-4 pl-8">{children}</div>
       </div>
-    </button>
+    </div>
   );
 }

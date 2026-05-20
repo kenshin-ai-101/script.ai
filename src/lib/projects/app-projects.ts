@@ -9,6 +9,7 @@ import {
 import { extractPlateText } from "@/lib/laper-script/plate-text";
 import { slateValueToPlateRoot } from "@/lib/laper-script/plate-serializer";
 import { isRemoteProjectsEnabled } from "./data-mode";
+import { assertCanCreateProject } from "./project-quota";
 import { fileToPlainText, parseImportedFilename } from "./import";
 import { subscribeProjectsUpdated } from "./events";
 import {
@@ -19,7 +20,7 @@ import {
   touchLocalProject,
   trashLocalProject,
   updateLocalContentPreview,
-  updateLocalProjectTitle,
+  updateLocalProjectSettings,
 } from "./local-projects";
 import {
   createRemoteProject,
@@ -28,10 +29,15 @@ import {
   openRemoteProject,
   restoreRemoteProject,
   trashRemoteProject,
+  updateRemoteProjectSettings,
   updateRemoteProjectTitle,
 } from "./remote-projects";
 import { getSupabaseSession, getUserId } from "./session";
-import type { AppProject, ProjectListMode } from "./types";
+import type {
+  AppProject,
+  ProjectListMode,
+  ProjectSettingsPatch,
+} from "./types";
 
 async function requireUserId(): Promise<string> {
   const session = await getSupabaseSession();
@@ -53,6 +59,7 @@ export async function createAppProject(input?: {
   content?: string;
   plateRoot?: unknown;
 }): Promise<AppProject> {
+  await assertCanCreateProject();
   const userId = await requireUserId();
   if (isRemoteProjectsEnabled()) {
     return createRemoteProject(userId, input);
@@ -78,13 +85,31 @@ export async function trashAppProject(projectId: string) {
   await trashLocalProject(userId, projectId);
 }
 
+export async function updateAppProjectSettings(
+  projectId: string,
+  patch: ProjectSettingsPatch,
+) {
+  const userId = await requireUserId();
+  if (isRemoteProjectsEnabled()) {
+    await updateRemoteProjectSettings(userId, projectId, patch);
+    return;
+  }
+  await updateLocalProjectSettings(userId, projectId, patch);
+}
+
+/** Editor title field — production sends title-only patch while typing. */
 export async function renameAppProject(projectId: string, title: string) {
   const userId = await requireUserId();
   if (isRemoteProjectsEnabled()) {
     await updateRemoteProjectTitle(userId, projectId, title);
     return;
   }
-  await updateLocalProjectTitle(userId, projectId, title);
+  const row = await getLocalProject(userId, projectId);
+  if (!row) return;
+  await updateLocalProjectSettings(userId, projectId, {
+    title,
+    visibility: row.visibility,
+  });
 }
 
 export async function loadAppProjectScript(
