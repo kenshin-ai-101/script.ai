@@ -92,6 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-sidebar">
       <ModalHost />
       <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
+        {!isProjectEditor ? (
         <motion.aside
           className="z-20 flex h-screen shrink-0 flex-col overflow-hidden bg-sidebar"
           animate={{ width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }}
@@ -193,8 +194,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <AppUserFooter user={user} expanded={expanded} />
           </nav>
         </motion.aside>
+        ) : null}
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {isProjectEditor ? (
             children
           ) : (

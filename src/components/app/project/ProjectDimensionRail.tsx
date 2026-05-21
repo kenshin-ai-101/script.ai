@@ -46,6 +46,7 @@ export function ProjectDimensionRail({
             key={id}
             href={href}
             title={p.dimensions[id]}
+            suppressHydrationWarning
             className={[
               "flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-200",
               active

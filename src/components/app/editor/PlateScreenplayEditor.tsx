@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createEditor, type Descendant } from "slate";
+import {
+  createEditor,
+  Editor,
+  Element,
+  Transforms,
+  type Descendant,
+} from "slate";
 import { withHistory } from "slate-history";
 import { Editable, ReactEditor, Slate, withReact } from "slate-react";
 
@@ -22,6 +28,9 @@ type PlateScreenplayEditorProps = {
   placeholder?: string;
   formatLabel?: string;
   shortcutsHint?: string;
+  /** Slate node index of scene heading to scroll into view (production scene list). */
+  scrollToNodeIndex?: number | null;
+  scriptFormat?: "hollywood" | "asian";
 };
 
 function withScreenplayBlocks(editor: ReturnType<typeof withReact>) {
@@ -50,6 +59,8 @@ export function PlateScreenplayEditor({
   placeholder,
   formatLabel,
   shortcutsHint,
+  scrollToNodeIndex = null,
+  scriptFormat = "hollywood",
 }: PlateScreenplayEditorProps) {
   const { dict } = useDictionary();
   const blockLabels = dict.app.editor.blocks;
@@ -62,9 +73,12 @@ export function PlateScreenplayEditor({
 
   const [value, setValue] = useState<Descendant[]>(initialValue);
 
+  // Only apply remote/collab snapshots when the editor remounts — not on every
+  // local savePlate() reference update, which would fight Slate and flicker types.
   useEffect(() => {
     setValue(initialValue);
-  }, [editorKey, initialValue]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initialValue is tied to editorKey remount
+  }, [editorKey]);
 
   const handleChange = useCallback(
     (next: Descendant[]) => {
@@ -80,6 +94,21 @@ export function PlateScreenplayEditor({
     ),
     [],
   );
+
+  useEffect(() => {
+    if (scrollToNodeIndex == null) return;
+    const node = editor.children[scrollToNodeIndex];
+    if (!node || !Element.isElement(node)) return;
+    try {
+      const dom = ReactEditor.toDOMNode(editor, node);
+      dom.scrollIntoView({ behavior: "smooth", block: "start" });
+      const point = Editor.start(editor, [scrollToNodeIndex]);
+      Transforms.select(editor, point);
+      ReactEditor.focus(editor);
+    } catch {
+      /* DOM not ready */
+    }
+  }, [editor, scrollToNodeIndex]);
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
@@ -107,18 +136,21 @@ export function PlateScreenplayEditor({
     [editor],
   );
 
+  const editorTypography =
+    scriptFormat === "asian"
+      ? "min-h-[52vh] font-screenplay text-[11pt] leading-[1.5] outline-none"
+      : "min-h-[52vh] font-screenplay text-[12pt] leading-[1.35] outline-none";
+
   return (
-    <div key={editorKey} className="flex min-h-[60vh] flex-col">
-      <ScreenplayToolbar
-        editor={editor}
-        formatLabel={formatLabel}
-        shortcutsHint={shortcutsHint}
-        blockLabels={blockLabels}
-      />
-      <div className="min-h-0 flex-1">
+    <div key={editorKey} className="relative flex min-h-[60vh] flex-col">
+      <div className="min-h-0 flex-1 pt-16">
         <Slate editor={editor} initialValue={value} onChange={handleChange}>
+          <ScreenplayToolbar
+            blockLabels={blockLabels}
+            shortcutsHint={shortcutsHint}
+          />
           <Editable
-            className="min-h-[52vh] font-screenplay text-[12pt] leading-[1.35] outline-none"
+            className={editorTypography}
             placeholder={placeholder}
             renderElement={renderElement}
             spellCheck

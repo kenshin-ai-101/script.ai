@@ -1,4 +1,5 @@
 import { ProjectWorkspaceLayout } from "@/components/app/project/ProjectWorkspaceLayout";
+import { resolveEpisodeIdFromPath } from "@/lib/project-routes";
 
 type Props = {
   children: React.ReactNode;
@@ -7,8 +8,9 @@ type Props = {
 
 export default async function ProjectEpisodeLayout({ children, params }: Props) {
   const { id, episodeId } = await params;
+  const resolvedEpisodeId = resolveEpisodeIdFromPath(episodeId);
   return (
-    <ProjectWorkspaceLayout projectId={id} episodeId={episodeId}>
+    <ProjectWorkspaceLayout projectId={id} episodeId={resolvedEpisodeId}>
       {children}
     </ProjectWorkspaceLayout>
   );

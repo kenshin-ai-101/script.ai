@@ -1,36 +1,48 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { BarChart3 } from "lucide-react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { BarChart3, Download } from "lucide-react";
 import { PlateScreenplayEditor } from "@/components/app/editor/PlateScreenplayEditor";
-import { CollaboratorsBadge } from "@/components/app/project/CollaboratorsBadge";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
+import { WritingStatsModal } from "@/components/app/project/WritingStatsModal";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { ScriptEditorCanvas } from "@/components/app/project/ScriptEditorCanvas";
 import { ScriptEditorFooter } from "@/components/app/project/ScriptEditorFooter";
-import { ScriptFormatToggle } from "@/components/app/project/ScriptFormatToggle";
-import { Button } from "@/components/ui/Button";
+import { ScriptCoverView } from "@/components/app/project/ScriptCoverView";
+import { ScriptViewModeToggle } from "@/components/app/project/ScriptViewModeToggle";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { extractScenesFromPlate } from "@/lib/plate-scenes";
+import { computeScriptMetricsFromPlateNodes } from "@/lib/laper-loro/script-metrics";
 import { loadAppProjectScript } from "@/lib/projects";
-
-const LIVE_SYNC = new Set(["SYNCED", "IDLE", "local"]);
 
 export function ScreenplayEditor({ projectId }: { projectId: string }) {
   const { dict } = useDictionary();
   const p = dict.app.project;
   const [title, setTitle] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
-
+  const [statsOpen, setStatsOpen] = useState(false);
+  const hydrated = useHydrated();
   const {
     plateValue,
     loading,
     error,
     syncStatus,
-    remoteTick,
+    remoteApplyRevision,
     savePlate,
+    projectDoc,
+    episodeId,
+    viewMode,
+    setViewMode,
+    scriptFormat,
+    selectedSceneNodeIndex,
+    selectedSceneId,
   } = useProjectScript();
+
+  const scriptMetrics = useMemo(() => {
+    if (!projectDoc) return null;
+    const root = projectDoc.getPlateRoot(episodeId);
+    return computeScriptMetricsFromPlateNodes(root, selectedSceneId);
+  }, [projectDoc, episodeId, plateValue, selectedSceneId, remoteApplyRevision]);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,11 +68,10 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     [savePlate],
   );
 
-  const sceneCount = plateValue
-    ? extractScenesFromPlate(plateValue).length
-    : 1;
+  const footerPage = scriptMetrics?.activePage ?? 1;
+  const footerScene = scriptMetrics?.activeSceneNumber ?? 1;
 
-  if (loading) {
+  if (!hydrated || loading) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
         <p className="text-sm text-muted-foreground">{dict.app.list.loading}</p>
@@ -76,14 +87,25 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     );
   }
 
-  const showCollaborators = LIVE_SYNC.has(syncStatus);
-
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="sticky top-0 z-10 shrink-0 bg-background">
+      <div className="sticky top-0 z-10 shrink-0 border-b border-border bg-background">
         <ProjectPanelToolbar
-          title={title || p.scriptTitle}
-          center={<ScriptFormatToggle />}
+          title={p.dimensions.script}
+          center={
+            <div className="flex items-center gap-2">
+              <ScriptViewModeToggle value={viewMode} onChange={setViewMode} />
+              <button
+                type="button"
+                onClick={() => setStatsOpen(true)}
+                disabled={!scriptMetrics}
+                className="hidden items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground disabled:opacity-40 sm:inline-flex"
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                {p.writingProgress}
+              </button>
+            </div>
+          }
           actions={
             <>
               <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
@@ -93,44 +115,51 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
                     ? dict.app.editor.saved
                     : ""}
               </span>
-              <Button
-                variant="ghost"
-                size="small"
-                className="h-8 w-8 rounded-lg p-0"
-                title={p.statsTitle}
-                aria-label={p.statsTitle}
-                onClick={() => {
-                  /* production opens writing stats modal */
-                }}
+              <button
+                type="button"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+                title={p.exportScript}
+                aria-label={p.exportScript}
               >
-                <BarChart3 className="h-4 w-4" />
-              </Button>
+                <Download className="h-4 w-4" strokeWidth={1.75} />
+              </button>
             </>
           }
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden p-3 md:p-4">
+      {viewMode === "cover" ? (
+        <ScriptCoverView title={title} />
+      ) : (
         <ScriptEditorCanvas
-          header={showCollaborators ? <CollaboratorsBadge /> : undefined}
           footer={
             <ScriptEditorFooter
-              page={1}
-              scene={sceneCount}
+              page={footerPage}
+              scene={footerScene}
               syncStatus={syncStatus}
             />
           }
         >
           <PlateScreenplayEditor
-            editorKey={`${projectId}-${remoteTick}`}
+            key={`${projectId}-${remoteApplyRevision}`}
+            editorKey={`${projectId}-${remoteApplyRevision}`}
             initialValue={plateValue}
             placeholder={dict.app.editorPlaceholder}
-            formatLabel={dict.app.editor.formatLabel}
             shortcutsHint={dict.app.editor.shortcuts}
+            scriptFormat={scriptFormat}
+            scrollToNodeIndex={selectedSceneNodeIndex}
             onChange={({ nodes }) => handleChange(nodes)}
           />
         </ScriptEditorCanvas>
-      </div>
+      )}
+
+      {scriptMetrics ? (
+        <WritingStatsModal
+          open={statsOpen}
+          onClose={() => setStatsOpen(false)}
+          metrics={scriptMetrics}
+        />
+      ) : null}
     </div>
   );
 }

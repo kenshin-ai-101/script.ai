@@ -4,6 +4,7 @@ import {
   Clapperboard,
   FileText,
   Film,
+  LayoutGrid,
   MapPin,
   Package,
   Users,
@@ -16,7 +17,8 @@ export type ProjectDimensionId =
   | "props"
   | "locations"
   | "storyboard"
-  | "scenes";
+  | "scenes"
+  | "assets";
 
 export const DEFAULT_PROJECT_DIMENSION_ID: ProjectDimensionId = "script";
 
@@ -26,7 +28,8 @@ export type ProjectListTitleKey =
   | "characters"
   | "props"
   | "locations"
-  | "storyboard";
+  | "storyboard"
+  | "assets";
 
 export type ProjectDimensionConfig = {
   id: ProjectDimensionId;
@@ -70,6 +73,11 @@ export const PROJECT_DIMENSIONS: ProjectDimensionConfig[] = [
     id: "scenes",
     icon: Film,
     listTitleKey: "scenes",
+  },
+  {
+    id: "assets",
+    icon: LayoutGrid,
+    listTitleKey: "assets",
   },
 ];
 

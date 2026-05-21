@@ -1,20 +1,66 @@
 import type { Descendant } from "slate";
 
-import { plainTextToPlateRoot } from "./plate-text";
+import { extractPlateText, plainTextToPlateRoot } from "./plate-text";
 
 type PlateNode = {
   type?: string;
   children?: PlateNode[];
   text?: string;
+  attributes?: Record<string, unknown>;
+  attrs?: Record<string, unknown>;
 };
 
 function plateNodeToDescendant(node: PlateNode): Descendant {
   if (typeof node.text === "string") {
     return { text: node.text };
   }
+
   const type = node.type ?? "paragraph";
-  const children = (node.children ?? [{ text: "" }]).map(plateNodeToDescendant);
+  const rawChildren = node.children ?? [{ text: "" }];
+  const children: Descendant[] = rawChildren.map((child) => {
+    if (typeof child.text === "string") {
+      return { text: child.text };
+    }
+    // Some imports store a nested block instead of a text leaf.
+    if (child.type) {
+      return { text: extractPlateText(child) };
+    }
+    return { text: "" };
+  });
+
+  if (children.length === 0) {
+    children.push({ text: "" });
+  }
+
+  const attrs = node.attributes ?? node.attrs;
+  const sceneId =
+    type === "scene_heading" &&
+    attrs &&
+    typeof attrs === "object" &&
+    typeof attrs.sceneId === "string"
+      ? attrs.sceneId
+      : undefined;
+
+  if (sceneId) {
+    return { type, sceneId, children } as Descendant;
+  }
+
   return { type, children } as Descendant;
+}
+
+function plateRootChildren(plate: unknown): PlateNode[] | null {
+  if (!plate || typeof plate !== "object") return null;
+  if (Array.isArray(plate)) {
+    return plate as PlateNode[];
+  }
+  const root = plate as PlateNode;
+  if (root.type && root.type !== "root" && Array.isArray(root.children)) {
+    return [root];
+  }
+  if (Array.isArray(root.children)) {
+    return root.children;
+  }
+  return null;
 }
 
 function emptySlateValue(): Descendant[] {
@@ -22,12 +68,8 @@ function emptySlateValue(): Descendant[] {
 }
 
 export function plateToSlateValue(plate: unknown): Descendant[] {
-  if (!plate || typeof plate !== "object") {
-    return emptySlateValue();
-  }
-  const root = plate as PlateNode;
-  const children = root.children ?? [];
-  if (children.length === 0) {
+  const children = plateRootChildren(plate);
+  if (!children || children.length === 0) {
     return emptySlateValue();
   }
   return children.map(plateNodeToDescendant);
@@ -37,11 +79,19 @@ function descendantToPlate(node: Descendant): PlateNode {
   if ("text" in node && typeof node.text === "string") {
     return { text: node.text };
   }
-  const element = node as Descendant & { type: string; children: Descendant[] };
-  return {
+  const element = node as Descendant & {
+    type: string;
+    children: Descendant[];
+    sceneId?: string;
+  };
+  const plate: PlateNode = {
     type: element.type,
     children: (element.children ?? [{ text: "" }]).map(descendantToPlate),
   };
+  if (element.type === "scene_heading" && element.sceneId) {
+    plate.attributes = { sceneId: element.sceneId };
+  }
+  return plate;
 }
 
 export function slateValueToPlateRoot(nodes: Descendant[]) {

@@ -54,6 +54,12 @@ if (mode === "aligned" && !apiUrl) {
   ok = false;
 }
 
+if (mode === "aligned" && apiUrl && !loroUrl) {
+  console.warn(
+    "aligned mode without NEXT_PUBLIC_LORO_SYNC_URL: projects use the API but scripts are IndexedDB-only in each browser (not production parity). Add your test lorosync URL.",
+  );
+}
+
 if (mode === "isolated" && apiUrl) {
   console.warn(
     "NEXT_PUBLIC_LAPER_API_URL is set but mode is isolated — unset APP_STORAGE_MODE or remove API URL.",

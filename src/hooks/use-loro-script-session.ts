@@ -5,30 +5,82 @@ import type { Descendant } from "slate";
 
 import {
   LoroProjectSession,
-  releaseLoroProjectSession,
   type LoroScriptSyncStatus,
 } from "@/lib/loro-sync";
-import { plateToSlateValue, plainTextToPlateRoot } from "@/lib/laper-script";
-import { getSupabaseSession, getUserId } from "@/lib/projects/session";
+import {
+  plateToSlateValue,
+  plainTextToPlateRoot,
+} from "@/lib/laper-script";
+import { slatePlateFingerprint } from "@/lib/laper-script/plate-fingerprint";
+import { extractPlateText } from "@/lib/laper-script/plate-text";
+import { getLocalProject } from "@/lib/projects/local-projects";
+import { DEFAULT_PROJECT_EPISODE_ID } from "@/lib/project-routes";
+import { resolveScriptUserId } from "@/lib/projects/session";
 
 const EMPTY: Descendant[] = plateToSlateValue(plainTextToPlateRoot(""));
 
-export function useLoroScriptSession(projectId: string) {
+async function seedLocalPreviewIfEmpty(
+  userId: string,
+  projectId: string,
+  session: LoroProjectSession,
+) {
+  if (!projectId.startsWith("local_")) return;
+
+  const hasContent =
+    extractPlateText(session.projectDoc.getPlateRoot(session.episodeId)).trim()
+      .length > 0;
+  if (hasContent) return;
+
+  const row = await getLocalProject(userId, projectId);
+  const preview = row?.contentPreview?.trim();
+  if (!preview) return;
+
+  await session.setPlateValue(plateToSlateValue(plainTextToPlateRoot(preview)));
+  await session.flush();
+}
+
+export function useLoroScriptSession(
+  projectId: string,
+  episodeId = DEFAULT_PROJECT_EPISODE_ID,
+) {
   const [plateValue, setPlateValue] = useState<Descendant[]>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<LoroScriptSyncStatus>("local");
-  const [remoteTick, setRemoteTick] = useState(0);
+  /** Bumps only when remote/collab content replaces the editor (not local saves). */
+  const [remoteApplyRevision, setRemoteApplyRevision] = useState(0);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const sessionRef = useRef<LoroProjectSession | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
+  const plateFingerprintRef = useRef(slatePlateFingerprint(EMPTY));
 
   const pullFromSession = useCallback(() => {
     const session = sessionRef.current;
     if (!session) return;
-    setPlateValue(session.getPlateValue());
-    setSyncStatus(session.getSyncStatus());
-    setRemoteTick((n) => n + 1);
+    try {
+      const next = session.getPlateValue();
+      const fingerprint = slatePlateFingerprint(next);
+      setSyncStatus(session.getSyncStatus());
+
+      if (fingerprint === plateFingerprintRef.current) {
+        return;
+      }
+
+      plateFingerprintRef.current = fingerprint;
+      setPlateValue(next);
+      setRemoteApplyRevision((n) => n + 1);
+    } catch (err) {
+      console.warn("[loro] Failed to read plate from session", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to read script document",
+      );
+      setSyncStatus("error");
+    }
+  }, []);
+
+  const retry = useCallback(() => {
+    setReloadNonce((n) => n + 1);
   }, []);
 
   useEffect(() => {
@@ -39,15 +91,20 @@ export function useLoroScriptSession(projectId: string) {
       setError(null);
       setSyncStatus("CONNECTING");
       try {
-        const session = await getSupabaseSession();
-        const userId = getUserId(session);
-        if (!userId) throw new Error("Not signed in");
+        const userId = await resolveScriptUserId();
 
-        const loroSession = await LoroProjectSession.open(userId, projectId);
+        const loroSession = await LoroProjectSession.open(
+          userId,
+          projectId,
+          episodeId,
+        );
         if (cancelled) {
           loroSession.release();
           return;
         }
+
+        await seedLocalPreviewIfEmpty(userId, projectId, loroSession);
+
         sessionRef.current = loroSession;
         unsubRef.current = loroSession.subscribe(() => {
           if (!cancelled) pullFromSession();
@@ -71,13 +128,29 @@ export function useLoroScriptSession(projectId: string) {
       const session = sessionRef.current;
       sessionRef.current = null;
       if (session) {
-        void session.flush().finally(() => session.release());
+        session.release();
       }
     };
-  }, [projectId, pullFromSession]);
+  }, [projectId, episodeId, pullFromSession, reloadNonce]);
+
+  const persist = useCallback(async () => {
+    const session = sessionRef.current;
+    if (!session) return;
+    await session.flush();
+    plateFingerprintRef.current = slatePlateFingerprint(
+      session.getPlateValue(),
+    );
+    setSyncStatus(session.getSyncStatus());
+  }, []);
 
   const savePlate = useCallback((nodes: Descendant[]) => {
-    setPlateValue(nodes);
+    const fingerprint = slatePlateFingerprint(nodes);
+    const contentChanged = fingerprint !== plateFingerprintRef.current;
+    plateFingerprintRef.current = fingerprint;
+    if (contentChanged) {
+      setPlateValue(nodes);
+    }
+
     const session = sessionRef.current;
     if (!session) return;
 
@@ -89,6 +162,9 @@ export function useLoroScriptSession(projectId: string) {
         try {
           await session.setPlateValue(nodes);
           await session.flush();
+          plateFingerprintRef.current = slatePlateFingerprint(
+            session.getPlateValue(),
+          );
           setSyncStatus(session.getSyncStatus());
         } catch {
           setSyncStatus("error");
@@ -97,12 +173,18 @@ export function useLoroScriptSession(projectId: string) {
     }, 400);
   }, []);
 
+  const session = sessionRef.current;
+
   return {
     plateValue,
     loading,
     error,
     syncStatus,
-    remoteTick,
+    remoteApplyRevision,
     savePlate,
+    persist,
+    retry,
+    projectDoc: session?.projectDoc ?? null,
+    episodeId: session?.episodeId ?? episodeId,
   };
 }

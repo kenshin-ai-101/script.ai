@@ -19,6 +19,14 @@ export function warnStorageMisconfiguration(): void {
   }
 
   const profile = getAppStorageProfile();
+  if (profile.mode === "aligned" && profile.scripts === "loro-idb") {
+    warned = true;
+    console.warn(
+      "[laper] aligned mode without NEXT_PUBLIC_LORO_SYNC_URL: script bodies stay in this browser's IndexedDB only (same as isolated). " +
+        "Set your test/staging lorosync URL (e.g. wss://lorosync.staging.example.com) to match production cross-device sync.",
+    );
+    return;
+  }
   if (
     profile.supabaseConfigured &&
     (profile.usesProductionApi || profile.usesProductionLoro)

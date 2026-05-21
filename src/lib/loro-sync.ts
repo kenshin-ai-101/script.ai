@@ -4,12 +4,10 @@ import type { Descendant } from "slate";
 import { LoroDoc, type VersionVector } from "loro-crdt";
 
 import { getLoroSnapshot, putLoroSnapshot } from "@/lib/laper-idb";
-import {
-  plateToSlateValue,
-  slateValueToPlateRoot,
-} from "@/lib/laper-script/plate-serializer";
-import { readPlateJsonFromDoc, writePlateRootToDoc } from "@/lib/laper-script/plate-loro";
-import { plainTextToPlateRoot } from "@/lib/laper-script/plate-text";
+import { LoroProjectDoc } from "@/lib/laper-loro/project-doc";
+import { syncScenesFromPlate } from "@/lib/laper-loro/scenes-sync";
+import { extractPlateText } from "@/lib/laper-script/plate-text";
+import { DEFAULT_PROJECT_EPISODE_ID } from "@/lib/project-routes";
 import { versionToJson } from "@/lib/loro-sync/protocol";
 import {
   broadcastScriptFlush,
@@ -51,9 +49,24 @@ async function loadDoc(userId: string, projectId: string) {
   const row = await getLoroSnapshot(userId, projectId);
   const doc = new LoroDoc();
   if (row?.snapshot?.length) {
-    doc.import(row.snapshot);
+    try {
+      doc.import(row.snapshot);
+    } catch (err) {
+      console.warn(
+        "[loro] Snapshot import failed; starting from empty doc",
+        projectId,
+        err,
+      );
+    }
   }
   return doc;
+}
+
+function episodeHasScriptContent(
+  projectDoc: LoroProjectDoc,
+  episodeId: string,
+): boolean {
+  return extractPlateText(projectDoc.getPlateRoot(episodeId)).trim().length > 0;
 }
 
 async function persistDoc(userId: string, projectId: string, doc: LoroDoc) {
@@ -73,26 +86,87 @@ export class LoroProjectSession {
   private ws: LoroWsClient | null = null;
   private wsStatus: LoroScriptSyncStatus = "local";
   private lastSentVV: VersionVector | null = null;
+  private refCount = 1;
+  private _projectDoc: LoroProjectDoc;
+  episodeId: string;
+
+  get projectDoc() {
+    return this._projectDoc;
+  }
 
   private constructor(
     readonly userId: string,
     readonly projectId: string,
     private doc: LoroDoc,
+    episodeId: string,
   ) {
+    this._projectDoc = LoroProjectDoc.fromDoc(doc, episodeId);
+    this._projectDoc.setActiveEpisodeId(episodeId);
+    this.episodeId = this._projectDoc.getActiveEpisodeId();
     this.lastSentVV = doc.version();
   }
 
-  static async open(userId: string, projectId: string) {
+  static async open(
+    userId: string,
+    projectId: string,
+    preferredEpisodeId = DEFAULT_PROJECT_EPISODE_ID,
+  ) {
     ensureTabListener();
     const key = sessionKey(userId, projectId);
     const existing = sessions.get(key);
-    if (existing) return existing;
+    if (existing) {
+      existing.refCount++;
+      existing.setEpisodeId(preferredEpisodeId);
+      return existing;
+    }
 
     const doc = await loadDoc(userId, projectId);
-    const session = new LoroProjectSession(userId, projectId, doc);
+    const session = new LoroProjectSession(
+      userId,
+      projectId,
+      doc,
+      preferredEpisodeId,
+    );
+    session.refCount = 1;
     sessions.set(key, session);
-    await session.connectWs();
+    try {
+      await session.connectWs();
+      await session.bootstrapRemote();
+    } catch (err) {
+      console.warn("[loro] Remote bootstrap failed; using local doc", err);
+    }
     return session;
+  }
+
+  /** Wait for lorosync to hydrate an empty local snapshot (remote projects). */
+  async bootstrapRemote(timeoutMs = 18_000): Promise<void> {
+    if (!isLoroWebSyncEnabled()) return;
+    if (episodeHasScriptContent(this._projectDoc, this.episodeId)) return;
+
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        clearTimeout(timer);
+        this.listeners.delete(onChange);
+        resolve();
+      };
+
+      const onChange = () => {
+        if (episodeHasScriptContent(this._projectDoc, this.episodeId)) {
+          finish();
+        }
+      };
+
+      const timer = setTimeout(finish, timeoutMs);
+      this.listeners.add(onChange);
+      onChange();
+    });
+  }
+
+  setEpisodeId(episodeId: string) {
+    if (this.episodeId === episodeId) return;
+    this.episodeId = episodeId;
+    this._projectDoc.setActiveEpisodeId(episodeId);
+    this.notify();
   }
 
   private notify() {
@@ -112,10 +186,11 @@ export class LoroProjectSession {
   private async connectWs() {
     if (!isLoroWebSyncEnabled()) return;
 
-    this.wsStatus = "CONNECTING";
-    this.notify();
+    try {
+      this.wsStatus = "CONNECTING";
+      this.notify();
 
-    this.ws = new LoroWsClient(this.projectId, {
+      this.ws = new LoroWsClient(this.projectId, {
       onStateChange: (state) => {
         this.wsStatus = state as LoroScriptSyncStatus;
         this.notify();
@@ -136,25 +211,41 @@ export class LoroProjectSession {
           this.notify();
         }
       },
-    });
-    await this.ws.connect(this.doc.version());
+      });
+      await this.ws.connect(this.doc.version());
+    } catch (err) {
+      console.warn("[loro] WebSocket connect failed", err);
+      this.wsStatus = "DISCONNECTED";
+      this.notify();
+    }
   }
 
   async reloadFromStorage() {
     const doc = await loadDoc(this.userId, this.projectId);
+    const episodeId = this.episodeId;
     this.doc = doc;
+    this._projectDoc = LoroProjectDoc.fromDoc(doc, episodeId);
+    this._projectDoc.setActiveEpisodeId(episodeId);
+    this.episodeId = this._projectDoc.getActiveEpisodeId();
     this.lastSentVV = doc.version();
     this.notify();
   }
 
   getPlateValue(): Descendant[] {
-    const plate = readPlateJsonFromDoc(this.doc);
-    if (plate) return plateToSlateValue(plate);
-    return plateToSlateValue(plainTextToPlateRoot(""));
+    return this.projectDoc.getPlateValue(this.episodeId);
+  }
+
+  getPlateRoot() {
+    return this.projectDoc.getPlateRoot(this.episodeId);
   }
 
   async setPlateValue(nodes: Descendant[]) {
-    writePlateRootToDoc(this.doc, slateValueToPlateRoot(nodes));
+    const synced = syncScenesFromPlate(
+      this.projectDoc,
+      nodes,
+      this.episodeId,
+    );
+    this.projectDoc.setPlateValue(this.episodeId, synced);
   }
 
   private pushWsUpdate() {
@@ -194,9 +285,18 @@ export class LoroProjectSession {
   }
 
   release() {
-    this.ws?.disconnect();
-    this.ws = null;
-    sessions.delete(sessionKey(this.userId, this.projectId));
+    this.refCount = Math.max(0, this.refCount - 1);
+    if (this.refCount > 0) return;
+
+    const key = sessionKey(this.userId, this.projectId);
+    if (sessions.get(key) !== this) return;
+
+    void this.flush().finally(() => {
+      if (this.refCount > 0) return;
+      this.ws?.disconnect();
+      this.ws = null;
+      sessions.delete(key);
+    });
   }
 }
 

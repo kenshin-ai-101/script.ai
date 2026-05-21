@@ -3,10 +3,20 @@ import {
   type ProjectDimensionId,
 } from "@/lib/project-dimensions";
 
-/** Default episode segment for single-episode projects (matches laper.ai). */
-export const DEFAULT_PROJECT_EPISODE_ID = "ep_1";
+import { PRODUCTION_DEFAULT_EPISODE_ID } from "@/lib/laper-loro/doc-migrate";
 
-/** Canonical path for a project dimension (e.g. …/ep_1/script). */
+/** Default episode segment for single-episode projects (matches laper.ai). */
+export const DEFAULT_PROJECT_EPISODE_ID = PRODUCTION_DEFAULT_EPISODE_ID;
+
+const LEGACY_EPISODE_SEGMENT = "ep_1";
+
+/** Map URL segment to stored episode id (local `ep_1` bookmarks → `ep_001`). */
+export function resolveEpisodeIdFromPath(segment: string) {
+  if (segment === LEGACY_EPISODE_SEGMENT) return DEFAULT_PROJECT_EPISODE_ID;
+  return segment;
+}
+
+/** Canonical path for a project dimension (e.g. …/ep_001/script). */
 export function projectDimensionPath(
   projectId: string,
   dimension: ProjectDimensionId,
@@ -38,7 +48,8 @@ export function parseProjectDimensionFromPath(pathname: string) {
     segment === "props" ||
     segment === "locations" ||
     segment === "storyboard" ||
-    segment === "scenes"
+    segment === "scenes" ||
+    segment === "assets"
   ) {
     return segment;
   }

@@ -1,6 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function hasWebCryptoDigest(): boolean {
+  return typeof globalThis.crypto?.subtle?.digest === "function";
+}
+
 export async function updateSession(
   request: NextRequest,
   response?: NextResponse,
@@ -37,6 +41,15 @@ export async function updateSession(
     },
   );
 
-  await supabase.auth.getUser();
+  if (!hasWebCryptoDigest()) {
+    return supabaseResponse;
+  }
+
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // Non-fatal: avoid breaking navigation when auth refresh fails in dev.
+  }
+
   return supabaseResponse;
 }

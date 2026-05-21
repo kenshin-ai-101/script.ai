@@ -523,13 +523,15 @@
       "saved": "Guardado",
       "shortcuts": "Tab: tipo de bloque · ⌘↵: encabezado · Enter: salto inteligente",
       "blocks": {
-        "scene_heading": "Encabezado",
+        "scene_heading": "Escena",
         "action": "Acción",
         "character": "Personaje",
-        "parenthetical": "Paréntesis",
+        "parenthetical": "Parén.",
         "dialogue": "Diálogo",
         "transition": "Transición",
         "shot": "Plano",
+        "comment": "Comentario",
+        "subtitle": "Subtítulo",
         "general": "General",
         "paragraph": "Párrafo"
       },
@@ -544,13 +546,209 @@
     "project": {
       "dimensionsLabel": "Módulos del proyecto",
       "scriptTitle": "Guion",
-      "scriptFormatPlate": "Plate",
+      "viewModeLabel": "Vista del guion",
+      "scriptFormatLabel": "Formato del guion",
+      "viewModes": {
+        "script": "Guion",
+        "cover": "Portada"
+      },
+      "scriptFormats": {
+        "hollywood": "Hollywood",
+        "asian": "Asiático"
+      },
+      "coverHint": "El diseño de portada se alineará con producción en una próxima versión.",
       "pageScene": "Pág. {page} · Escena {scene}",
       "writers": "{count} guionistas",
       "crdtSynced": "CRDT sincronizado",
       "emptyScenes": "Sin escenas. Añade un encabezado (⌘↵).",
       "moduleComingSoon": "Este módulo llegará pronto en la app local.",
+      "projectMenu": "Menú del proyecto",
+      "writingProgress": "Progreso de escritura",
+      "exportScript": "Exportar guion",
+      "header": {
+        "hideSidebar": "Ocultar barra lateral",
+        "showSidebar": "Mostrar barra lateral",
+        "invite": "Invitar"
+      },
+      "collab": {
+        "title": "Colaboración",
+        "shareLink": "Enlace para compartir",
+        "shareLinkHint": "Genera un enlace para que los colaboradores abran y editen el proyecto en el navegador.",
+        "permissions": "Permisos",
+        "permissionsHint": "Controla quién puede ver, comentar o editar el guion.",
+        "projectMembers": "Miembros del proyecto",
+        "memberCount": "{count} miembros"
+      },
+      "toolPanel": {
+        "writing": "Escritura",
+        "collapse": "Contraer panel",
+        "expand": "Expandir panel",
+        "tabInfo": "Info",
+        "tabCollaboration": "Colaboración",
+        "sectionPagination": "Paginación",
+        "sectionFormat": "Formato",
+        "sectionAi": "Uso de IA",
+        "sectionAIUsage": "Uso de IA",
+        "sectionStatistics": "Estadísticas",
+        "sectionData": "Datos",
+        "pagNormal": "Mínimo",
+        "pagPage": "Paginado",
+        "pagSpeed": "Rendimiento",
+        "formatHollywood": "Hollywood",
+        "formatAsian": "Asiático",
+        "sceneCount": "Escenas",
+        "characterCount": "Personajes",
+        "locationCount": "Ubicaciones",
+        "beatCount": "Ritmos",
+        "shotCount": "Planos",
+        "relationCount": "Relaciones",
+        "aiThisMonth": "Este mes",
+        "aiUsageThisMonth": "Este mes",
+        "aiPlan": "Plan",
+        "aiUsageTier": "Plan",
+        "aiCreditsDeducted": "Créditos descontados",
+        "aiUsageCreditsDeducted": "Créditos descontados",
+        "planJunior": "Junior",
+        "collabHint": "Invita colaboradores para editar este proyecto juntos.",
+        "inviteCollaborators": "Invitar colaboradores"
+      },
       "statsTitle": "Estadísticas de escritura",
+      "stats": {
+        "modalTitle": "Estadísticas",
+        "scenes": "Escenas",
+        "pages": "Páginas",
+        "dialogues": "Líneas de diálogo",
+        "characters": "Personajes con diálogo",
+        "lines": "Líneas de guion",
+        "eighths": "Octavos",
+        "topCharacters": "Personajes principales",
+        "dialogueCount": "{count} líneas",
+        "close": "Cerrar"
+      },
+      "cover": {
+        "title": "Título",
+        "author": "Autor",
+        "draftInfo": "Borrador",
+        "date": "Fecha",
+        "contact": "Contacto",
+        "genre": "Género",
+        "synopsis": "Sinopsis",
+        "save": "Guardar portada"
+      },
+      "beats": {
+        "add": "Añadir beat",
+        "delete": "Eliminar beat",
+        "name": "Nombre",
+        "description": "Descripción",
+        "startTime": "Inicio (min)",
+        "endTime": "Fin (min)",
+        "empty": "Sin beats.",
+        "unnamed": "Beat sin título"
+      },
+      "characters": {
+        "add": "Añadir personaje",
+        "delete": "Eliminar personaje",
+        "name": "Nombre",
+        "description": "Bio",
+        "empty": "Sin personajes.",
+        "unnamed": "Sin nombre"
+      },
+      "locations": {
+        "add": "Añadir locación",
+        "delete": "Eliminar locación",
+        "name": "Nombre",
+        "description": "Notas",
+        "empty": "Sin locaciones.",
+        "unnamed": "Sin nombre"
+      },
+      "props": {
+        "add": "Añadir utilería",
+        "delete": "Eliminar utilería",
+        "name": "Nombre",
+        "description": "Notas",
+        "empty": "Sin utilería.",
+        "unnamed": "Sin nombre"
+      },
+      "storyboard": {
+        "add": "Añadir plano",
+        "delete": "Eliminar plano",
+        "needScenes": "Añade encabezados de escena en el guion antes de crear planos.",
+        "sceneLabel": "Escena",
+        "unassignedScene": "Escena sin asignar",
+        "shotNumber": "Plano n.º",
+        "size": "Tamaño de plano",
+        "angle": "Ángulo de cámara",
+        "movement": "Movimiento",
+        "lens": "Lente",
+        "duration": "Duración (s)",
+        "description": "Descripción",
+        "imageUrl": "URL de imagen",
+        "empty": "Sin planos todavía.",
+        "shotSize": {
+          "EWS": "Gran general",
+          "WS": "General",
+          "LS": "Largo",
+          "FS": "Entero",
+          "MS": "Medio",
+          "MCU": "Primerísimo primer plano",
+          "CU": "Primer plano",
+          "ECU": "Detalle"
+        },
+        "shotMovement": {
+          "static": "Estático",
+          "pan": "Paneo",
+          "tilt": "Inclinación",
+          "dolly": "Travelling",
+          "track": "Seguimiento",
+          "crane": "Grúa",
+          "handheld": "Mano alzada"
+        }
+      },
+      "scenes": {
+        "noLocation": "Sin locación",
+        "deleteAction": "Eliminar escena",
+        "name": "Nombre de escena",
+        "location": "Locación",
+        "locationTypeLabel": "INT / EXT",
+        "timeOfDayLabel": "Momento del día",
+        "description": "Notas",
+        "locationType": {
+          "int": "INT.",
+          "ext": "EXT.",
+          "intExt": "INT./EXT."
+        },
+        "timeOfDay": {
+          "DAY": "DÍA",
+          "NIGHT": "NOCHE",
+          "MORNING": "MAÑANA",
+          "EVENING": "TARDE",
+          "DUSK": "ATARDECER",
+          "DAWN": "AMANECER"
+        }
+      },
+      "assets": {
+        "generate": "Generar",
+        "tasks": "Tareas",
+        "tidy": "Ordenar",
+        "viewModeLabel": "Vista de activos",
+        "canvasHint": "Elige una herramienta en Creative Studio a la derecha. Los activos generados aparecerán en este lienzo.",
+        "creativeStudio": "Creative Studio",
+        "tasksEmpty": "Aún no hay tareas de generación.",
+        "listInSidebar": "Los activos se muestran en el lienzo principal.",
+        "categories": {
+          "visual": "Visual",
+          "video": "Video",
+          "audio": "Audio"
+        },
+        "tools": {
+          "movie_poster": "Póster de película",
+          "casting_poster": "Póster de casting",
+          "concept_trailer": "Tráiler conceptual",
+          "scene_dramatization": "Dramatización de escena",
+          "director_roundtable": "Mesa redonda del director",
+          "script_table_read": "Lectura de mesa del guion"
+        }
+      },
       "dimensions": {
         "script": "Guion",
         "beats": "Ritmo",
@@ -558,7 +756,8 @@
         "props": "Atrezzo",
         "locations": "Locaciones",
         "storyboard": "Storyboard",
-        "scenes": "Escenas"
+        "scenes": "Escenas",
+        "assets": "Activos"
       },
       "listTitles": {
         "scenes": "Escenas",
@@ -566,7 +765,8 @@
         "characters": "Personajes",
         "props": "Atrezzo",
         "locations": "Locaciones",
-        "storyboard": "Storyboard"
+        "storyboard": "Storyboard",
+        "assets": "Activos"
       }
     },
     "community": {

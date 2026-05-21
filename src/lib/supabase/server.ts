@@ -1,7 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+import { ensureWebCrypto } from "@/lib/ensure-web-crypto-node";
+
 export async function createClient() {
+  ensureWebCrypto();
+
   const cookieStore = await cookies();
 
   return createServerClient(

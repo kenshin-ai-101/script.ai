@@ -10,10 +10,13 @@ export const BLOCK_CLASS: Record<ScreenplayElementType, string> = {
   dialogue: "mb-2 ml-[1.5in] mr-[1.5in] text-foreground",
   transition: "mt-4 mb-2 text-right uppercase text-foreground",
   shot: "mb-2 uppercase text-foreground",
+  comment: "mb-2 text-muted-foreground italic",
+  subtitle: "mb-2 text-center text-foreground",
   general: "mb-2 text-foreground",
   paragraph: "mb-2 text-foreground",
 };
 
+/** Tab-cycle order (production script toolbar). */
 export const BLOCK_CYCLE: ScreenplayElementType[] = [
   "scene_heading",
   "action",
@@ -21,6 +24,6 @@ export const BLOCK_CYCLE: ScreenplayElementType[] = [
   "parenthetical",
   "dialogue",
   "transition",
-  "shot",
-  "general",
+  "comment",
+  "subtitle",
 ];

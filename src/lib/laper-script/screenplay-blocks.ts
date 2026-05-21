@@ -7,6 +7,8 @@ export const SCREENPLAY_BLOCK_TYPES = [
   "parenthetical",
   "transition",
   "shot",
+  "comment",
+  "subtitle",
   "general",
 ] as const;
 

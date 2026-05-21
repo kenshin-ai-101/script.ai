@@ -25,4 +25,10 @@ export {
   subscribeAppProjectsChanged,
   trashAppProject,
 } from "./app-projects";
-export { bindLaperApiSession, getSupabaseSession, getUserId } from "./session";
+export {
+  bindLaperApiSession,
+  getLocalScriptUserId,
+  getSupabaseSession,
+  getUserId,
+  resolveScriptUserId,
+} from "./session";

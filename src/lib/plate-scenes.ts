@@ -1,10 +1,14 @@
 import type { Descendant } from "slate";
 
 import { extractPlateText } from "@/lib/laper-script/plate-text";
+import { parseSceneHeading, type ParsedSceneHeading } from "@/lib/project-script-ui";
 
 export type PlateSceneItem = {
   id: string;
   heading: string;
+  /** Index in the Slate `nodes` array for scroll-into-view. */
+  nodeIndex: number;
+  parsed: ParsedSceneHeading;
 };
 
 /** Scene headings extracted from a Slate screenplay value (production list panel). */
@@ -17,12 +21,10 @@ export function extractScenesFromPlate(nodes: Descendant[]): PlateSceneItem[] {
     scenes.push({
       id: `scene-${index}`,
       heading,
+      nodeIndex: index,
+      parsed: parseSceneHeading(heading),
     });
   });
-
-  if (scenes.length === 0) {
-    scenes.push({ id: "scene-0", heading: "Scene 1" });
-  }
 
   return scenes;
 }

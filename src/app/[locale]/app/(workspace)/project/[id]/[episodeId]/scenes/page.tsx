@@ -1,5 +1,5 @@
-import { ProjectDimensionView } from "@/components/app/project/ProjectDimensionView";
+import { ScenesDimensionView } from "@/components/app/project/ScenesDimensionView";
 
 export default function ProjectScenesPage() {
-  return <ProjectDimensionView dimension="scenes" />;
+  return <ScenesDimensionView />;
 }

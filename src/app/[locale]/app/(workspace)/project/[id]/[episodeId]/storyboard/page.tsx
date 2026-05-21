@@ -1,5 +1,5 @@
-import { ProjectDimensionView } from "@/components/app/project/ProjectDimensionView";
+import { StoryboardDimensionView } from "@/components/app/project/StoryboardDimensionView";
 
 export default function ProjectStoryboardPage() {
-  return <ProjectDimensionView dimension="storyboard" />;
+  return <StoryboardDimensionView />;
 }

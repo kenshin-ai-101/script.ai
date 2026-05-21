@@ -3,8 +3,10 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
+  Captions,
   Clapperboard,
   MessageSquare,
+  MessageSquareText,
   Parentheses,
   Pilcrow,
   Text,
@@ -15,6 +17,7 @@ import {
 import type { ScreenplayElementType } from "@/types/slate-screenplay";
 
 /** Toolbar block types (production ClassicProject script format row). */
+/** Production floating format bar (no shot). */
 export const TOOLBAR_BLOCK_TYPES: ScreenplayElementType[] = [
   "scene_heading",
   "action",
@@ -22,7 +25,8 @@ export const TOOLBAR_BLOCK_TYPES: ScreenplayElementType[] = [
   "parenthetical",
   "dialogue",
   "transition",
-  "shot",
+  "comment",
+  "subtitle",
 ];
 
 export const BLOCK_ICONS: Record<ScreenplayElementType, LucideIcon> = {
@@ -33,6 +37,8 @@ export const BLOCK_ICONS: Record<ScreenplayElementType, LucideIcon> = {
   dialogue: MessageSquare,
   transition: ArrowRight,
   shot: Video,
+  comment: MessageSquareText,
+  subtitle: Captions,
   general: Pilcrow,
   paragraph: Pilcrow,
 };

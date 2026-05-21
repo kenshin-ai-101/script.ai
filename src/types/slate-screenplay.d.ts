@@ -7,6 +7,8 @@ export type ScreenplayElementType = ScreenplayBlockType | "paragraph";
 export type ScreenplayElement = {
   type: ScreenplayElementType;
   children: ScreenplayText[];
+  /** Loro scene entity id (production plate `attributes.sceneId`). */
+  sceneId?: string;
 };
 
 export type ScreenplayText = BaseText;

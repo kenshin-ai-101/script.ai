@@ -523,13 +523,15 @@
       "saved": "Saved",
       "shortcuts": "Tab: block type · ⌘↵: scene heading · Enter: smart line break",
       "blocks": {
-        "scene_heading": "Scene heading",
+        "scene_heading": "Scene",
         "action": "Action",
         "character": "Character",
-        "parenthetical": "Parenthetical",
+        "parenthetical": "Paren",
         "dialogue": "Dialogue",
         "transition": "Transition",
         "shot": "Shot",
+        "comment": "Comment",
+        "subtitle": "Subtitle",
         "general": "General",
         "paragraph": "Paragraph"
       },
@@ -544,13 +546,209 @@
     "project": {
       "dimensionsLabel": "Project modules",
       "scriptTitle": "Script",
-      "scriptFormatPlate": "Plate",
+      "viewModeLabel": "Script view",
+      "scriptFormatLabel": "Script format",
+      "viewModes": {
+        "script": "Script",
+        "cover": "Cover"
+      },
+      "scriptFormats": {
+        "hollywood": "Hollywood",
+        "asian": "Asian"
+      },
+      "coverHint": "Cover layout and metadata will match production in a later sync.",
       "pageScene": "Page {page} · Scene {scene}",
       "writers": "{count} writers",
       "crdtSynced": "CRDT synced",
       "emptyScenes": "No scenes yet. Add a scene heading (⌘↵).",
       "moduleComingSoon": "This module is coming soon in the local app.",
+      "projectMenu": "Project menu",
+      "writingProgress": "Writing progress",
+      "exportScript": "Export script",
+      "header": {
+        "hideSidebar": "Hide sidebar",
+        "showSidebar": "Show sidebar",
+        "invite": "Invite"
+      },
+      "collab": {
+        "title": "Collaboration",
+        "shareLink": "Share link",
+        "shareLinkHint": "Generate a link so collaborators can open and edit this project in the browser.",
+        "permissions": "Permissions",
+        "permissionsHint": "Control who can view, comment, or edit this script.",
+        "projectMembers": "Project members",
+        "memberCount": "{count} members"
+      },
+      "toolPanel": {
+        "writing": "Writing",
+        "collapse": "Collapse panel",
+        "expand": "Expand panel",
+        "tabInfo": "Info",
+        "tabCollaboration": "Collaboration",
+        "sectionPagination": "Pagination",
+        "sectionFormat": "Format",
+        "sectionAi": "AI usage",
+        "sectionAIUsage": "AI usage",
+        "sectionStatistics": "Statistics",
+        "sectionData": "Data",
+        "pagNormal": "Minimal",
+        "pagPage": "Paginated",
+        "pagSpeed": "Performance",
+        "formatHollywood": "Hollywood",
+        "formatAsian": "Asian",
+        "sceneCount": "Scenes",
+        "characterCount": "Characters",
+        "locationCount": "Locations",
+        "beatCount": "Beats",
+        "shotCount": "Shots",
+        "relationCount": "Relations",
+        "aiThisMonth": "This month",
+        "aiUsageThisMonth": "This month",
+        "aiPlan": "Plan",
+        "aiUsageTier": "Plan",
+        "aiCreditsDeducted": "Credits deducted",
+        "aiUsageCreditsDeducted": "Credits deducted",
+        "planJunior": "Junior",
+        "collabHint": "Invite collaborators to edit this project together.",
+        "inviteCollaborators": "Invite collaborators"
+      },
       "statsTitle": "Writing stats",
+      "stats": {
+        "modalTitle": "Writing stats",
+        "scenes": "Scenes",
+        "pages": "Pages",
+        "dialogues": "Dialogue lines",
+        "characters": "Speaking characters",
+        "lines": "Script lines",
+        "eighths": "Eighths",
+        "topCharacters": "Top characters",
+        "dialogueCount": "{count} lines",
+        "close": "Close"
+      },
+      "cover": {
+        "title": "Title",
+        "author": "Author",
+        "draftInfo": "Draft",
+        "date": "Date",
+        "contact": "Contact",
+        "genre": "Genre",
+        "synopsis": "Synopsis",
+        "save": "Save cover"
+      },
+      "beats": {
+        "add": "Add beat",
+        "delete": "Delete beat",
+        "name": "Name",
+        "description": "Description",
+        "startTime": "Start (min)",
+        "endTime": "End (min)",
+        "empty": "No beats yet.",
+        "unnamed": "Untitled beat"
+      },
+      "characters": {
+        "add": "Add character",
+        "delete": "Delete character",
+        "name": "Name",
+        "description": "Bio",
+        "empty": "No characters yet.",
+        "unnamed": "Untitled character"
+      },
+      "locations": {
+        "add": "Add location",
+        "delete": "Delete location",
+        "name": "Name",
+        "description": "Notes",
+        "empty": "No locations yet.",
+        "unnamed": "Untitled location"
+      },
+      "props": {
+        "add": "Add prop",
+        "delete": "Delete prop",
+        "name": "Name",
+        "description": "Notes",
+        "empty": "No props yet.",
+        "unnamed": "Untitled prop"
+      },
+      "storyboard": {
+        "add": "Add shot",
+        "delete": "Delete shot",
+        "needScenes": "Add scene headings in the script before creating shots.",
+        "sceneLabel": "Scene",
+        "unassignedScene": "Unassigned scene",
+        "shotNumber": "Shot #",
+        "size": "Shot size",
+        "angle": "Camera angle",
+        "movement": "Movement",
+        "lens": "Lens",
+        "duration": "Duration (s)",
+        "description": "Description",
+        "imageUrl": "Frame image URL",
+        "empty": "No shots yet.",
+        "shotSize": {
+          "EWS": "Extreme wide",
+          "WS": "Wide",
+          "LS": "Long",
+          "FS": "Full",
+          "MS": "Medium",
+          "MCU": "Medium close-up",
+          "CU": "Close-up",
+          "ECU": "Extreme close-up"
+        },
+        "shotMovement": {
+          "static": "Static",
+          "pan": "Pan",
+          "tilt": "Tilt",
+          "dolly": "Dolly",
+          "track": "Tracking",
+          "crane": "Crane",
+          "handheld": "Handheld"
+        }
+      },
+      "scenes": {
+        "noLocation": "No location",
+        "deleteAction": "Delete scene",
+        "name": "Scene name",
+        "location": "Location",
+        "locationTypeLabel": "INT / EXT",
+        "timeOfDayLabel": "Time of day",
+        "description": "Notes",
+        "locationType": {
+          "int": "INT.",
+          "ext": "EXT.",
+          "intExt": "INT./EXT."
+        },
+        "timeOfDay": {
+          "DAY": "DAY",
+          "NIGHT": "NIGHT",
+          "MORNING": "MORNING",
+          "EVENING": "EVENING",
+          "DUSK": "DUSK",
+          "DAWN": "DAWN"
+        }
+      },
+      "assets": {
+        "generate": "Generate",
+        "tasks": "Tasks",
+        "tidy": "Tidy",
+        "viewModeLabel": "Assets view",
+        "canvasHint": "Pick a tool in Creative Studio on the right. Generated assets appear on this canvas.",
+        "creativeStudio": "Creative Studio",
+        "tasksEmpty": "No generation tasks yet.",
+        "listInSidebar": "Assets are shown on the main canvas.",
+        "categories": {
+          "visual": "Visual",
+          "video": "Video",
+          "audio": "Audio"
+        },
+        "tools": {
+          "movie_poster": "Movie Poster",
+          "casting_poster": "Casting Poster",
+          "concept_trailer": "Concept Trailer",
+          "scene_dramatization": "Scene Dramatization",
+          "director_roundtable": "Director Roundtable",
+          "script_table_read": "Script Table Read"
+        }
+      },
       "dimensions": {
         "script": "Script",
         "beats": "Beats",
@@ -558,7 +756,8 @@
         "props": "Props",
         "locations": "Locations",
         "storyboard": "Storyboard",
-        "scenes": "Scenes"
+        "scenes": "Scenes",
+        "assets": "Assets"
       },
       "listTitles": {
         "scenes": "Scenes",
@@ -566,7 +765,8 @@
         "characters": "Characters",
         "props": "Props",
         "locations": "Locations",
-        "storyboard": "Storyboard"
+        "storyboard": "Storyboard",
+        "assets": "Assets"
       }
     },
     "community": {
