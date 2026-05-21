@@ -3,6 +3,7 @@ export {
   getAlignedModeConfigError,
   getAppStorageMode,
   getAppStorageProfile,
+  getPublicLoroSyncUrl,
   getProjectsDataMode,
   getScriptStorageBackend,
   hostnameFromUrl,

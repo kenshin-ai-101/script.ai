@@ -2,7 +2,7 @@
 
 import { getSupabaseSession } from "@/lib/projects/session";
 
-import { loroHttpBaseUrl } from "@/lib/loro-sync/protocol";
+import { loroHttpBaseUrl } from "./protocol";
 
 /** Production `kw()` — POST to lorosync with Bearer token. */
 export async function loroSyncPost<T>(

@@ -8,11 +8,13 @@
  * | Script body      | Loro CRDT + IndexedDB + lorosync WS| Loro CRDT + IndexedDB (+ tabs)| Same + your `NEXT_PUBLIC_LORO_SYNC_URL` |
  *
  * Scripts always use Loro + `LaperCache` IndexedDB on the client (same as production).
+ * Client + local dev server: `src/lib/laper-lorosync/` (`npm run dev:lorosync`).
  * Set `NEXT_PUBLIC_APP_STORAGE_MODE=aligned` and staging URLs to mirror production
  * while keeping data isolated from production.
  */
 
 import { isSupabaseConfigured } from "@/lib/env";
+import { readRuntimePublicEnv } from "@/lib/app-storage/runtime-env";
 
 export const PRODUCTION_BACKEND_HOSTS = {
   api: "api.laper.ai",
@@ -38,6 +40,14 @@ export type AppStorageProfile = {
 };
 
 function readEnv(name: string): string | null {
+  if (
+    name === "NEXT_PUBLIC_LORO_SYNC_URL" ||
+    name === "NEXT_PUBLIC_LAPER_API_URL" ||
+    name === "NEXT_PUBLIC_APP_STORAGE_MODE"
+  ) {
+    return readRuntimePublicEnv(name);
+  }
+
   const value = process.env[name]?.trim();
   return value || null;
 }
@@ -96,6 +106,11 @@ export function isRemoteProjectsEnabled(): boolean {
 
 export function isLoroWebSyncEnabled(): boolean {
   return Boolean(readEnv("NEXT_PUBLIC_LORO_SYNC_URL"));
+}
+
+/** Baked-in at build/dev-server start — use to debug missing cross-browser sync. */
+export function getPublicLoroSyncUrl(): string | null {
+  return readEnv("NEXT_PUBLIC_LORO_SYNC_URL");
 }
 
 export function getScriptStorageBackend(): ScriptStorageBackend {

@@ -3,7 +3,7 @@
 import type { VersionVector } from "loro-crdt";
 
 import { isLoroWebSyncEnabled } from "@/lib/app-storage";
-import { getSupabaseSession } from "@/lib/projects/session";
+import { getSupabaseAccessToken } from "@/lib/projects/session";
 
 import {
   bytesToBase64,
@@ -14,7 +14,7 @@ import {
   updatesFromPayload,
   versionToJson,
   type LoroVersionJson,
-} from "@/lib/loro-sync/protocol";
+} from "./protocol";
 
 type WsHandlers = {
   onOpen?: () => void;
@@ -56,6 +56,7 @@ export class LoroWsClient {
   private reconnectAttempts = 0;
   private state: WsSyncState = "DISCONNECTED";
   private initAcked = false;
+  private connectDone: ((ok: boolean) => void) | null = null;
 
   constructor(
     private readonly projectId: string,
@@ -66,63 +67,103 @@ export class LoroWsClient {
     return isLoroWebSyncEnabled();
   }
 
+  isOpen(): boolean {
+    return this.socket?.readyState === WebSocket.OPEN;
+  }
+
+  /** Server accepted INIT — safe to treat as cross-browser sync channel. */
+  isReady(): boolean {
+    return this.initAcked && this.isOpen();
+  }
+
   private setState(next: WsSyncState) {
     this.state = next;
     this.handlers.onStateChange?.(next);
   }
 
-  async connect(initVersion?: VersionVector) {
-    if (this.closed) return;
+  /** Resolves when server INIT acks, or false if auth/connection failed. */
+  async connect(initVersion?: VersionVector): Promise<boolean> {
+    if (this.closed) return false;
 
-    const session = await getSupabaseSession();
-    const token = session?.access_token;
-    if (!token) return;
+    const token = await getSupabaseAccessToken(8_000);
+    if (!token) {
+      console.warn("[lorosync] No Supabase access token; WebSocket skipped");
+      return false;
+    }
 
-    this.setState("CONNECTING");
-    const base = loroSyncBaseUrl();
-    const url = `${base}/sync?token=${encodeURIComponent(token)}&project_id=${encodeURIComponent(this.projectId)}`;
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        this.connectDone = null;
+        clearTimeout(connectTimeout);
+        resolve(ok);
+      };
 
-    const ws = new WebSocket(url);
-    this.socket = ws;
-    ws.binaryType = "arraybuffer";
+      this.connectDone = finish;
+      const connectTimeout = setTimeout(() => finish(this.initAcked), 12_000);
 
-    const initJson = initVersion ? versionToJson(initVersion) : {};
+      this.setState("CONNECTING");
+      const base = loroSyncBaseUrl();
+      const url = `${base}/sync?token=${encodeURIComponent(token)}&project_id=${encodeURIComponent(this.projectId)}`;
 
-    ws.onopen = () => {
-      this.reconnectAttempts = 0;
-      this.initAcked = false;
-      this.send(
-        makeEnvelope(LORO_WS_MESSAGE.INIT, this.projectId, this.clientId, {
-          client_id: this.clientId,
-          version: initJson,
-        }),
-      );
-      this.setState("SYNCING");
-      this.startInitTimeout();
-      this.startHeartbeat();
-      this.handlers.onOpen?.();
-    };
-
-    ws.onmessage = (event) => {
-      this.handleMessage(event);
-    };
-
-    ws.onerror = () => {
-      this.handlers.onError?.();
-    };
-
-    ws.onclose = (event) => {
-      this.clearTimers();
-      this.socket = null;
-      this.setState("DISCONNECTED");
-      this.handlers.onClose?.();
-      if (!this.closed && event.code !== 4001 && event.code !== 4003) {
-        this.scheduleReconnect(initVersion);
-      } else if (event.code === 4001 || event.code === 4003) {
-        this.setState("ERROR");
-        this.handlers.onError?.("permission_denied");
+      if (process.env.NODE_ENV !== "production") {
+        console.info(
+          "[lorosync] connecting",
+          `${base}/sync?project_id=${this.projectId}`,
+        );
       }
-    };
+
+      const ws = new WebSocket(url);
+      this.socket = ws;
+      ws.binaryType = "arraybuffer";
+
+      const initJson = initVersion ? versionToJson(initVersion) : {};
+
+      ws.onopen = () => {
+        this.reconnectAttempts = 0;
+        this.initAcked = false;
+        this.send(
+          makeEnvelope(LORO_WS_MESSAGE.INIT, this.projectId, this.clientId, {
+            client_id: this.clientId,
+            version: initJson,
+          }),
+        );
+        this.setState("SYNCING");
+        this.startInitTimeout();
+        this.startHeartbeat();
+        this.handlers.onOpen?.();
+      };
+
+      ws.onmessage = (event) => {
+        this.handleMessage(event);
+      };
+
+      ws.onerror = () => {
+        this.handlers.onError?.();
+      };
+
+      ws.onclose = (event) => {
+        this.clearTimers();
+        this.socket = null;
+        this.handlers.onClose?.();
+        if (event.code === 4001 || event.code === 4003) {
+          this.closed = true;
+          this.setState("ERROR");
+          this.handlers.onError?.("permission_denied");
+          finish(false);
+          return;
+        }
+        this.setState("DISCONNECTED");
+        if (!settled) {
+          finish(false);
+        }
+        if (!this.closed) {
+          this.scheduleReconnect(initVersion);
+        }
+      };
+    });
   }
 
   private handleMessage(event: MessageEvent) {
@@ -194,6 +235,10 @@ export class LoroWsClient {
         this.setState("ERROR");
         this.handlers.onError?.(code);
       }
+      return;
+    }
+    if (this.initAcked) {
+      this.setState("IDLE");
     }
   }
 
@@ -202,6 +247,7 @@ export class LoroWsClient {
     this.initAcked = true;
     this.clearInitTimeout();
     this.setState("SYNCED");
+    this.connectDone?.(true);
     setTimeout(() => {
       if (this.state === "SYNCED") this.setState("IDLE");
     }, 2000);
@@ -258,9 +304,6 @@ export class LoroWsClient {
     );
 
     this.setState("SYNCING");
-    setTimeout(() => {
-      if (this.state === "SYNCING") this.setState("SYNCED");
-    }, 300);
   }
 
   private send(msg: ReturnType<typeof makeEnvelope>) {

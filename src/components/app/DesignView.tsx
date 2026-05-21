@@ -5,6 +5,7 @@ import { RefreshCw } from "lucide-react";
 
 import { DesignTaskCard } from "@/components/app/design/DesignTaskCard";
 import { MainPageLayout } from "@/components/app/MainPageLayout";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
   deleteDesignTask,
@@ -29,6 +30,8 @@ type Filter = (typeof FILTERS)[number];
 export function DesignView() {
   const { dict } = useDictionary();
   const d = dict.app.design;
+  const hydrated = useHydrated();
+  const apiEnabled = isLaperApiEnabled();
   const [filter, setFilter] = useState<Filter>("all");
   const [items, setItems] = useState<DesignTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,8 +57,9 @@ export function DesignView() {
   }, [d.loadError]);
 
   useEffect(() => {
+    if (!hydrated) return;
     void refresh();
-  }, [refresh]);
+  }, [hydrated, refresh]);
 
   const filtered =
     filter === "all"
@@ -71,9 +75,17 @@ export function DesignView() {
   const typeLabel = (task: DesignTask) =>
     d.filters[(task.type as Filter) ?? "all"] ?? task.type ?? d.typeOther;
 
+  if (!hydrated) {
+    return (
+      <MainPageLayout title={dict.app.shell.design}>
+        <p className="text-sm text-muted-foreground">{dict.app.list.loading}</p>
+      </MainPageLayout>
+    );
+  }
+
   return (
     <MainPageLayout title={dict.app.shell.design}>
-      {!isLaperApiEnabled() ? (
+      {!apiEnabled ? (
         <p className="text-sm text-muted-foreground">{d.apiRequired}</p>
       ) : (
         <>

@@ -27,6 +27,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     loading,
     error,
     syncStatus,
+    syncReady,
     remoteApplyRevision,
     savePlate,
     projectDoc,
@@ -137,6 +138,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
               page={footerPage}
               scene={footerScene}
               syncStatus={syncStatus}
+              syncReady={syncReady}
             />
           }
         >

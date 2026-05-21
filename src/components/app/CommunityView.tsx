@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Heart, MessageCircle } from "lucide-react";
 import { MainPageLayout } from "@/components/app/MainPageLayout";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
   copyCommunityProject,
@@ -17,6 +18,8 @@ import { bindLaperApiSession } from "@/lib/projects";
 export function CommunityView() {
   const { dict } = useDictionary();
   const c = dict.app.community;
+  const hydrated = useHydrated();
+  const apiEnabled = isLaperApiEnabled();
   const [sort, setSort] = useState<CommunitySort>("hot");
   const [items, setItems] = useState<LaperProject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,10 +46,19 @@ export function CommunityView() {
   }, [sort, c.loadError]);
 
   useEffect(() => {
+    if (!hydrated) return;
     void refresh();
-  }, [refresh]);
+  }, [hydrated, refresh]);
 
-  if (!isLaperApiEnabled()) {
+  if (!hydrated) {
+    return (
+      <MainPageLayout title={dict.app.shell.community}>
+        <p className="text-sm text-muted-foreground">{dict.app.list.loading}</p>
+      </MainPageLayout>
+    );
+  }
+
+  if (!apiEnabled) {
     return (
       <MainPageLayout title={dict.app.shell.community}>
         <p className="text-sm text-muted-foreground">{c.apiRequired}</p>

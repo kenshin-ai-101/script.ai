@@ -27,6 +27,26 @@ export async function getSupabaseSession(): Promise<Session | null> {
   return data.session;
 }
 
+/** JWT for lorosync — waits for client session hydration (same as resolveScriptUserId). */
+export async function getSupabaseAccessToken(
+  maxWaitMs = 4000,
+): Promise<string | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const supabase = createClient();
+  const deadline = Date.now() + maxWaitMs;
+
+  while (Date.now() < deadline) {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (token) return token;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
 /** Script/Loro storage user id — waits briefly for client session hydration. */
 export async function resolveScriptUserId(maxWaitMs = 4000): Promise<string> {
   if (!isSupabaseConfigured()) {

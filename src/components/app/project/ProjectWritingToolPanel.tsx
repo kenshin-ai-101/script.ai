@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Clapperboard, FileText, Globe, LayoutGrid, Zap } from "lucide-react";
 
+import { LaperAiFab } from "@/components/app/project/LaperAiFab";
 import { ProjectAnimatedSegmentedControl } from "@/components/app/project/ProjectAnimatedSegmentedControl";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
 import { ProjectWritingCollabPanel } from "@/components/app/project/ProjectWritingCollabPanel";
@@ -135,20 +136,26 @@ export function ProjectWritingToolPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ProjectPanelToolbar
-        title={tp.writing}
-        actions={
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
-            title={tp.collapse}
-            aria-label={tp.collapse}
-          >
-            <LayoutGrid className="h-4 w-4" strokeWidth={1.75} />
-          </button>
-        }
-      />
+      <div className="shrink-0 border-b border-border">
+        <ProjectPanelToolbar
+          title={tp.writing}
+          noDivider
+          actions={
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+              title={tp.collapse}
+              aria-label={tp.collapse}
+            >
+              <LayoutGrid className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+          }
+        />
+        <div className="px-3 pb-3">
+          <LaperAiFab />
+        </div>
+      </div>
 
       <div className="shrink-0 px-3 py-2">
         <ProjectAnimatedSegmentedControl

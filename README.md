@@ -55,7 +55,7 @@ Production stores script CRDT updates on `lorosync.laper.ai`. For local dev, run
 NEXT_PUBLIC_LORO_SYNC_URL=ws://127.0.0.1:8787
 
 # two terminals
-npm run dev:lorosync   # ws://127.0.0.1:8787 — Supabase JWT + dev-data/lorosync/
+npm run dev:lorosync   # ws://127.0.0.1:8787 — see src/lib/laper-lorosync/
 npm run dev
 ```
 

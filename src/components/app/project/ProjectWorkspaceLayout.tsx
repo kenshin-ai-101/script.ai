@@ -7,7 +7,6 @@ import { ProjectPanelCard } from "@/components/app/project/ProjectPanelCard";
 import { ProjectScriptProvider, useProjectScript } from "@/components/app/project/project-script-context";
 import { ProjectSidebar } from "@/components/app/project/ProjectSidebar";
 import { ProjectViewHeader } from "@/components/app/project/ProjectViewHeader";
-import { LaperAiFab } from "@/components/app/project/LaperAiFab";
 import { ProjectCreativeStudioPanel } from "@/components/app/project/ProjectCreativeStudioPanel";
 import { ProjectWritingToolPanel } from "@/components/app/project/ProjectWritingToolPanel";
 import { useDictionary } from "@/i18n/dictionary-context";
@@ -137,7 +136,6 @@ function ProjectWorkspaceShell({
           ) : null}
         </div>
       </div>
-      {showWritingPanel ? <LaperAiFab /> : null}
     </div>
   );
 }

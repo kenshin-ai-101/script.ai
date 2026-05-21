@@ -1,9 +1,48 @@
 "use client";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
-import type { LoroScriptSyncStatus } from "@/lib/loro-sync";
+import {
+  getPublicLoroSyncUrl,
+  isLoroWebSyncEnabled,
+} from "@/lib/app-storage";
+import type { LoroScriptSyncStatus } from "@/lib/laper-lorosync";
 
-const LIVE_STATUSES = new Set<LoroScriptSyncStatus>(["SYNCED", "IDLE", "local"]);
+/** True only when env is baked in and the server has acked INIT. */
+function isLiveSyncStatus(
+  status: LoroScriptSyncStatus,
+  syncReady: boolean,
+): boolean {
+  if (!isLoroWebSyncEnabled()) return false;
+  return syncReady && (status === "SYNCED" || status === "IDLE");
+}
+
+function devLoroSyncHint(): string {
+  const url = getPublicLoroSyncUrl();
+  if (!url) {
+    return "未配置 NEXT_PUBLIC_LORO_SYNC_URL（见 .env.local，改后需重启 npm run dev）";
+  }
+  return `lorosync 未连接（另开终端运行 npm run dev:lorosync，地址 ${url}）`;
+}
+
+function footerSyncText(
+  status: LoroScriptSyncStatus,
+  syncReady: boolean,
+  dict: ReturnType<typeof useDictionary>["dict"],
+  hydrated: boolean,
+): string {
+  const p = dict.app.project;
+  if (!hydrated) {
+    return dict.app.list.loading;
+  }
+  if (isLiveSyncStatus(status, syncReady)) return p.crdtSynced;
+  if (!isLoroWebSyncEnabled()) {
+    return process.env.NODE_ENV === "production"
+      ? dict.app.editor.syncLocal
+      : `${dict.app.editor.syncLocal} · ${devLoroSyncHint()}`;
+  }
+  return syncLabel(status, dict);
+}
 
 function syncLabel(
   status: LoroScriptSyncStatus,
@@ -34,6 +73,8 @@ type ScriptEditorFooterProps = {
   page?: number;
   scene?: number;
   syncStatus: LoroScriptSyncStatus;
+  /** Server INIT acked — required for "CRDT synced" label. */
+  syncReady?: boolean;
 };
 
 /** Production script editor status bar (page · scene + CRDT). */
@@ -41,10 +82,12 @@ export function ScriptEditorFooter({
   page = 1,
   scene = 1,
   syncStatus,
+  syncReady = false,
 }: ScriptEditorFooterProps) {
   const { dict } = useDictionary();
   const p = dict.app.project;
-  const live = LIVE_STATUSES.has(syncStatus);
+  const hydrated = useHydrated();
+  const live = hydrated && isLiveSyncStatus(syncStatus, syncReady);
 
   return (
     <div className="flex shrink-0 items-center justify-between border-t border-border/50 bg-accent/80 px-4 py-2 text-xs text-muted-foreground md:px-6 md:text-sm">
@@ -57,7 +100,7 @@ export function ScriptEditorFooter({
           ].join(" ")}
           aria-hidden
         />
-        {live ? p.crdtSynced : syncLabel(syncStatus, dict)}
+        {footerSyncText(syncStatus, syncReady, dict, hydrated)}
       </span>
     </div>
   );

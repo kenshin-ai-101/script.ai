@@ -2,12 +2,12 @@
 
 import { ArrowUp } from "lucide-react";
 
-/** Production bottom-right Laper AI launcher on the script page. */
+/** Laper AI launcher in the writing tool panel (below the 写作 header). */
 export function LaperAiFab() {
   return (
     <button
       type="button"
-      className="fixed bottom-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#1a4a35] px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-transform hover:brightness-110 active:scale-[0.98] max-[1200px]:right-5 min-[1200px]:right-[calc(260px+1.25rem)]"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1a4a35] px-4 py-2.5 text-sm font-medium text-white shadow-md transition-transform hover:brightness-110 active:scale-[0.98]"
       aria-label="Laper AI"
     >
       <span>Laper AI</span>

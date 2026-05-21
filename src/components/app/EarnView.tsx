@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MainPageLayout } from "@/components/app/MainPageLayout";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { openSettingsHash } from "@/hooks/use-app-hash";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { isLaperApiEnabled } from "@/lib/laper-api";
@@ -11,6 +12,8 @@ import { bindLaperApiSession } from "@/lib/projects";
 export function EarnView() {
   const { dict } = useDictionary();
   const e = dict.app.earn;
+  const hydrated = useHydrated();
+  const apiEnabled = isLaperApiEnabled();
   const [balance, setBalance] = useState<number | null>(null);
   const [referralUrl, setReferralUrl] = useState("");
   const [loading, setLoading] = useState(true);
@@ -40,10 +43,19 @@ export function EarnView() {
   }, [e.loadError]);
 
   useEffect(() => {
+    if (!hydrated) return;
     void refresh();
-  }, [refresh]);
+  }, [hydrated, refresh]);
 
-  if (!isLaperApiEnabled()) {
+  if (!hydrated) {
+    return (
+      <MainPageLayout title={dict.app.shell.earn}>
+        <p className="text-sm text-muted-foreground">{dict.app.list.loading}</p>
+      </MainPageLayout>
+    );
+  }
+
+  if (!apiEnabled) {
     return (
       <MainPageLayout title={dict.app.shell.earn}>
         <p className="text-sm text-muted-foreground">{e.apiRequired}</p>

@@ -7,7 +7,7 @@ import { getLoroSnapshot, putLoroSnapshot } from "@/lib/laper-idb";
 import {
   LoroProjectSession,
   releaseLoroProjectSession,
-} from "@/lib/loro-sync";
+} from "@/lib/laper-lorosync";
 import { plateToSlateValue, slateValueToPlateRoot } from "./plate-serializer";
 import { readPlateJsonFromDoc, writePlateRootToDoc } from "./plate-loro";
 import { extractPlateText, plainTextToPlateRoot } from "./plate-text";

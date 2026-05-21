@@ -6,13 +6,14 @@ import type { Descendant } from "slate";
 import {
   LoroProjectSession,
   type LoroScriptSyncStatus,
-} from "@/lib/loro-sync";
+} from "@/lib/laper-lorosync";
 import {
   plateToSlateValue,
   plainTextToPlateRoot,
 } from "@/lib/laper-script";
 import { slatePlateFingerprint } from "@/lib/laper-script/plate-fingerprint";
 import { extractPlateText } from "@/lib/laper-script/plate-text";
+import { getPublicLoroSyncUrl, isLoroWebSyncEnabled } from "@/lib/app-storage";
 import { getLocalProject } from "@/lib/projects/local-projects";
 import { DEFAULT_PROJECT_EPISODE_ID } from "@/lib/project-routes";
 import { resolveScriptUserId } from "@/lib/projects/session";
@@ -47,6 +48,7 @@ export function useLoroScriptSession(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<LoroScriptSyncStatus>("local");
+  const [syncReady, setSyncReady] = useState(false);
   /** Bumps only when remote/collab content replaces the editor (not local saves). */
   const [remoteApplyRevision, setRemoteApplyRevision] = useState(0);
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -62,6 +64,7 @@ export function useLoroScriptSession(
       const next = session.getPlateValue();
       const fingerprint = slatePlateFingerprint(next);
       setSyncStatus(session.getSyncStatus());
+      setSyncReady(session.isLoroSyncReady());
 
       if (fingerprint === plateFingerprintRef.current) {
         return;
@@ -106,6 +109,13 @@ export function useLoroScriptSession(
         await seedLocalPreviewIfEmpty(userId, projectId, loroSession);
 
         sessionRef.current = loroSession;
+        if (process.env.NODE_ENV !== "production") {
+          console.info("[laper] script sync", {
+            enabled: isLoroWebSyncEnabled(),
+            url: getPublicLoroSyncUrl(),
+            projectId,
+          });
+        }
         unsubRef.current = loroSession.subscribe(() => {
           if (!cancelled) pullFromSession();
         });
@@ -141,6 +151,7 @@ export function useLoroScriptSession(
       session.getPlateValue(),
     );
     setSyncStatus(session.getSyncStatus());
+    setSyncReady(session.isLoroSyncReady());
   }, []);
 
   const savePlate = useCallback((nodes: Descendant[]) => {
@@ -166,8 +177,10 @@ export function useLoroScriptSession(
             session.getPlateValue(),
           );
           setSyncStatus(session.getSyncStatus());
+          setSyncReady(session.isLoroSyncReady());
         } catch {
           setSyncStatus("error");
+          setSyncReady(false);
         }
       })();
     }, 400);
@@ -180,6 +193,7 @@ export function useLoroScriptSession(
     loading,
     error,
     syncStatus,
+    syncReady,
     remoteApplyRevision,
     savePlate,
     persist,

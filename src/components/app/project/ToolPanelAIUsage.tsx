@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { getCreditBalance, isLaperApiEnabled } from "@/lib/laper-api";
 import { bindLaperApiSession } from "@/lib/projects";
@@ -57,12 +58,20 @@ function ToolStatRow({
 export function ToolPanelAIUsage() {
   const { dict } = useDictionary();
   const tp = dict.app.project.toolPanel;
+  const hydrated = useHydrated();
+  const apiEnabled = isLaperApiEnabled();
   const [tokenUsed, setTokenUsed] = useState(0);
-  const [loading, setLoading] = useState(isLaperApiEnabled());
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!isLaperApiEnabled()) return;
+    if (!hydrated) return;
+    if (!apiEnabled) {
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
+    setLoading(true);
     void (async () => {
       try {
         await bindLaperApiSession();
@@ -79,7 +88,9 @@ export function ToolPanelAIUsage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hydrated, apiEnabled]);
+
+  const pending = !hydrated || loading;
 
   const limit = MONTHLY_TOKEN_CAP;
   const ratio = limit > 0 ? Math.min(1, tokenUsed / limit) : 0;
@@ -92,7 +103,7 @@ export function ToolPanelAIUsage() {
             {tp.aiUsageThisMonth}
           </span>
           <span className="text-base text-foreground tabular-nums">
-            {loading ? (
+            {pending ? (
               <span className="text-muted-foreground/60">…</span>
             ) : (
               <>
@@ -105,7 +116,7 @@ export function ToolPanelAIUsage() {
             )}
           </span>
         </div>
-        {!loading && limit > 0 ? (
+        {!pending && limit > 0 ? (
           <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full transition-[width] duration-300"
