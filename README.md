@@ -46,6 +46,21 @@ This repo includes a **minimal `api.laper.ai`-compatible backend** at `/api/v1/*
 
 Implementation: `src/lib/laper-api-server/`, route `src/app/api/v1/[...path]/route.ts`.
 
+### Local lorosync (cross-browser script sync)
+
+Production stores script CRDT updates on `lorosync.laper.ai`. For local dev, run the minimal server in this repo:
+
+```bash
+# .env.local
+NEXT_PUBLIC_LORO_SYNC_URL=ws://127.0.0.1:8787
+
+# two terminals
+npm run dev:lorosync   # ws://127.0.0.1:8787 — Supabase JWT + dev-data/lorosync/
+npm run dev
+```
+
+Sign in with the same Supabase account in each browser; open the same project. Script bodies sync over WebSocket (IndexedDB remains the local cache).
+
 ## Stack (this repo)
 
 | Layer | Choice |
