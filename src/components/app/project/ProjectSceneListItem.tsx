@@ -63,10 +63,10 @@ export function ProjectSceneListItem({
           setMenuOpen(true);
         }}
         className={[
-          "w-full rounded-lg px-2.5 py-[5px] text-left text-base transition-colors",
+          "w-full rounded-lg border px-2.5 py-[7px] text-left text-base shadow-sm transition-colors",
           selected
-            ? "bg-sidebar-accent text-foreground"
-            : "text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground",
+            ? "border-border bg-background text-foreground"
+            : "border-border/80 bg-background text-muted-foreground hover:border-border hover:bg-sidebar-accent/40 hover:text-foreground",
         ].join(" ")}
       >
         <div className="flex w-full items-center justify-between gap-2">

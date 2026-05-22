@@ -1,0 +1,14 @@
+{
+  "name": "laper-chat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Laper Chat — Bun + Mastra + Hono + ai-sdk",
+  "scripts": {
+    "dev": "echo 'Scaffold: bun run src/index.ts when Bun runtime is configured'",
+    "start": "node --experimental-strip-types src/index.ts"
+  },
+  "dependencies": {
+    "hono": "^4.7.0"
+  }
+}

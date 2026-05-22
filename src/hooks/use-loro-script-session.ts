@@ -8,11 +8,11 @@ import {
   type LoroScriptSyncStatus,
 } from "@/lib/laper-lorosync";
 import {
+  extractPlateText,
   plateToSlateValue,
   plainTextToPlateRoot,
+  slatePlateFingerprint,
 } from "@/lib/laper-script";
-import { slatePlateFingerprint } from "@/lib/laper-script/plate-fingerprint";
-import { extractPlateText } from "@/lib/laper-script/plate-text";
 import { getPublicLoroSyncUrl, isLoroWebSyncEnabled } from "@/lib/app-storage";
 import { getLocalProject } from "@/lib/projects/local-projects";
 import { DEFAULT_PROJECT_EPISODE_ID } from "@/lib/project-routes";
@@ -154,6 +154,34 @@ export function useLoroScriptSession(
     setSyncReady(session.isLoroSyncReady());
   }, []);
 
+  /** Immediate Loro flush (agent edit_script writeback — no debounce). */
+  const commitPlate = useCallback(async (nodes: Descendant[]) => {
+    const session = sessionRef.current;
+    if (!session) return;
+
+    const fingerprint = slatePlateFingerprint(nodes);
+    plateFingerprintRef.current = fingerprint;
+    setPlateValue(nodes);
+    setRemoteApplyRevision((n) => n + 1);
+    setSyncStatus(session.getSyncStatus() === "local" ? "local" : "SYNCING");
+
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+
+    try {
+      await session.setPlateValue(nodes);
+      await session.flush();
+      plateFingerprintRef.current = slatePlateFingerprint(
+        session.getPlateValue(),
+      );
+      setSyncStatus(session.getSyncStatus());
+      setSyncReady(session.isLoroSyncReady());
+    } catch {
+      setSyncStatus("error");
+      setSyncReady(false);
+      throw new Error("Failed to save script");
+    }
+  }, []);
+
   const savePlate = useCallback((nodes: Descendant[]) => {
     const fingerprint = slatePlateFingerprint(nodes);
     const contentChanged = fingerprint !== plateFingerprintRef.current;
@@ -196,6 +224,7 @@ export function useLoroScriptSession(
     syncReady,
     remoteApplyRevision,
     savePlate,
+    commitPlate,
     persist,
     retry,
     projectDoc: session?.projectDoc ?? null,

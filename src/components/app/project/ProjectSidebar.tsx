@@ -12,7 +12,7 @@ import {
   getProjectDimension,
   type ProjectDimensionId,
 } from "@/lib/project-dimensions";
-import { loadAppProjectScript } from "@/lib/projects";
+import { loadAppProjectScript, type ProjectVisibility } from "@/lib/projects";
 
 type ProjectSidebarProps = {
   projectId: string;
@@ -33,12 +33,17 @@ export function ProjectSidebar({
   const config = getProjectDimension(activeDimension);
   const listTitle = p.listTitles[config.listTitleKey];
   const [projectTitle, setProjectTitle] = useState("");
+  const [projectVisibility, setProjectVisibility] =
+    useState<ProjectVisibility>("private");
 
   useEffect(() => {
     let cancelled = false;
     void loadAppProjectScript(projectId)
       .then((project) => {
-        if (!cancelled) setProjectTitle(project.title);
+        if (!cancelled) {
+          setProjectTitle(project.title);
+          setProjectVisibility(project.visibility);
+        }
       })
       .catch(() => {
         if (!cancelled) setProjectTitle("");
@@ -52,7 +57,15 @@ export function ProjectSidebar({
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <ProjectSidebarHeader title={projectTitle} />
+      <ProjectSidebarHeader
+        projectId={projectId}
+        title={projectTitle}
+        visibility={projectVisibility}
+        onProjectUpdated={(patch) => {
+          setProjectTitle(patch.title);
+          setProjectVisibility(patch.visibility);
+        }}
+      />
       <div className="scrollbar-hide min-h-0 flex-1 overflow-y-auto">
         <ProjectSidebarSection>
           <ProjectDimensionNav

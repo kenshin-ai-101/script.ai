@@ -6,6 +6,14 @@ import { ensureWebCrypto } from "./src/lib/ensure-web-crypto-node";
 ensureWebCrypto();
 
 const nextConfig: NextConfig = {
+  transpilePackages: [
+    "@laper/agent",
+    "@laper/loro",
+    "@laper/shared",
+    "@laper/api-client",
+    "@laper/lorosync",
+    "@laper/backend-api",
+  ],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "imagedelivery.net" },

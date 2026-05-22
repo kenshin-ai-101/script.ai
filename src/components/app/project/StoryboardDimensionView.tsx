@@ -12,7 +12,7 @@ import {
   type LoroShot,
   type ShotMovement,
   type ShotSize,
-} from "@/lib/laper-loro/schema";
+} from "@/lib/laper-loro";
 
 /** Storyboard dimension — Loro `storyboardData` shots per scene (production schema). */
 export function StoryboardDimensionView() {

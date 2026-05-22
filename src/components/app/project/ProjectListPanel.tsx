@@ -108,8 +108,8 @@ export function ProjectListPanel({ dimension }: ProjectListPanelProps) {
 
   if (dimension === "script" || dimension === "scenes") {
     return (
-      <div className="flex flex-col pl-4 pb-2">
-        <ul className="flex flex-col gap-1">
+      <div className="flex flex-col px-2 pb-2">
+        <ul className="flex flex-col gap-1.5">
           {scenes.map((scene, index) => {
             const loc = scene.locationId
               ? locationNameById.get(scene.locationId)

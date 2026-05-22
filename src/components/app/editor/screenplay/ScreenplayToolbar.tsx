@@ -9,8 +9,6 @@ import {
 import type { ScreenplayElementType } from "@/types/slate-screenplay";
 import { getActiveBlockType, setBlockType } from "@/components/app/editor/screenplay/block-utils";
 
-const ACTIVE_BG = "#1a4a35";
-
 type ScreenplayToolbarProps = {
   blockLabels: Record<string, string>;
   formatLabel?: string;
@@ -41,19 +39,45 @@ function FormatIconButton({
         onSelect();
       }}
       className={[
-        "relative flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-150 active:scale-95 xl:h-10 xl:w-10",
+        "group relative flex h-12 min-w-[3.25rem] shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-2 transition-all duration-150 active:scale-95",
         active
-          ? "shadow-sm hover:brightness-110"
-          : "border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white",
+          ? "text-foreground"
+          : "text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
       ].join(" ")}
-      style={active ? { backgroundColor: ACTIVE_BG } : undefined}
     >
       <Icon
-        className="h-4 w-4 xl:h-[18px] xl:w-[18px]"
-        strokeWidth={1.75}
-        color={active ? "#ffffff" : "rgba(255,255,255,0.75)"}
+        className="h-[17px] w-[17px]"
+        strokeWidth={active ? 2 : 1.75}
       />
+      <span className="max-w-14 truncate text-[10px] font-medium leading-none">
+        {label}
+      </span>
+      {active ? (
+        <span className="absolute bottom-0.5 left-2 right-2 h-px rounded-full bg-primary" />
+      ) : null}
     </button>
+  );
+}
+
+function ShortcutGuide({ hint }: { hint: string }) {
+  const items = hint
+    .split(/\s*[·]\s*/)
+    .map((item) => item.split(/[:：]\s*/, 2))
+    .filter((item): item is [string, string] => Boolean(item[0] && item[1]));
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="pointer-events-none flex w-full max-w-sm flex-col gap-2 pt-14 text-[11px] text-muted-foreground/70">
+      {items.map(([key, text]) => (
+        <div key={key} className="flex items-center gap-3">
+          <kbd className="inline-flex h-6 min-w-12 items-center justify-center rounded border border-border bg-background/70 px-2 font-screenplay text-[10px] font-semibold text-muted-foreground shadow-sm">
+            {key}
+          </kbd>
+          <span>{text}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -70,8 +94,8 @@ export function ScreenplayToolbar({
   };
 
   return (
-    <div className="pointer-events-none absolute left-1/2 top-4 z-20 flex w-full max-w-[min(100%,42rem)] -translate-x-1/2 flex-col items-center gap-2 px-4">
-      <div className="pointer-events-auto flex items-center justify-center gap-1 overflow-x-auto rounded-full bg-[#1a1f1c] p-1.5 shadow-lg">
+    <div className="pointer-events-none absolute left-1/2 top-0 z-20 flex w-full max-w-[min(100%,42rem)] -translate-x-1/2 flex-col items-center px-4">
+      <div className="pointer-events-auto flex items-center justify-center gap-1 overflow-x-auto rounded-full border border-border/70 bg-background/95 px-4 py-1 shadow-lg backdrop-blur">
         {TOOLBAR_BLOCK_TYPES.map((type) => (
           <FormatIconButton
             key={type}
@@ -82,12 +106,7 @@ export function ScreenplayToolbar({
           />
         ))}
       </div>
-      {shortcutsHint ? (
-        <p className="pointer-events-none text-center text-[10px] text-muted-foreground">
-          {shortcutsHint}
-        </p>
-      ) : null}
+      {shortcutsHint ? <ShortcutGuide hint={shortcutsHint} /> : null}
     </div>
   );
 }
-

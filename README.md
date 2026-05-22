@@ -1,6 +1,24 @@
-# Laper.ai — Marketing Site (Local Clone)
+# Laper monorepo
 
-Local development replica of the [Laper](https://laper.ai) marketing landing page, built with Next.js 16, React 19, Tailwind CSS v4, and Framer Motion.
+Laper 平台 monorepo：官网 + 创造页（过渡期合一于 Next）、共享包、lorosync 与后端 API。
+
+**架构说明：** [ARCHITECTURE.md](./ARCHITECTURE.md) · **技术栈：** [tech-stack.md](./tech-stack.md)
+
+| 子项目 | 目录 |
+|--------|------|
+| 创造页 App | `laper-app/` |
+| 官网 / CMS | `laper-cms-admin/` |
+| API 服务 | `laper-backend/` |
+| 剧本同步 | `laper-lorosync/` |
+| AI Agent | `laper-agent/` |
+| Chat | `laper-chat/` |
+| 过渡期 Web | 根目录 `src/`（Next.js 16） |
+
+---
+
+## Laper Web（本地开发）
+
+Local development replica of the [Laper](https://laper.ai) site, built with Next.js 16, React 19, Tailwind CSS v4, and Framer Motion.
 
 ## Quick start
 
@@ -44,7 +62,7 @@ This repo includes a **minimal `api.laper.ai`-compatible backend** at `/api/v1/*
 
 3. `npm run dev` — project list, trash, credits, community, and design tabs call `http://localhost:3000/api/v1/...` with your Supabase JWT.
 
-Implementation: `src/lib/laper-api-server/`, route `src/app/api/v1/[...path]/route.ts`.
+Implementation: `laper-backend/node-api/` (`@laper/backend-api`), route `src/app/api/v1/[...path]/route.ts`.
 
 ### Local lorosync (cross-browser script sync)
 
@@ -55,7 +73,7 @@ Production stores script CRDT updates on `lorosync.laper.ai`. For local dev, run
 NEXT_PUBLIC_LORO_SYNC_URL=ws://127.0.0.1:8787
 
 # two terminals
-npm run dev:lorosync   # ws://127.0.0.1:8787 — see src/lib/laper-lorosync/
+npm run dev:lorosync   # ws://127.0.0.1:8787 — see laper-lorosync/
 npm run dev
 ```
 

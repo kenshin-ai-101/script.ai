@@ -1,0 +1,23 @@
+{
+  "name": "@laper/lorosync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "dev": "node server/dev-server.mjs"
+  },
+  "dependencies": {
+    "@laper/loro": "0.1.0",
+    "@laper/shared": "0.1.0",
+    "loro-crdt": "^1.12.1",
+    "slate": "^0.124.1"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.105.4",
+    "ws": "^8.20.1"
+  }
+}

@@ -1,0 +1,149 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+export type ScreenwritingAgentLabels = {
+  title: string;
+  welcome: string;
+  welcomeLine1: string;
+  welcomeLine2: string;
+  welcomeLine3: string;
+  placeholder: string;
+  modelDefault: string;
+  close: string;
+  newChat: string;
+  signIn: string;
+  loading: string;
+  error: string;
+  send: string;
+  stop: string;
+  sessionTitle: string;
+  sessionUntitled: string;
+  sessionUnitMsg: string;
+  sessionEmpty: string;
+  sessionDelete: string;
+  sessionConfirmDelete: string;
+  sessionRenameHint: string;
+  sessionRelativeNow: string;
+  sessionRelativeMinAgo: string;
+  sessionRelativeHrAgo: string;
+  sessionRelativeDayAgo: string;
+  sessionClose: string;
+  /** Shown when a tool finishes (e.g. “已查阅剧本全文”). */
+  toolReadScriptFull: string;
+  toolReadScriptOutline: string;
+  toolReadEntitiesProject: string;
+  toolReadEntitiesBeats: string;
+  toolEditScript: string;
+  toolEditEntities: string;
+  toolEditProjectMeta: string;
+  toolEditCharacters: string;
+  toolEditLocations: string;
+  toolReadEntitiesCharacters: string;
+  toolReadEntitiesLocations: string;
+};
+
+const defaultLabels: ScreenwritingAgentLabels = {
+  title: "Screenwriting copilot",
+  welcome: "Your screenwriting copilot is ready.",
+  welcomeLine1: "Screenwriting copilot",
+  welcomeLine2: "Ready when you are.",
+  welcomeLine3: "Hand off formatting and busywork.",
+  placeholder: "Ask about format, structure, or your script…",
+  modelDefault: "DeepSeek",
+  close: "Back",
+  newChat: "New chat",
+  signIn: "Sign in to use the copilot.",
+  loading: "Connecting…",
+  error: "Could not reach the chat service.",
+  send: "Send",
+  stop: "Stop",
+  sessionTitle: "Conversations",
+  sessionUntitled: "Untitled",
+  sessionUnitMsg: "messages",
+  sessionEmpty: "No conversations yet",
+  sessionDelete: "Delete",
+  sessionConfirmDelete: "Confirm",
+  sessionRenameHint: "Double-click to rename",
+  sessionRelativeNow: "Just now",
+  sessionRelativeMinAgo: "{n}m ago",
+  sessionRelativeHrAgo: "{n}h ago",
+  sessionRelativeDayAgo: "{n}d ago",
+  sessionClose: "Close",
+  toolReadScriptFull: "Read full script",
+  toolReadScriptOutline: "Read story outline",
+  toolReadEntitiesProject: "Reviewed project entities",
+  toolReadEntitiesBeats: "Reviewed beat list",
+  toolEditScript: "Updated script",
+  toolEditEntities: "Updated project entities",
+  toolEditProjectMeta: "Updated project info",
+  toolEditCharacters: "Created characters",
+  toolEditLocations: "Created locations",
+  toolReadEntitiesCharacters: "Reviewed characters",
+  toolReadEntitiesLocations: "Reviewed locations",
+};
+
+type ScreenwritingAgentContextValue = {
+  projectId: string;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  toggleOpen: () => void;
+  labels: ScreenwritingAgentLabels;
+};
+
+const ScreenwritingAgentContext =
+  createContext<ScreenwritingAgentContextValue | null>(null);
+
+export function ScreenwritingAgentProvider({
+  projectId,
+  labels: labelsProp,
+  children,
+}: {
+  projectId: string;
+  labels?: Partial<ScreenwritingAgentLabels>;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const labels = useMemo(
+    () => ({ ...defaultLabels, ...labelsProp }),
+    [labelsProp],
+  );
+
+  const toggleOpen = useCallback(() => {
+    setOpen((v) => !v);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      projectId,
+      open,
+      setOpen,
+      toggleOpen,
+      labels,
+    }),
+    [projectId, open, toggleOpen, labels],
+  );
+
+  return (
+    <ScreenwritingAgentContext.Provider value={value}>
+      {children}
+    </ScreenwritingAgentContext.Provider>
+  );
+}
+
+export function useScreenwritingAgent() {
+  const ctx = useContext(ScreenwritingAgentContext);
+  if (!ctx) {
+    throw new Error(
+      "useScreenwritingAgent must be used within ScreenwritingAgentProvider",
+    );
+  }
+  return ctx;
+}

@@ -12,8 +12,7 @@ import {
 
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useLoroScriptSession } from "@/hooks/use-loro-script-session";
-import type { LoroProjectDoc } from "@/lib/laper-loro/project-doc";
-import { removeSceneFromPlate } from "@/lib/laper-loro/scenes-sync";
+import { removeSceneFromPlate, type LoroProjectDoc } from "@/lib/laper-loro";
 import {
   loadPaginationMode,
   loadScriptFormat,

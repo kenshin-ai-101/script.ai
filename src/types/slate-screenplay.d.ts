@@ -1,4 +1,4 @@
-import type { ScreenplayBlockType } from "@/lib/laper-script/screenplay-blocks";
+import type { ScreenplayBlockType } from "@/lib/laper-script";
 import type { BaseEditor, BaseText } from "slate";
 import type { ReactEditor } from "slate-react";
 

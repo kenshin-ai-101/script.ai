@@ -1,0 +1,17 @@
+{
+  "name": "@laper/backend-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/router.ts",
+    "./auth": "./src/auth.ts",
+    "./router": "./src/router.ts",
+    "./response": "./src/response.ts",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@laper/shared": "0.1.0",
+    "@supabase/supabase-js": "^2.105.4"
+  }
+}

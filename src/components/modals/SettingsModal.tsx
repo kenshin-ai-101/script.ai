@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 import { useDictionary } from "@/i18n/dictionary-context";
-import { isLaperApiEnabled } from "@/lib/laper-api";
 import {
   getCreditBalance,
   getReferralInfo,
+  isLaperApiEnabled,
   listCreditLedger,
   listReferrals,
   redeemInviteCode,
-} from "@/lib/laper-api/user";
+} from "@/lib/laper-api";
 import type { SettingsTab } from "@/lib/modals/dl";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 

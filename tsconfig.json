@@ -19,7 +19,17 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@laper/loro": ["./packages/loro/src/index.ts"],
+      "@laper/loro/*": ["./packages/loro/src/*"],
+      "@laper/shared": ["./packages/shared/src/index.ts"],
+      "@laper/shared/*": ["./packages/shared/src/*"],
+      "@laper/api-client": ["./packages/api-client/src/index.ts"],
+      "@laper/api-client/*": ["./packages/api-client/src/*"],
+      "@laper/lorosync": ["./laper-lorosync/src/index.ts"],
+      "@laper/lorosync/*": ["./laper-lorosync/src/*"],
+      "@laper/backend-api": ["./laper-backend/node-api/src/router.ts"],
+      "@laper/backend-api/*": ["./laper-backend/node-api/src/*"]
     }
   },
   "include": [

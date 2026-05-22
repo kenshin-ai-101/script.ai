@@ -3,11 +3,11 @@
 import type { Descendant } from "slate";
 
 import {
+  extractPlateText,
   loadScriptPlateValue,
   saveScriptPlateValue,
+  slateValueToPlateRoot,
 } from "@/lib/laper-script";
-import { extractPlateText } from "@/lib/laper-script/plate-text";
-import { slateValueToPlateRoot } from "@/lib/laper-script/plate-serializer";
 import { isRemoteProjectsEnabled } from "./data-mode";
 import { assertCanCreateProject } from "./project-quota";
 import { fileToPlainText, parseImportedFilename } from "./import";
@@ -114,13 +114,20 @@ export async function renameAppProject(projectId: string, title: string) {
 
 export async function loadAppProjectScript(
   projectId: string,
-): Promise<{ title: string; content: string; plateValue: Descendant[] }> {
+): Promise<{
+  title: string;
+  visibility: AppProject["visibility"];
+  content: string;
+  plateValue: Descendant[];
+}> {
   const userId = await requireUserId();
 
   let title: string;
+  let visibility: AppProject["visibility"];
   if (isRemoteProjectsEnabled()) {
     const meta = await loadRemoteProjectMeta(projectId);
     title = meta.title;
+    visibility = meta.visibility;
     await openRemoteProject(userId, projectId);
   } else {
     const row = await getLocalProject(userId, projectId);
@@ -128,12 +135,13 @@ export async function loadAppProjectScript(
       throw new Error("Project not found");
     }
     title = row.title;
+    visibility = row.visibility;
     await touchLocalProject(userId, projectId);
   }
 
   const plateValue = await loadScriptPlateValue(userId, projectId);
   const content = extractPlateText(slateValueToPlateRoot(plateValue));
-  return { title, content, plateValue };
+  return { title, visibility, content, plateValue };
 }
 
 export async function saveAppProjectScript(

@@ -1,0 +1,17 @@
+{
+  "name": "@laper/loro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./loro/*": "./src/loro/*",
+    "./script/*": "./src/script/*",
+    "./idb/*": "./src/idb/*"
+  },
+  "dependencies": {
+    "idb": "^8.0.3",
+    "loro-crdt": "^1.12.1",
+    "slate": "^0.124.1"
+  }
+}

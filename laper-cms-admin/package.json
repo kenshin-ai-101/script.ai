@@ -1,0 +1,11 @@
+{
+  "name": "laper-cms-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Laper marketing site & CMS — React 19 + Vite + shadcn",
+  "scripts": {
+    "dev": "echo 'Scaffold: add Vite — migrate from ../src/app/[locale] marketing routes'",
+    "build": "echo 'not implemented'"
+  }
+}

@@ -143,7 +143,7 @@ export function PlateScreenplayEditor({
 
   return (
     <div key={editorKey} className="relative flex min-h-[60vh] flex-col">
-      <div className="min-h-0 flex-1 pt-16">
+      <div className="min-h-0 flex-1 pt-48">
         <Slate editor={editor} initialValue={value} onChange={handleChange}>
           <ScreenplayToolbar
             blockLabels={blockLabels}

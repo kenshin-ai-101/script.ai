@@ -8,9 +8,9 @@ import {
   LoroProjectSession,
   releaseLoroProjectSession,
 } from "@/lib/laper-lorosync";
-import { plateToSlateValue, slateValueToPlateRoot } from "./plate-serializer";
-import { readPlateJsonFromDoc, writePlateRootToDoc } from "./plate-loro";
-import { extractPlateText, plainTextToPlateRoot } from "./plate-text";
+import { plateToSlateValue, slateValueToPlateRoot } from "@laper/loro/script/plate-serializer";
+import { readPlateJsonFromDoc, writePlateRootToDoc } from "@laper/loro/script/plate-loro";
+import { extractPlateText, plainTextToPlateRoot } from "@laper/loro/script/plate-text";
 
 const OUTLINE_KEY = "storyOutline";
 

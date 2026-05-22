@@ -10,7 +10,7 @@ import {
   TIME_OF_DAY,
   type LocationType,
   type TimeOfDay,
-} from "@/lib/laper-loro/schema";
+} from "@/lib/laper-loro";
 
 /** Scenes dimension — edit Loro scene records (linked to script headings). */
 export function ScenesDimensionView() {

@@ -1,6 +1,6 @@
 import type { Descendant } from "slate";
 
-import { extractPlateText } from "@/lib/laper-script/plate-text";
+import { extractPlateText } from "@/lib/laper-script";
 import { parseSceneHeading, type ParsedSceneHeading } from "@/lib/project-script-ui";
 
 export type PlateSceneItem = {

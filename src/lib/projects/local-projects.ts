@@ -1,8 +1,11 @@
 "use client";
 
 import { openLaperCache, clearLoroForProject } from "@/lib/laper-idb";
-import { extractPlateText } from "@/lib/laper-script/plate-text";
-import { seedScriptPlainText, seedScriptPlateRoot } from "@/lib/laper-script";
+import {
+  extractPlateText,
+  seedScriptPlainText,
+  seedScriptPlateRoot,
+} from "@/lib/laper-script";
 import { emitProjectsUpdated } from "./events";
 import type {
   AppProject,

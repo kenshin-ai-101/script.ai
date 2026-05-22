@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { ProjectPanelCard } from "@/components/app/project/ProjectPanelCard";
-import { ProjectScriptProvider, useProjectScript } from "@/components/app/project/project-script-context";
+import { ScreenwritingAgentRoot } from "@/components/app/project/ScreenwritingAgentBridge";
+import { ProjectScriptProvider } from "@/components/app/project/project-script-context";
 import { ProjectSidebar } from "@/components/app/project/ProjectSidebar";
 import { ProjectViewHeader } from "@/components/app/project/ProjectViewHeader";
+import { LaperAiFloatingFab } from "@/components/app/project/LaperAiFloatingFab";
 import { ProjectCreativeStudioPanel } from "@/components/app/project/ProjectCreativeStudioPanel";
 import { ProjectWritingToolPanel } from "@/components/app/project/ProjectWritingToolPanel";
-import { useDictionary } from "@/i18n/dictionary-context";
 import {
   PROJECT_ASSETS_TOOL_PANEL_WIDTH_PX,
   PROJECT_CONTENT_GAP_PX,
@@ -32,37 +33,14 @@ function ProjectWorkspaceShell({
   children,
 }: ProjectWorkspaceLayoutProps) {
   const pathname = usePathname();
-  const { dict } = useDictionary();
   const activeDimension = parseProjectDimensionFromPath(
     pathname,
   ) as ProjectDimensionId;
   const [sidebarVisible, setSidebarVisible] = useState(true);
   const [toolPanelCollapsed, setToolPanelCollapsed] = useState(false);
-  const { syncStatus } = useProjectScript();
 
   const showWritingPanel = activeDimension === "script";
   const showAssetsPanel = activeDimension === "assets";
-  const syncLabel = useMemo(() => {
-    switch (syncStatus) {
-      case "SYNCED":
-      case "IDLE":
-        return dict.app.editor.syncLive;
-      case "local":
-        return dict.app.editor.syncLocal;
-      case "CONNECTING":
-        return dict.app.editor.syncConnecting;
-      case "SYNCING":
-        return dict.app.editor.syncSyncing;
-      case "DISCONNECTED":
-        return dict.app.editor.syncDisconnected;
-      case "error":
-        return dict.app.editor.syncError;
-      case "offline":
-        return dict.app.editor.syncOffline;
-      default:
-        return "";
-    }
-  }, [syncStatus, dict.app.editor]);
 
   const sidebarStyle = useMemo(
     () => ({
@@ -88,7 +66,6 @@ function ProjectWorkspaceShell({
       <ProjectViewHeader
         sidebarVisible={sidebarVisible}
         onToggleSidebar={() => setSidebarVisible((v) => !v)}
-        syncLabel={syncLabel}
       />
 
       <div
@@ -136,6 +113,8 @@ function ProjectWorkspaceShell({
           ) : null}
         </div>
       </div>
+
+      {showWritingPanel ? <LaperAiFloatingFab /> : null}
     </div>
   );
 }
@@ -148,9 +127,11 @@ export function ProjectWorkspaceLayout({
 }: ProjectWorkspaceLayoutProps) {
   return (
     <ProjectScriptProvider projectId={projectId} episodeId={episodeId}>
-      <ProjectWorkspaceShell projectId={projectId} episodeId={episodeId}>
-        {children}
-      </ProjectWorkspaceShell>
+      <ScreenwritingAgentRoot projectId={projectId}>
+        <ProjectWorkspaceShell projectId={projectId} episodeId={episodeId}>
+          {children}
+        </ProjectWorkspaceShell>
+      </ScreenwritingAgentRoot>
     </ProjectScriptProvider>
   );
 }

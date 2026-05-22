@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FileUp, X } from "lucide-react";
 
 import { useDictionary } from "@/i18n/dictionary-context";
-import { buildImportPreview } from "@/lib/laper-script/import-plate";
+import { buildImportPreview } from "@/lib/laper-script";
 import { LaperApiError } from "@/lib/laper-api";
 import { openSubscriptionLimitModal } from "@/lib/modals/create-project-flow";
 import { localePath } from "@/lib/paths";

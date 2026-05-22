@@ -19,8 +19,11 @@ import {
   removeCachedProject,
   type CachedProjectRow,
 } from "@/lib/laper-idb";
-import { extractPlateText } from "@/lib/laper-script/plate-text";
-import { seedScriptPlainText, seedScriptPlateRoot } from "@/lib/laper-script";
+import {
+  extractPlateText,
+  seedScriptPlainText,
+  seedScriptPlateRoot,
+} from "@/lib/laper-script";
 import { emitProjectsUpdated } from "./events";
 import { bindLaperApiSession } from "./session";
 import type { AppProject, ProjectListMode } from "./types";
@@ -174,9 +177,9 @@ export async function restoreRemoteProject(userId: string, projectId: string) {
 
 export async function loadRemoteProjectMeta(
   projectId: string,
-): Promise<{ title: string }> {
+): Promise<{ title: string; visibility: ProjectVisibility }> {
   return withLaperApiSession(async () => {
     const project = await getProjectDetail(projectId);
-    return { title: project.title };
+    return { title: project.title, visibility: toVisibility(project.visibility) };
   });
 }

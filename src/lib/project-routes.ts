@@ -3,7 +3,7 @@ import {
   type ProjectDimensionId,
 } from "@/lib/project-dimensions";
 
-import { PRODUCTION_DEFAULT_EPISODE_ID } from "@/lib/laper-loro/doc-migrate";
+import { PRODUCTION_DEFAULT_EPISODE_ID } from "@/lib/laper-loro";
 
 /** Default episode segment for single-episode projects (matches laper.ai). */
 export const DEFAULT_PROJECT_EPISODE_ID = PRODUCTION_DEFAULT_EPISODE_ID;

@@ -3,14 +3,14 @@
 import { useMemo } from "react";
 
 import { useProjectScript } from "@/components/app/project/project-script-context";
-import { computeScriptMetricsFromPlateNodes } from "@/lib/laper-loro/script-metrics";
-import type {
-  LoroBeat,
-  LoroCharacter,
-  LoroLocation,
-  LoroProp,
-  LoroScene,
-} from "@/lib/laper-loro/schema";
+import {
+  computeScriptMetricsFromPlateNodes,
+  type LoroBeat,
+  type LoroCharacter,
+  type LoroLocation,
+  type LoroProp,
+  type LoroScene,
+} from "@/lib/laper-loro";
 
 export function useLoroProjectData() {
   const {

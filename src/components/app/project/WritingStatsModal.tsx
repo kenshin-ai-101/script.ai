@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 import { useDictionary } from "@/i18n/dictionary-context";
-import type { ScriptMetrics } from "@/lib/laper-loro/script-metrics";
+import type { ScriptMetrics } from "@/lib/laper-loro";
 
 type WritingStatsModalProps = {
   open: boolean;

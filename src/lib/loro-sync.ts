@@ -1,6 +1,2 @@
-/** @deprecated Import from `@/lib/laper-lorosync` */
-export {
-  LoroProjectSession,
-  releaseLoroProjectSession,
-  type LoroScriptSyncStatus,
-} from "./laper-lorosync";
+/** @deprecated Import from `@laper/lorosync` or `@/lib/laper-lorosync`. */
+export * from "@laper/lorosync";

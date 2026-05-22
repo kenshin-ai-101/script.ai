@@ -157,3 +157,46 @@ body {
   will-change: transform;
 }
 
+/* Production chat panel (chatPanel bundle) */
+.chat-panel-soft-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent)
+    transparent;
+}
+
+.chat-panel-soft-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-panel-soft-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+}
+
+.chat-panel-soft-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes thinking-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.thinking-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--muted-foreground) 0%,
+    var(--foreground) 45%,
+    var(--muted-foreground) 90%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: thinking-shimmer 2.4s ease-in-out infinite;
+}
+

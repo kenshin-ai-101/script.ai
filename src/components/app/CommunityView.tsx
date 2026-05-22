@@ -7,12 +7,13 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
   copyCommunityProject,
+  isLaperApiEnabled,
   likeCommunityProject,
   listCommunityProjects,
-  unlikeCommunityProject,
   type CommunitySort,
-} from "@/lib/laper-api/community";
-import { isLaperApiEnabled, type LaperProject } from "@/lib/laper-api";
+  type LaperProject,
+  unlikeCommunityProject,
+} from "@/lib/laper-api";
 import { bindLaperApiSession } from "@/lib/projects";
 
 export function CommunityView() {

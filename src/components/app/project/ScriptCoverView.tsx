@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
-import type { ProjectCoverMeta } from "@/lib/laper-loro/schema";
+import type { ProjectCoverMeta } from "@/lib/laper-loro";
 
 /** Production script cover — fields stored in Loro project meta. */
 export function ScriptCoverView({ title }: { title: string }) {

@@ -5,8 +5,11 @@ import { MainPageLayout } from "@/components/app/MainPageLayout";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { openSettingsHash } from "@/hooks/use-app-hash";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { isLaperApiEnabled } from "@/lib/laper-api";
-import { getCreditBalance, getReferralInfo } from "@/lib/laper-api/user";
+import {
+  getCreditBalance,
+  getReferralInfo,
+  isLaperApiEnabled,
+} from "@/lib/laper-api";
 import { bindLaperApiSession } from "@/lib/projects";
 
 export function EarnView() {

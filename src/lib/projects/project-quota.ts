@@ -1,7 +1,10 @@
 "use client";
 
-import { getSubscriptionStatus, isLaperApiEnabled } from "@/lib/laper-api";
-import { LaperApiError } from "@/lib/laper-api/errors";
+import {
+  getSubscriptionStatus,
+  isLaperApiEnabled,
+  LaperApiError,
+} from "@/lib/laper-api";
 import {
   getProjectLimitForLevel,
   isProjectQuotaExceeded,

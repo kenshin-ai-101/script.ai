@@ -1,0 +1,17 @@
+{
+  "name": "laper-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Laper creative workspace — React 19 + Vite + Plate + Loro CRDT",
+  "scripts": {
+    "dev": "echo 'Scaffold: add Vite — migrate from ../src/app/[locale]/app'",
+    "build": "echo 'not implemented'"
+  },
+  "dependencies": {
+    "@laper/api-client": "0.1.0",
+    "@laper/loro": "0.1.0",
+    "@laper/lorosync": "0.1.0",
+    "@laper/shared": "0.1.0"
+  }
+}

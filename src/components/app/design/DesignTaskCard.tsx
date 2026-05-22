@@ -2,7 +2,7 @@
 
 import { ImageIcon, RefreshCw, Trash2 } from "lucide-react";
 
-import type { DesignTask } from "@/lib/laper-api/ai";
+import type { DesignTask } from "@/lib/laper-api";
 
 type DesignTaskCardProps = {
   task: DesignTask;

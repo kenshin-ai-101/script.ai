@@ -1,13 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BarChart3,
   Clapperboard,
   FileText,
   Film,
+  Hourglass,
   LayoutGrid,
   MapPin,
   Package,
-  Users,
+  User,
 } from "lucide-react";
 
 export type ProjectDimensionId =
@@ -46,12 +46,12 @@ export const PROJECT_DIMENSIONS: ProjectDimensionConfig[] = [
   },
   {
     id: "beats",
-    icon: BarChart3,
+    icon: Hourglass,
     listTitleKey: "beats",
   },
   {
     id: "characters",
-    icon: Users,
+    icon: User,
     listTitleKey: "characters",
   },
   {

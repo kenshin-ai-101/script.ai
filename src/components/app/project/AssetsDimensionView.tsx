@@ -9,11 +9,11 @@ import { ProjectSegmentedControl } from "@/components/app/project/ProjectSegment
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
   deleteDesignTask,
+  isLaperApiEnabled,
   listDesignTasks,
   retryDesignTask,
   type DesignTask,
-} from "@/lib/laper-api/ai";
-import { isLaperApiEnabled } from "@/lib/laper-api";
+} from "@/lib/laper-api";
 import { bindLaperApiSession } from "@/lib/projects";
 
 type AssetsViewMode = "generate" | "tasks";
