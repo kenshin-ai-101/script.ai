@@ -933,7 +933,12 @@
           "viewModeLabel": "Storyboard view",
           "displayOptions": "Display options",
           "autoStoryboard": "Auto storyboard",
-          "duplicateShots": "Duplicate scene shots",
+          "viewSceneScript": "View scene script",
+          "sceneScriptTitle": "Current scene script",
+          "sceneScriptEmpty": "No script content for this scene yet.",
+          "openInScript": "Open in script",
+          "shotSettingsTitle": "Shot settings",
+          "saveShot": "Save",
           "colShotId": "Shot",
           "colScene": "Scene",
           "colSummary": "Frame"

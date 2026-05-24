@@ -32,6 +32,8 @@ type MemoModalState =
       beatId?: string;
       x: number;
       y: number;
+      cardId?: string;
+      memoId?: string;
     }
   | {
       mode: "edit";
@@ -316,26 +318,44 @@ export function BeatsDimensionView() {
     await persist();
   };
 
-  const createMemo = async (content: string) => {
-    if (!projectDoc || memoModal?.mode !== "create") return;
-    const card = projectDoc.addInspirationCard(episodeId, {
-      timestamp: memoModal.timestampMinutes,
-      beatId: memoModal.beatId,
-      x: memoModal.x,
-      y: memoModal.y,
-    });
-    projectDoc.addInspiration(episodeId, card.id, { content });
+  const autoSaveMemoContent = async (content: string) => {
+    if (!projectDoc || !memoModal) return;
+    const trimmed = content.trim();
+    if (memoModal.mode === "create") {
+      if (!memoModal.cardId || !memoModal.memoId) {
+        if (!trimmed) return;
+        const card = projectDoc.addInspirationCard(episodeId, {
+          timestamp: memoModal.timestampMinutes,
+          beatId: memoModal.beatId,
+          x: memoModal.x,
+          y: memoModal.y,
+        });
+        const memo = projectDoc.addInspiration(episodeId, card.id, {
+          content: trimmed,
+        });
+        if (!memo) return;
+        setMemoModal((prev) =>
+          prev?.mode === "create"
+            ? { ...prev, cardId: card.id, memoId: memo.id }
+            : prev,
+        );
+      } else {
+        projectDoc.updateInspiration(
+          episodeId,
+          memoModal.cardId,
+          memoModal.memoId,
+          { content: trimmed },
+        );
+      }
+    } else {
+      projectDoc.updateInspiration(
+        episodeId,
+        memoModal.cardId,
+        memoModal.memoId,
+        { content: trimmed },
+      );
+    }
     await persist();
-    setMemoModal(null);
-  };
-
-  const updateMemo = async (content: string) => {
-    if (!projectDoc || memoModal?.mode !== "edit") return;
-    projectDoc.updateInspiration(episodeId, memoModal.cardId, memoModal.memoId, {
-      content,
-    });
-    await persist();
-    setMemoModal(null);
   };
 
   const deleteMemo = async () => {
@@ -371,6 +391,48 @@ export function BeatsDimensionView() {
 
   const openEditMemo = (cardId: string, memoId: string) => {
     setMemoModal({ mode: "edit", cardId, memoId });
+  };
+
+  const beatIdAtTimestamp = useCallback(
+    (timestamp: number): string | undefined => {
+      const direct = beats.find(
+        (beat) =>
+          timestamp >= (beat.startTime ?? 0) && timestamp <= (beat.endTime ?? 0),
+      );
+      if (direct) return direct.id;
+      const preceding = [...beats]
+        .reverse()
+        .find((beat) => (beat.startTime ?? 0) <= timestamp);
+      return preceding?.id ?? beats[0]?.id;
+    },
+    [beats],
+  );
+
+  const updateMemoPosition = async (
+    cardId: string,
+    position: { x: number; y: number },
+  ) => {
+    if (!projectDoc) return;
+    const card = memoCards.find((item) => item.id === cardId);
+    if (!card) return;
+    projectDoc.upsertInspirationCard(episodeId, {
+      ...card,
+      x: position.x,
+      y: position.y,
+    });
+    await persist();
+  };
+
+  const updateMemoTimestamp = async (cardId: string, timestamp: number) => {
+    if (!projectDoc) return;
+    const card = memoCards.find((item) => item.id === cardId);
+    if (!card) return;
+    projectDoc.upsertInspirationCard(episodeId, {
+      ...card,
+      timestamp,
+      beatId: beatIdAtTimestamp(timestamp),
+    });
+    await persist();
   };
 
   const editingMemoCard =
@@ -525,6 +587,7 @@ export function BeatsDimensionView() {
           selectedBeatId={effectiveSelectedBeatId}
           editLabel={b.editBeat}
           editMemoLabel={b.editMemo}
+          addMemoAriaLabel={b.addMemo}
           memoEmptyLabel={b.memoEmpty}
           unnamedBeatLabel={beatLabels.unnamed}
           memoCards={memoCards}
@@ -533,6 +596,8 @@ export function BeatsDimensionView() {
           onSwapWithNext={swapBeatWithNext}
           onCreateMemo={openCreateMemo}
           onEditMemo={openEditMemo}
+          onUpdateMemoPosition={updateMemoPosition}
+          onUpdateMemoTimestamp={updateMemoTimestamp}
           onReorderBeats={reorderBeats}
           onResizeBeats={resizeBeats}
         />
@@ -558,7 +623,7 @@ export function BeatsDimensionView() {
           initialContent=""
           labels={memoModalLabels}
           onClose={() => setMemoModal(null)}
-          onSubmit={createMemo}
+          onAutoSave={autoSaveMemoContent}
         />
       ) : memoModal?.mode === "edit" && editingMemoCard && editingMemo ? (
         <MemoFormModal
@@ -567,7 +632,7 @@ export function BeatsDimensionView() {
           initialContent={editingMemo.content ?? ""}
           labels={memoModalLabels}
           onClose={() => setMemoModal(null)}
-          onSubmit={updateMemo}
+          onAutoSave={autoSaveMemoContent}
           onDelete={deleteMemo}
         />
       ) : null}

@@ -931,7 +931,12 @@
           "viewModeLabel": "Vista de storyboard",
           "displayOptions": "Opciones de visualización",
           "autoStoryboard": "Storyboard automático",
-          "duplicateShots": "Duplicar planos de escena",
+          "viewSceneScript": "Ver guion de la escena",
+          "sceneScriptTitle": "Guion de la escena",
+          "sceneScriptEmpty": "Esta escena aún no tiene contenido de guion.",
+          "openInScript": "Abrir en guion",
+          "shotSettingsTitle": "Ajustes del plano",
+          "saveShot": "Guardar",
           "colShotId": "Plano",
           "colScene": "Escena",
           "colSummary": "Cuadro"

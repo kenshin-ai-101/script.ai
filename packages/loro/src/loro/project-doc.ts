@@ -792,12 +792,15 @@ export class LoroProjectDoc {
       throw new Error("Add at least one scene before creating shots.");
     }
     const existing = this.listShots(episodeId).filter((s) => s.sceneId === sceneId);
+    const sceneIndex = scenes.findIndex((s) => s.id === sceneId);
+    const scenePart = String(Math.max(sceneIndex, 0) + 1).padStart(2, "0");
+    const shotPart = String(existing.length + 1).padStart(2, "0");
     const id = input?.id ?? createLoroId("shot");
     const shot: LoroShot = {
       id,
       sceneId,
       order: input?.order ?? existing.length,
-      shotNumber: input?.shotNumber ?? String(existing.length + 1).padStart(2, "0"),
+      shotNumber: input?.shotNumber ?? `${scenePart}-${shotPart}`,
       size: input?.size,
       angle: input?.angle,
       movement: input?.movement,

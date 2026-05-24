@@ -21,12 +21,12 @@ type StoryboardBoardProps = {
   labels: {
     autoStoryboard: string;
     addShot: string;
-    duplicateShots: string;
+    viewSceneScript: string;
   };
   onSelectScene: (sceneId: string, nodeIndex: number) => void;
   onSelectShot: (sceneId: string, shotId: string) => void;
   onAddShot: (sceneId: string) => void;
-  onDuplicateShots: (sceneId: string) => void;
+  onViewSceneScript: (sceneId: string) => void;
   onAutoStoryboard: (sceneId: string) => void;
   sceneNodeIndex: (sceneId: string) => number;
 };
@@ -40,7 +40,7 @@ export function StoryboardBoard({
   onSelectScene,
   onSelectShot,
   onAddShot,
-  onDuplicateShots,
+  onViewSceneScript,
   onAutoStoryboard,
   sceneNodeIndex,
 }: StoryboardBoardProps) {
@@ -89,7 +89,7 @@ export function StoryboardBoard({
               }
               onSelectShot={(shotId) => onSelectShot(item.scene.id, shotId)}
               onAddShot={() => onAddShot(item.scene.id)}
-              onDuplicateShots={() => onDuplicateShots(item.scene.id)}
+              onViewSceneScript={() => onViewSceneScript(item.scene.id)}
               onAutoStoryboard={() => onAutoStoryboard(item.scene.id)}
             />
           );

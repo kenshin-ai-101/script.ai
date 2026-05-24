@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
-import { Clapperboard, Copy, Plus, Wand2 } from "lucide-react";
+import { Clapperboard, Plus, ScrollText, Wand2 } from "lucide-react";
 
 import { StoryboardShotCard } from "@/components/app/project/storyboard/StoryboardShotCard";
 import type { SceneBoardItem } from "@/components/app/project/scenes/use-scene-board-data";
@@ -18,12 +18,12 @@ type StoryboardSceneColumnProps = {
   labels: {
     autoStoryboard: string;
     addShot: string;
-    duplicateShots: string;
+    viewSceneScript: string;
   };
   onSelectScene: () => void;
   onSelectShot: (shotId: string) => void;
   onAddShot: () => void;
-  onDuplicateShots: () => void;
+  onViewSceneScript: () => void;
   onAutoStoryboard: () => void;
 };
 
@@ -40,7 +40,7 @@ export const StoryboardSceneColumn = forwardRef<
     onSelectScene,
     onSelectShot,
     onAddShot,
-    onDuplicateShots,
+    onViewSceneScript,
     onAutoStoryboard,
   },
   ref,
@@ -59,31 +59,31 @@ export const StoryboardSceneColumn = forwardRef<
       ].join(" ")}
       style={{ width: STORYBOARD_COLUMN_WIDTH }}
     >
-      <div className="flex items-start gap-2 border-b border-[#e5e7eb] px-3 py-2.5">
+      <div className="flex h-9 items-center gap-1.5 border-b border-[#e5e7eb] px-2.5">
         <button
           type="button"
           onClick={onSelectScene}
-          className="flex min-w-0 flex-1 items-start gap-2 text-left"
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
         >
           <Clapperboard
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#6b7280]"
+            className="h-4 w-4 shrink-0 text-[#6b7280]"
             strokeWidth={1.5}
           />
-          <span className="line-clamp-2 text-xs font-medium leading-snug text-[#171a19]">
+          <span className="min-w-0 truncate text-xs font-medium leading-none text-[#171a19]">
             {title}
           </span>
         </button>
-        <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-xs tabular-nums text-[#6b7280] shadow-sm ring-1 ring-[#e5e7eb]">
+        <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-xs tabular-nums leading-none text-[#6b7280] shadow-sm ring-1 ring-[#e5e7eb]">
           {shots.length}
         </span>
-        <div className="flex shrink-0 flex-col gap-0.5">
+        <div className="flex shrink-0 items-center">
           <button
             type="button"
-            title={labels.duplicateShots}
-            onClick={onDuplicateShots}
+            title={labels.viewSceneScript}
+            onClick={onViewSceneScript}
             className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#6b7280] hover:bg-white hover:text-[#171a19]"
           >
-            <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <ScrollText className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
           <button
             type="button"

@@ -933,7 +933,12 @@
           "viewModeLabel": "分镜视图",
           "displayOptions": "显示选项",
           "autoStoryboard": "自动分镜",
-          "duplicateShots": "复制场次镜头",
+          "viewSceneScript": "查看对应剧本",
+          "sceneScriptTitle": "本场次剧本",
+          "sceneScriptEmpty": "该场次暂无剧本内容。",
+          "openInScript": "在剧本中打开",
+          "shotSettingsTitle": "镜头设置",
+          "saveShot": "保存",
           "colShotId": "镜号",
           "colScene": "场次",
           "colSummary": "画面"

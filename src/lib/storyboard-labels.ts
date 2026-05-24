@@ -4,13 +4,22 @@ import type { LoroShot } from "@/lib/laper-loro";
 export function formatStoryboardShotId(
   sceneIndex: number,
   shotIndex: number,
-  shot: LoroShot,
+  shot?: LoroShot,
 ): string {
-  const custom = shot.shotNumber?.trim();
-  if (custom) return custom;
   const scenePart = String(sceneIndex + 1).padStart(2, "0");
   const shotPart = String(shotIndex + 1).padStart(2, "0");
-  return `${scenePart}-${shotPart}`;
+  const computed = `${scenePart}-${shotPart}`;
+  const custom = shot?.shotNumber?.trim();
+  if (custom && /^\d{2}-\d{2}$/.test(custom)) return custom;
+  return computed;
+}
+
+/** Default shot number when creating a shot in a scene. */
+export function defaultStoryboardShotNumber(
+  sceneIndex: number,
+  shotIndex: number,
+): string {
+  return formatStoryboardShotId(sceneIndex, shotIndex);
 }
 
 /** One-line shot summary on the card, e.g. "MS eye". */
