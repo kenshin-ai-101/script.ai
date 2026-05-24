@@ -164,7 +164,6 @@ export function useLoroScriptSession(
     );
     setSyncStatus(session.getSyncStatus());
     setSyncReady(session.isLoroSyncReady());
-    setDocRevision((n) => n + 1);
   }, []);
 
   /** Immediate Loro flush (agent edit_script writeback — no debounce). */

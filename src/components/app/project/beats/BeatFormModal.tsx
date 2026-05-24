@@ -1,21 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, X } from "lucide-react";
 
-import type { LoroBeat } from "@/lib/laper-loro";
 import {
   BEAT_COLOR_OPTIONS,
   beatColorOptionForHex,
 } from "@/lib/beat-color-options";
-import { formatBeatTimeRange } from "@/lib/beat-board-labels";
 
 export type BeatFormDraft = {
   name: string;
   description: string;
-  startTime: number;
-  endTime: number;
   color: string;
 };
 
@@ -34,9 +30,6 @@ export type BeatFormModalLabels = {
   description: string;
   descriptionPlaceholder: string;
   namePlaceholder: string;
-  startTime: string;
-  endTime: string;
-  timeRange: string;
   confirmAdd: string;
   save: string;
   delete: string;
@@ -73,7 +66,7 @@ function SectionCard({
   );
 }
 
-/** Production right drawer — create / edit beat before list updates. */
+/** Production center modal — name, color, description only (no time fields). */
 export function BeatFormModal({
   mode,
   initial,
@@ -84,8 +77,6 @@ export function BeatFormModal({
 }: BeatFormModalProps) {
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
-  const [startTime, setStartTime] = useState(String(initial.startTime));
-  const [endTime, setEndTime] = useState(String(initial.endTime));
   const [colorHex, setColorHex] = useState(initial.color);
   const [colorOpen, setColorOpen] = useState(false);
   const colorRef = useRef<HTMLDivElement>(null);
@@ -93,8 +84,6 @@ export function BeatFormModal({
   useEffect(() => {
     setName(initial.name);
     setDescription(initial.description);
-    setStartTime(String(initial.startTime));
-    setEndTime(String(initial.endTime));
     setColorHex(initial.color);
   }, [initial]);
 
@@ -110,25 +99,15 @@ export function BeatFormModal({
   }, [colorOpen]);
 
   const selectedColor = beatColorOptionForHex(colorHex);
-  const rangeLabel = useMemo(() => {
-    const start = Number(startTime) || 0;
-    const end = Number(endTime) || 0;
-    return formatBeatTimeRange(start, end);
-  }, [startTime, endTime]);
-
   const title = mode === "create" ? labels.newTitle : labels.editTitle;
   const subtitle =
     mode === "create" ? labels.newSubtitle : labels.editSubtitle;
   const primaryLabel = mode === "create" ? labels.confirmAdd : labels.save;
 
   const submit = () => {
-    const start = Number(startTime) || 0;
-    const end = Math.max(start + 0.5, Number(endTime) || start + 5);
     void onConfirm({
       name: name.trim(),
       description: description.trim(),
-      startTime: start,
-      endTime: end,
       color: colorHex,
     });
   };
@@ -137,36 +116,42 @@ export function BeatFormModal({
 
   return createPortal(
     <div
-      className="project-modal-wrapper fixed inset-0 z-[2000] flex justify-end bg-transparent px-6 pb-6 pt-14"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="beat-form-title"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/20 p-4 backdrop-blur-[1px]"
+      role="presentation"
     >
-      <aside
-        className="project-modal-content project-modal-edit-drawer flex h-[calc(100vh-80px)] max-h-[90vh] w-full max-w-[600px] flex-col overflow-hidden rounded-[24px] border border-[#e4e8e6]/60 bg-[#fcfdfc] shadow-sm"
-        onClick={(e) => e.stopPropagation()}
+      <button
+        type="button"
+        className="absolute inset-0"
+        aria-label={labels.close}
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="beat-form-title"
+        className="relative flex max-h-[min(720px,90vh)] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-[#e4e8e6] bg-[#fcfdfc] shadow-[0_24px_64px_rgba(15,23,42,0.18)]"
       >
-        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#e4e8e6] px-6 pb-4 pt-6">
-          <div className="min-w-0">
+        <header className="flex shrink-0 items-start justify-between gap-3 px-6 pb-2 pt-5">
+          <div className="min-w-0 pr-2">
             <h2
               id="beat-form-title"
-              className="text-xl font-semibold tracking-tight text-[#171a19]"
+              className="text-[22px] font-semibold leading-tight text-[#111817]"
             >
               {title}
             </h2>
-            <p className="mt-1 text-sm text-[#6b7280]">{subtitle}</p>
+            <p className="mt-1 text-[13px] text-[#6b7370]">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4e8e6] bg-[#fcfdfc] text-[#6b7280] transition-colors hover:bg-[#f5f7f6] hover:text-[#171a19]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e4e8e6] bg-white text-[#39433f] shadow-sm hover:bg-[#f4f6f5]"
             aria-label={labels.close}
           >
-            <X className="h-4 w-4" strokeWidth={2} />
+            <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-6">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-3">
           <SectionCard title={labels.basicInfo} hint={labels.basicInfoHint}>
             <div className="space-y-4">
               <label className="flex flex-col gap-1">
@@ -231,30 +216,6 @@ export function BeatFormModal({
                   </ul>
                 ) : null}
               </div>
-
-              <div>
-                <p className="mb-2 text-[12px] tabular-nums text-[#89928e]">
-                  {labels.timeRange}: {rangeLabel}
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="flex flex-col gap-1 text-sm">
-                    <span className="text-[#6b7370]">{labels.startTime}</span>
-                    <input
-                      className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-2 tabular-nums text-[#171a19] outline-none focus:border-[#1f5a42]/40"
-                      value={startTime}
-                      onChange={(e) => setStartTime(e.target.value)}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 text-sm">
-                    <span className="text-[#6b7370]">{labels.endTime}</span>
-                    <input
-                      className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-2 tabular-nums text-[#171a19] outline-none focus:border-[#1f5a42]/40"
-                      value={endTime}
-                      onChange={(e) => setEndTime(e.target.value)}
-                    />
-                  </label>
-                </div>
-              </div>
             </div>
           </SectionCard>
 
@@ -288,7 +249,7 @@ export function BeatFormModal({
             {primaryLabel}
           </button>
         </footer>
-      </aside>
+      </div>
     </div>,
     document.body,
   );

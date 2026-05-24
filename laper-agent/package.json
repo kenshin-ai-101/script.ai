@@ -3,30 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Laper screenwriting copilot — chat.laper.ai client, tools, React UI, optional dev server",
+  "description": "Laper screenwriting copilot — chat.laper.ai client, tools, and React UI",
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react/index.ts",
     "./client": "./src/client/index.ts",
     "./tools": "./src/tools/index.ts",
     "./server": "./src/server/index.ts",
-    "./prompts": "./src/prompts/screenwriting-copilot.ts",
     "./server/deepseek-messages": "./src/server/deepseek-messages.ts",
     "./chat/sanitize-ui-messages": "./src/chat/sanitize-ui-messages.ts",
     "./server/load-env": "./src/server/load-env.ts"
   },
   "scripts": {
-    "dev": "tsx src/server/dev.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^2.0.106",
     "@ai-sdk/react": "^2.0.192",
-    "@hono/node-server": "^1.14.4",
     "@laper/loro": "0.1.0",
     "@laper/shared": "0.1.0",
     "ai": "^5.0.190",
-    "hono": "^4.7.0",
     "zod": "^3.24.4"
   },
   "peerDependencies": {
@@ -38,7 +33,6 @@
   "devDependencies": {
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "tsx": "^4.22.3",
     "typescript": "^5"
   }
 }

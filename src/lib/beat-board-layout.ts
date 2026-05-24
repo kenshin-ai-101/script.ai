@@ -51,6 +51,39 @@ export function beatCardLeft(beat: LoroBeat): number {
   return BEAT_TIMELINE_PADDING + (beat.startTime ?? 0) * BEAT_TIMELINE_PX_PER_MIN;
 }
 
+export function beatCardLeftAtMinutes(minutes: number): number {
+  return BEAT_TIMELINE_PADDING + minutes * BEAT_TIMELINE_PX_PER_MIN;
+}
+
+export type BeatArrangementSlot = {
+  beat: LoroBeat;
+  layoutStart: number;
+};
+
+/** Pack beats in list order — no overlap on the arrangement strip. */
+export function beatsArrangementSlots(beats: LoroBeat[]): BeatArrangementSlot[] {
+  let cursor = 0;
+  return beats.map((beat) => {
+    const layoutStart = cursor;
+    cursor += beatDurationMinutes(beat);
+    return { beat, layoutStart };
+  });
+}
+
+export function arrangementTimelineEndMinutes(beats: LoroBeat[]): number {
+  const slots = beatsArrangementSlots(beats);
+  if (slots.length === 0) return 20;
+  const last = slots[slots.length - 1]!;
+  const end = last.layoutStart + beatDurationMinutes(last.beat);
+  const rounded = Math.ceil(end / 5) * 5;
+  return Math.max(20, rounded + 5);
+}
+
+/** Zero-padded outline index — production uses 01, 02, … */
+export function formatBeatOutlineIndex(index: number): string {
+  return String(index + 1).padStart(2, "0");
+}
+
 export function beatTimelineWidth(totalMinutes: number): number {
   return BEAT_TIMELINE_PADDING * 2 + totalMinutes * BEAT_TIMELINE_PX_PER_MIN;
 }
@@ -60,9 +93,4 @@ export function timelineTickMinutes(totalMinutes: number): number[] {
   const ticks: number[] = [];
   for (let m = 0; m <= totalMinutes; m += step) ticks.push(m);
   return ticks;
-}
-
-/** Snap timeline drag positions to half-minute increments. */
-export function snapBeatTimelineMinutes(value: number): number {
-  return Math.max(0, Math.round(value * 2) / 2);
 }

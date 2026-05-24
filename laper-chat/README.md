@@ -97,10 +97,6 @@ dev-data/laper-chat/
 npm run sync:instructions -w laper-chat
 ```
 
-`POST /v1/chat` and Mastra `script-agent` both read this file (not the shortened `@laper/agent` prompt).
-
-## vs `laper-agent` dev server
-
-`laper-agent/src/server` is a minimal Hono stub. **`dev:chat` replaces it** for local work: use Mastra, JWT, persistence, workspace + quota tools.
+`POST /v1/chat` and Mastra `script-agent` both read this file.
 
 To hit production chat instead, unset `NEXT_PUBLIC_LAPER_CHAT_URL` (defaults to `https://chat.laper.ai`).

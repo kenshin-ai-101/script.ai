@@ -2,11 +2,11 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { Crosshair, FileText, Hourglass, Plus } from "lucide-react";
+import { Crosshair, LayoutGrid, List, Plus } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { BeatBoardCanvas } from "@/components/app/project/beats/BeatBoardCanvas";
-import { BeatEditorList } from "@/components/app/project/beats/BeatEditorList";
+import { BeatEditorListView } from "@/components/app/project/beats/BeatEditorListView";
 import {
   BeatFormModal,
   type BeatFormDraft,
@@ -15,7 +15,12 @@ import { StoryOutlineView } from "@/components/app/project/beats/StoryOutlineVie
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { defaultBeatColorHex } from "@/lib/beat-color-options";
-import { replanBeatTiming } from "@/lib/beat-timing";
+import {
+  replanBeatOrderTiming,
+  replanBeatTiming,
+  swapBeatOrderIds,
+  timingForNewBeat,
+} from "@/lib/beat-timing";
 import type { LoroBeat } from "@/lib/laper-loro";
 
 type BeatsViewMode = "arrangement" | "cards" | "outline";
@@ -35,8 +40,8 @@ function BeatsViewModeTabs({
 }) {
   const options = [
     { value: "arrangement" as const, label: labels.arrangement, icon: Crosshair },
-    { value: "cards" as const, label: labels.cards, icon: Hourglass },
-    { value: "outline" as const, label: labels.outline, icon: FileText },
+    { value: "cards" as const, label: labels.cards, icon: LayoutGrid },
+    { value: "outline" as const, label: labels.outline, icon: List },
   ];
 
   return (
@@ -89,13 +94,9 @@ function clearBeatFromUrl(pathname: string, searchParams: URLSearchParams) {
 }
 
 function createBeatDraft(beats: LoroBeat[]): BeatFormDraft {
-  const last = beats[beats.length - 1];
-  const start = last?.endTime ?? 0;
   return {
     name: "",
     description: "",
-    startTime: start,
-    endTime: start + 5,
     color: defaultBeatColorHex(beats.length),
   };
 }
@@ -177,11 +178,12 @@ export function BeatsDimensionView() {
 
   const confirmCreateBeat = async (draft: BeatFormDraft) => {
     if (!projectDoc) return;
+    const { startTime, endTime } = timingForNewBeat(beats);
     const beat = projectDoc.addBeat(episodeId, {
       name: draft.name.trim() || beatLabels.unnamed,
       description: draft.description.trim() || undefined,
-      startTime: draft.startTime,
-      endTime: draft.endTime,
+      startTime,
+      endTime,
       color: draft.color,
     });
     await persist();
@@ -195,8 +197,6 @@ export function BeatsDimensionView() {
       ...editingBeat,
       name: draft.name.trim() || beatLabels.unnamed,
       description: draft.description.trim() || undefined,
-      startTime: draft.startTime,
-      endTime: draft.endTime,
       color: draft.color,
     });
     await persist();
@@ -227,32 +227,47 @@ export function BeatsDimensionView() {
     await persist();
   };
 
-  const moveBeat = async (
-    beatId: string,
-    startTime: number,
-    endTime: number,
-  ) => {
+  const applyBeatOrder = async (orderedIds: string[]) => {
     if (!projectDoc) return;
-    const beat = beats.find((entry) => entry.id === beatId);
-    if (!beat) return;
-    projectDoc.upsertBeat(episodeId, { ...beat, startTime, endTime });
+    const maxEnd = Math.max(...beats.map((beat) => beat.endTime ?? 0), 20);
+    const replanned = replanBeatOrderTiming(beats, orderedIds, maxEnd);
+    projectDoc.setBeatsOrder(episodeId, orderedIds);
+    for (const beat of replanned) {
+      projectDoc.upsertBeat(episodeId, beat);
+    }
     await persist();
   };
 
-  const saveInlineBeat = async (
+  const swapBeatWithNext = async (beatId: string) => {
+    const ids = beats.map((beat) => beat.id);
+    const swapped = swapBeatOrderIds(ids, beatId);
+    if (swapped.join("|") === ids.join("|")) return;
+    await applyBeatOrder(swapped);
+  };
+
+  const reorderBeats = async (orderedIds: string[]) => {
+    await applyBeatOrder(orderedIds);
+  };
+
+  const resizeBeats = async (updated: LoroBeat[]) => {
+    if (!projectDoc) return;
+    for (const beat of updated) {
+      projectDoc.upsertBeat(episodeId, beat);
+    }
+    await persist();
+  };
+
+  const updateBeatInline = async (
     beatId: string,
-    patch: { name: string; description: string },
+    patch: Pick<LoroBeat, "name" | "description">,
   ) => {
     if (!projectDoc) return;
-    const beat = beats.find((entry) => entry.id === beatId);
+    const beat = beats.find((item) => item.id === beatId);
     if (!beat) return;
-    const name = patch.name.trim() || beatLabels.unnamed;
-    const description = patch.description.trim();
-    if (beat.name === name && (beat.description ?? "") === description) return;
     projectDoc.upsertBeat(episodeId, {
       ...beat,
-      name,
-      description: description || undefined,
+      name: patch.name.trim() || beatLabels.unnamed,
+      description: patch.description?.trim() || undefined,
     });
     await persist();
   };
@@ -279,9 +294,6 @@ export function BeatsDimensionView() {
     description: beatLabels.description,
     descriptionPlaceholder: b.descriptionPlaceholder,
     namePlaceholder: b.namePlaceholder,
-    startTime: beatLabels.startTime,
-    endTime: beatLabels.endTime,
-    timeRange: b.timeRange,
     confirmAdd: beatLabels.add,
     save: b.save,
     delete: beatLabels.delete,
@@ -294,8 +306,6 @@ export function BeatsDimensionView() {
         ? {
             name: editingBeat.name ?? "",
             description: editingBeat.description ?? "",
-            startTime: editingBeat.startTime ?? 0,
-            endTime: editingBeat.endTime ?? 0,
             color:
               editingBeat.color?.trim() ||
               defaultBeatColorHex(Math.max(editingIndex, 0)),
@@ -364,26 +374,41 @@ export function BeatsDimensionView() {
           placeholder={b.storyOutlinePlaceholder}
           onChange={(text) => void saveStoryOutline(text)}
         />
-      ) : viewMode === "arrangement" ? (
+      ) : viewMode === "cards" ? (
+        <BeatEditorListView
+          beats={beats}
+          selectedBeatId={selectedBeatId}
+          labels={{
+            editorTitle: b.editorTitle,
+            namePlaceholder: b.editorNamePlaceholder,
+            descriptionPlaceholder: b.editorDescriptionPlaceholder,
+          }}
+          dateLabel={outlineDate}
+          onSelectBeat={selectBeat}
+          onUpdateBeat={updateBeatInline}
+        />
+      ) : beats.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <p className="text-sm text-[#6b7370]">{beatLabels.empty}</p>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1d503c]/30 bg-[#1d503c]/90 px-4 text-[13px] font-medium text-white hover:bg-[#184331]"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            {beatLabels.add}
+          </button>
+        </div>
+      ) : (
         <BeatBoardCanvas
           beats={beats}
           selectedBeatId={selectedBeatId}
           editLabel={b.editBeat}
           onSelectBeat={selectBeat}
           onEditBeat={openEditModal}
-          onMoveBeat={(beatId, startTime, endTime) =>
-            void moveBeat(beatId, startTime, endTime)
-          }
-        />
-      ) : beats.length === 0 ? (
-        <div className="min-h-0 flex-1 bg-[#fbfcfc]" aria-hidden />
-      ) : (
-        <BeatEditorList
-          beats={beats}
-          namePlaceholder={b.untitledBeatPlaceholder}
-          descriptionPlaceholder={b.beatDetailsPlaceholder}
-          unnamedLabel={beatLabels.unnamed}
-          onSaveBeat={(beatId, patch) => void saveInlineBeat(beatId, patch)}
+          onSwapWithNext={swapBeatWithNext}
+          onReorderBeats={reorderBeats}
+          onResizeBeats={resizeBeats}
         />
       )}
 

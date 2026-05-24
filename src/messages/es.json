@@ -705,7 +705,7 @@
           "editBeatTitle": "Editar beat",
           "editBeatSubtitle": "Modificar detalles del beat",
           "basicInfo": "Información básica",
-          "basicInfoHint": "Nombre, color y rango temporal del beat",
+          "basicInfoHint": "Nombre y color del beat",
           "nameHint": "Pon un nombre claro al beat",
           "color": "Color",
           "colorHint": "Identifica este beat en la línea de tiempo y la lista",
@@ -716,9 +716,10 @@
           "timeRange": "Rango temporal",
           "badge": "Beat",
           "dragToReorder": "Arrastrar para reordenar",
-          "untitledBeatPlaceholder": "Beat sin título… p. ej. Incidente desencadenante",
-          "beatDetailsPlaceholder": "Añade detalles del beat… p. ej. El héroe rechaza la llamada…",
-          "storyOutlinePlaceholder": "Escribe el esquema de la historia… p. ej. Resumen del acto I…"
+          "editorTitle": "Edición de beats",
+          "editorNamePlaceholder": "Beat sin título… p. ej. Incidente detonante",
+          "editorDescriptionPlaceholder": "Añade detalles del beat… p. ej. El héroe rechaza la llamada…",
+          "storyOutlinePlaceholder": "Escribe el esquema de la historia… p. ej. Resumen del Acto I…"
         }
       },
       "characters": {
@@ -770,8 +771,6 @@
           "deleteMessageWithDialogues": "Al eliminar a \"{{name}}\" también se borrarán sus diálogos.\n\nEste personaje tiene {{count}} líneas de diálogo.",
           "sceneUnit": " escenas",
           "lineUnit": "",
-          "networkLabel": "Red de relaciones",
-          "relationsCount": "{{count}} relaciones",
           "castingColumns": {
             "name": "Nombre",
             "gender": "Género",
@@ -788,71 +787,7 @@
         "name": "Nombre",
         "description": "Notas",
         "empty": "Sin locaciones.",
-        "unnamed": "Sin nombre",
-        "board": {
-          "viewOverview": "Resumen",
-          "viewNetwork": "Relaciones",
-          "viewTable": "Hoja de scouting",
-          "newLocation": "Añadir",
-          "addGroup": "Añadir",
-          "generate": "Generar",
-          "edit": "Editar",
-          "emptyDescription": "Sin descripción de locación…",
-          "sceneUnit": "escenas",
-          "characterUnit": "personajes",
-          "groupUntitled": "Grupo sin nombre",
-          "titleCreate": "Nueva locación",
-          "descCreate": "Crear una nueva locación",
-          "titleEdit": "Editar locación",
-          "descEdit": "Modificar información de la locación",
-          "close": "Cerrar",
-          "save": "Guardar",
-          "namePlaceholder": "Introduce el nombre de la locación…",
-          "address": "Dirección",
-          "addressPlaceholder": "Dirección real o ficticia…",
-          "descriptionPlaceholder": "Describe el entorno, la atmósfera y las características…",
-          "contactName": "Propietario / Encargado",
-          "contactNamePlaceholder": "Nombre de contacto",
-          "contactPhone": "Teléfono",
-          "contactEmail": "Correo",
-          "rentalFeePerDay": "Alquiler diario",
-          "deposit": "Depósito",
-          "currency": "Moneda",
-          "availabilityStart": "Disponible desde",
-          "availabilityEnd": "Disponible hasta",
-          "preferredHours": "Horario de rodaje",
-          "preferredHoursPlaceholder": "06:00-22:00 / Día + hora mágica",
-          "notesPlaceholder": "Permisos / aparcamiento / seguridad / temporada / seguro…",
-          "nameRequired": "Introduce un nombre de locación.",
-          "deleteMessage": "¿Eliminar la locación \"{{name}}\"?",
-          "scouting": {
-            "addInfoToReveal": "Completa los detalles y pulsa generar",
-            "generating": "Próximamente"
-          },
-          "scoutStatus": {
-            "pending": "Pendiente",
-            "scouted": "Scouteada",
-            "approved": "Aprobada",
-            "rejected": "Rechazada"
-          },
-          "sections": {
-            "scouting": "Estado de scouting",
-            "contact": "Contacto del propietario",
-            "cost": "Coste",
-            "availability": "Disponibilidad",
-            "notes": "Notas"
-          },
-          "table": {
-            "name": "Nombre",
-            "scoutStatus": "Estado",
-            "address": "Dirección",
-            "contactName": "Propietario",
-            "rentalFee": "Alquiler diario",
-            "availability": "Disponibilidad",
-            "sceneCount": "Escenas",
-            "sceneUnit": " escenas"
-          }
-        }
+        "unnamed": "Sin nombre"
       },
       "props": {
         "add": "Añadir utilería",
@@ -1189,46 +1124,6 @@
     }
   },
   "common": {
-    "backHome": "Volver al inicio",
-    "colors": {
-      "custom": "Personalizado",
-      "racing_green": { "name": "Verde racing" },
-      "british_green": { "name": "Verde británico" },
-      "emerald_forest": { "name": "Bosque esmeralda" },
-      "jade_green": { "name": "Verde jade" },
-      "tiffany_cyan": { "name": "Cian Tiffany" },
-      "persian_green": { "name": "Verde persa" },
-      "deep_teal": { "name": "Verde azulado profundo" },
-      "midnight_teal": { "name": "Verde azulado medianoche" },
-      "grass_green": { "name": "Verde hierba" },
-      "spring_green": { "name": "Verde primavera" },
-      "military_olive": { "name": "Oliva militar" },
-      "olive_drab": { "name": "Oliva apagado" },
-      "oscar_gold": { "name": "Oro Oscar" },
-      "amber_gold": { "name": "Oro ámbar" },
-      "burnt_orange": { "name": "Naranja quemado" },
-      "copper_rust": { "name": "Óxido cobre" },
-      "royal_purple": { "name": "Púrpura real" },
-      "deep_violet": { "name": "Violeta profundo" },
-      "magic_purple": { "name": "Púrpura mágico" },
-      "orchid_purple": { "name": "Púrpura orquídea" },
-      "rose_red": { "name": "Rojo rosa" },
-      "cerise": { "name": "Cereza" },
-      "burgundy_rose": { "name": "Rosa burdeos" },
-      "fuchsia_pink": { "name": "Rosa fucsia" },
-      "ferrari_red": { "name": "Rojo Ferrari" },
-      "crimson_blood": { "name": "Carmesí sangre" },
-      "signal_red": { "name": "Rojo señal" },
-      "scarlet": { "name": "Escarlata" },
-      "cobalt_blue": { "name": "Azul cobalto" },
-      "sapphire_blue": { "name": "Azul zafiro" },
-      "ocean_blue": { "name": "Azul océano" },
-      "cerulean": { "name": "Cerúleo" },
-      "indigo_blue": { "name": "Azul índigo" },
-      "slate_forest": { "name": "Verde pizarra" },
-      "charcoal_green": { "name": "Verde carbón" },
-      "sage_gray": { "name": "Gris salvia" },
-      "lichen_gray": { "name": "Gris liquen" }
-    }
+    "backHome": "Volver al inicio"
   }
 }

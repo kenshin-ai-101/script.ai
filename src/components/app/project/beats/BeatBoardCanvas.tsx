@@ -2,20 +2,24 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { BeatTimelineCard } from "@/components/app/project/beats/BeatTimelineCard";
+import { BeatTimelineRuler } from "@/components/app/project/beats/BeatTimelineRuler";
 import {
   BEAT_ARRANGEMENT_STRIP_HEIGHT,
   BEAT_CANVAS_MIN_HEIGHT,
   BEAT_TIMELINE_PADDING,
   BEAT_TIMELINE_PX_PER_MIN,
-  beatCardLeft,
+  arrangementTimelineEndMinutes,
+  beatCardLeftAtMinutes,
   beatColor,
-  beatDurationMinutes,
-  beatTimelineEndMinutes,
+  beatsArrangementSlots,
   beatTimelineWidth,
-  snapBeatTimelineMinutes,
 } from "@/lib/beat-board-layout";
-import { BeatTimelineCard } from "@/components/app/project/beats/BeatTimelineCard";
-import { BeatTimelineRuler } from "@/components/app/project/beats/BeatTimelineRuler";
+import {
+  type BeatResizeEdge,
+  reorderBeatIds,
+  resizeBeatFromDrag,
+} from "@/lib/beat-timing";
 import type { LoroBeat } from "@/lib/laper-loro";
 
 const dotGridStyle = {
@@ -26,13 +30,23 @@ const dotGridStyle = {
   backgroundPosition: "0 0",
 } as const;
 
+const DRAG_THRESHOLD_PX = 6;
+
 type DragState = {
   beatId: string;
   pointerId: number;
-  originStart: number;
-  originClientX: number;
-  duration: number;
-  currentStart: number;
+  originX: number;
+  moved: boolean;
+  orderIds: string[];
+};
+
+type ResizeState = {
+  beatId: string;
+  edge: BeatResizeEdge;
+  pointerId: number;
+  originX: number;
+  baseBeats: LoroBeat[];
+  previewBeats: LoroBeat[];
 };
 
 type BeatBoardCanvasProps = {
@@ -41,99 +55,199 @@ type BeatBoardCanvasProps = {
   editLabel: string;
   onSelectBeat: (beatId: string) => void;
   onEditBeat: (beatId: string) => void;
-  onMoveBeat: (beatId: string, startTime: number, endTime: number) => void;
+  onSwapWithNext: (beatId: string) => void | Promise<void>;
+  onReorderBeats: (orderedIds: string[]) => void | Promise<void>;
+  onResizeBeats: (beats: LoroBeat[]) => void | Promise<void>;
 };
 
-function beatWithStart(beat: LoroBeat, startTime: number): LoroBeat {
-  const duration = beatDurationMinutes(beat);
-  return {
-    ...beat,
-    startTime,
-    endTime: startTime + duration,
-  };
+function beatsInOrder(beats: LoroBeat[], orderIds: string[]): LoroBeat[] {
+  const byId = new Map(beats.map((beat) => [beat.id, beat]));
+  return orderIds
+    .map((id) => byId.get(id))
+    .filter((beat): beat is LoroBeat => !!beat);
 }
 
-/** Production beats workspace — timeline ruler + draggable arrangement strip. */
+function beatsTimingEqual(a: LoroBeat[], b: LoroBeat[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((beat, index) => {
+    const other = b[index];
+    return (
+      beat.id === other?.id &&
+      beat.startTime === other.startTime &&
+      beat.endTime === other.endTime
+    );
+  });
+}
+
+/** Production beats workspace — packed arrangement strip + dot grid. */
 export function BeatBoardCanvas({
   beats,
   selectedBeatId,
   editLabel,
   onSelectBeat,
   onEditBeat,
-  onMoveBeat,
+  onSwapWithNext,
+  onReorderBeats,
+  onResizeBeats,
 }: BeatBoardCanvasProps) {
+  const baseOrderIds = useMemo(() => beats.map((beat) => beat.id), [beats]);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [resize, setResize] = useState<ResizeState | null>(null);
   const dragRef = useRef<DragState | null>(null);
+  const resizeRef = useRef<ResizeState | null>(null);
 
-  const displayBeats = useMemo(() => {
-    if (!drag) return beats;
-    return beats.map((beat) =>
-      beat.id === drag.beatId ? beatWithStart(beat, drag.currentStart) : beat,
-    );
-  }, [beats, drag]);
+  useEffect(() => {
+    dragRef.current = drag;
+  }, [drag]);
 
-  const totalMinutes = beatTimelineEndMinutes(displayBeats);
+  useEffect(() => {
+    resizeRef.current = resize;
+  }, [resize]);
+
+  const previewOrderIds = drag?.orderIds ?? baseOrderIds;
+  const orderedBeats = useMemo(
+    () => beatsInOrder(beats, previewOrderIds),
+    [beats, previewOrderIds],
+  );
+  const displayBeats = resize?.previewBeats ?? orderedBeats;
+  const slots = useMemo(
+    () => beatsArrangementSlots(displayBeats),
+    [displayBeats],
+  );
+  const totalMinutes = arrangementTimelineEndMinutes(displayBeats);
   const trackWidth = beatTimelineWidth(totalMinutes);
 
-  const finishDrag = useCallback(
-    (state: DragState) => {
-      const startTime = snapBeatTimelineMinutes(state.currentStart);
-      const endTime = startTime + state.duration;
-      onMoveBeat(state.beatId, startTime, endTime);
+  const beginDrag = useCallback(
+    (beatId: string, pointerId: number, clientX: number) => {
+      if (resizeRef.current) return;
+      const next: DragState = {
+        beatId,
+        pointerId,
+        originX: clientX,
+        moved: false,
+        orderIds: baseOrderIds,
+      };
+      dragRef.current = next;
+      setDrag(next);
     },
-    [onMoveBeat],
+    [baseOrderIds],
+  );
+
+  const beginResize = useCallback(
+    (
+      beatId: string,
+      edge: BeatResizeEdge,
+      pointerId: number,
+      clientX: number,
+    ) => {
+      const base = beatsInOrder(beats, baseOrderIds);
+      const next: ResizeState = {
+        beatId,
+        edge,
+        pointerId,
+        originX: clientX,
+        baseBeats: base,
+        previewBeats: base,
+      };
+      resizeRef.current = next;
+      setResize(next);
+    },
+    [baseOrderIds, beats],
   );
 
   useEffect(() => {
     if (!drag) return;
 
-    const onMove = (event: PointerEvent) => {
-      const active = dragRef.current;
-      if (!active || event.pointerId !== active.pointerId) return;
-      const deltaMinutes =
-        (event.clientX - active.originClientX) / BEAT_TIMELINE_PX_PER_MIN;
-      const nextStart = snapBeatTimelineMinutes(active.originStart + deltaMinutes);
-      const next: DragState = { ...active, currentStart: nextStart };
+    const onPointerMove = (event: PointerEvent) => {
+      const current = dragRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
+
+      const delta = Math.abs(event.clientX - current.originX);
+      const moved = current.moved || delta >= DRAG_THRESHOLD_PX;
+
+      let orderIds = current.orderIds;
+      if (moved) {
+        const el = document.elementFromPoint(event.clientX, event.clientY);
+        const row = el?.closest("[data-beat-arrangement-id]");
+        const overId = row?.getAttribute("data-beat-arrangement-id");
+        if (overId && overId !== current.beatId) {
+          orderIds = reorderBeatIds(orderIds, current.beatId, overId);
+        }
+      }
+
+      const next = { ...current, moved, orderIds };
       dragRef.current = next;
       setDrag(next);
     };
 
-    const onUp = (event: PointerEvent) => {
-      const active = dragRef.current;
-      if (!active || event.pointerId !== active.pointerId) return;
-      finishDrag(active);
+    const onPointerUp = (event: PointerEvent) => {
+      const current = dragRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
       dragRef.current = null;
       setDrag(null);
+
+      if (current.moved) {
+        if (current.orderIds.join("|") !== baseOrderIds.join("|")) {
+          void onReorderBeats(current.orderIds);
+        }
+        return;
+      }
+
+      onSelectBeat(current.beatId);
+      void onSwapWithNext(current.beatId);
     };
 
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
     };
-  }, [drag, finishDrag]);
+  }, [baseOrderIds, drag, onReorderBeats, onSelectBeat, onSwapWithNext]);
 
-  const startDrag = (beat: LoroBeat, event: React.PointerEvent) => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const duration = beatDurationMinutes(beat);
-    const next: DragState = {
-      beatId: beat.id,
-      pointerId: event.pointerId,
-      originStart: beat.startTime ?? 0,
-      originClientX: event.clientX,
-      duration,
-      currentStart: beat.startTime ?? 0,
+  useEffect(() => {
+    if (!resize) return;
+
+    const onPointerMove = (event: PointerEvent) => {
+      const current = resizeRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
+
+      const deltaPx = event.clientX - current.originX;
+      const deltaMinutes = deltaPx / BEAT_TIMELINE_PX_PER_MIN;
+      const previewBeats = resizeBeatFromDrag(
+        current.baseBeats,
+        current.beatId,
+        current.edge,
+        deltaMinutes,
+      );
+
+      const next = { ...current, previewBeats };
+      resizeRef.current = next;
+      setResize(next);
     };
-    dragRef.current = next;
-    setDrag(next);
-    onSelectBeat(beat.id);
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  };
+
+    const onPointerUp = (event: PointerEvent) => {
+      const current = resizeRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
+      resizeRef.current = null;
+      setResize(null);
+
+      if (!beatsTimingEqual(current.baseBeats, current.previewBeats)) {
+        void onResizeBeats(current.previewBeats);
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [onResizeBeats, resize]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -144,30 +258,31 @@ export function BeatBoardCanvas({
             className="relative px-0"
             style={{ height: BEAT_ARRANGEMENT_STRIP_HEIGHT }}
           >
-            {displayBeats.map((beat, index) => {
-              const dragging = drag?.beatId === beat.id;
-              return (
-                <div
-                  key={beat.id}
-                  className={[
-                    "absolute bottom-3 top-3 touch-none",
-                    dragging ? "z-20 cursor-grabbing" : "cursor-grab",
-                  ].join(" ")}
-                  style={{ left: beatCardLeft(beat) }}
-                  onPointerDown={(event) => startDrag(beats[index]!, event)}
-                >
-                  <BeatTimelineCard
-                    beat={beat}
-                    index={index}
-                    selected={selectedBeatId === beat.id}
-                    dragging={dragging}
-                    editLabel={editLabel}
-                    onSelect={() => onSelectBeat(beat.id)}
-                    onEdit={() => onEditBeat(beat.id)}
-                  />
-                </div>
-              );
-            })}
+            {slots.map(({ beat, layoutStart }, index) => (
+              <div
+                key={beat.id}
+                data-beat-arrangement-id={beat.id}
+                className="absolute bottom-3 top-3"
+                style={{ left: beatCardLeftAtMinutes(layoutStart) }}
+              >
+                <BeatTimelineCard
+                  beat={beat}
+                  index={index}
+                  selected={selectedBeatId === beat.id}
+                  dragging={drag?.beatId === beat.id && drag.moved}
+                  resizing={resize?.beatId === beat.id}
+                  editLabel={editLabel}
+                  onEdit={() => onEditBeat(beat.id)}
+                  onDragStart={(event) => {
+                    event.preventDefault();
+                    beginDrag(beat.id, event.pointerId, event.clientX);
+                  }}
+                  onResizeStart={(edge, event) => {
+                    beginResize(beat.id, edge, event.pointerId, event.clientX);
+                  }}
+                />
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -185,13 +300,11 @@ export function BeatBoardCanvas({
               paddingLeft: BEAT_TIMELINE_PADDING,
             }}
           >
-            {displayBeats.map((beat, index) => (
+            {slots.map(({ beat, layoutStart }, index) => (
               <div
                 key={`marker-${beat.id}`}
                 className="absolute top-0 bottom-0 w-px bg-[#aeb8b2]/35"
-                style={{
-                  left: (beat.startTime ?? 0) * BEAT_TIMELINE_PX_PER_MIN,
-                }}
+                style={{ left: layoutStart * BEAT_TIMELINE_PX_PER_MIN }}
                 aria-hidden
               >
                 <div

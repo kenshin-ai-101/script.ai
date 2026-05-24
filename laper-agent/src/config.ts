@@ -16,7 +16,3 @@ export function getLaperChatApiUrl(path: string): string {
   const p = path.startsWith("/") ? path : `/${path}`;
   return `${base}${p}`;
 }
-
-export const DEFAULT_ASSISTANT_PERSONA = "laper-default" as const;
-
-export type AssistantPersona = typeof DEFAULT_ASSISTANT_PERSONA;

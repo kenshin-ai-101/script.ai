@@ -137,23 +137,11 @@ export type LoroCharacter = {
   id: string;
   name: string;
   gender?: string;
-  avatar?: string;
   occupation?: string;
   age?: string;
   bio?: string;
   color?: string;
   imageNote?: string;
-  x?: number;
-  y?: number;
-};
-
-export type LoroCharacterRelation = {
-  id: string;
-  source: string;
-  target: string;
-  sourceToTarget?: string;
-  targetToSource?: string;
-  description?: string;
 };
 
 export const SCOUT_STATUS = {
