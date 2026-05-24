@@ -10,11 +10,12 @@ import {
 } from "react";
 
 import { SceneBoardCard } from "@/components/app/project/scenes/SceneBoardCard";
+import { TriangleConnectionLines } from "@/components/TriangleConnectionLines";
 import { DotGridWorkspace } from "@/components/ui/DotGridWorkspace";
 import type { SceneBoardItem } from "@/components/app/project/scenes/use-scene-board-data";
 import {
   SCENE_BOARD_CONNECTOR_STYLE,
-  sceneBoardConnectorPath,
+  sceneBoardConnectorBezier,
 } from "@/lib/scene-board-connectors";
 import {
   sceneBoardCanvasSize,
@@ -100,7 +101,7 @@ export function SceneBoardCanvas({
 
   const { width, height } = sceneBoardCanvasSize(positions);
 
-  const links = useMemo(
+  const flowEdges = useMemo(
     () =>
       items.slice(0, -1).flatMap((item, index) => {
         const next = items[index + 1];
@@ -108,10 +109,13 @@ export function SceneBoardCanvas({
         const from = displayPositions.get(item.scene.id);
         const to = displayPositions.get(next.scene.id);
         if (!from || !to) return [];
+        const curve = sceneBoardConnectorBezier(from, to);
         return [
           {
-            id: `${item.scene.id}-${next.scene.id}`,
-            d: sceneBoardConnectorPath(from, to),
+            from: curve.from,
+            to: curve.to,
+            cp1: curve.cp1,
+            cp2: curve.cp2,
           },
         ];
       }),
@@ -207,21 +211,16 @@ export function SceneBoardCanvas({
         className="relative"
         style={{ width, height, minWidth: "100%", minHeight: "100%" }}
       >
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          width={width}
-          height={height}
-          aria-hidden
-        >
-          {links.map((link) => (
-            <path
-              key={link.id}
-              d={link.d}
-              fill="none"
-              {...SCENE_BOARD_CONNECTOR_STYLE}
-            />
-          ))}
-        </svg>
+        {width > 0 && height > 0 && flowEdges.length > 0 ? (
+          <TriangleConnectionLines
+            containerWidth={width}
+            containerHeight={height}
+            pointEdges={flowEdges}
+            flowLines
+            strokeStyle={SCENE_BOARD_CONNECTOR_STYLE.stroke}
+            lineWidth={SCENE_BOARD_CONNECTOR_STYLE.strokeWidth}
+          />
+        ) : null}
 
         {items.map((item) => {
           const position = displayPositions.get(item.scene.id)!;

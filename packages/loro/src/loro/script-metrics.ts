@@ -249,11 +249,18 @@ export function computeScriptMetrics(
 
     if (blockName === "character") {
       const cid = attrs(child).characterId;
+      let resolvedId: string | null = null;
       if (typeof cid === "string" && cid) {
-        lastCharacterId = cid;
+        resolvedId = cid;
       } else {
         const name = characterNameFromBlock(child, mentions).toLowerCase();
-        lastCharacterId = options?.characterIdsByName?.[name] ?? null;
+        resolvedId = options?.characterIdsByName?.[name] ?? null;
+      }
+      if (resolvedId) {
+        lastCharacterId = resolvedId;
+        if (current.characterDialogues[resolvedId] === undefined) {
+          current.characterDialogues[resolvedId] = 0;
+        }
       }
     } else if (blockName === "dialogue" && lastCharacterId) {
       current.characterDialogues[lastCharacterId] =

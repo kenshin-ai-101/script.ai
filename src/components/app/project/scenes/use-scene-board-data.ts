@@ -5,6 +5,7 @@ import type { Descendant } from "slate";
 
 import {
   computeScriptMetricsFromPlateNodes,
+  slateValueToPlateRoot,
   type LoroCharacter,
   type LoroScene,
   type LoroProjectDoc,
@@ -134,10 +135,9 @@ export function useSceneBoardData(options: {
 
   const metrics = useMemo(() => {
     if (!projectDoc) return null;
-    const root = projectDoc.getPlateRoot(episodeId);
-    if (!root || typeof root !== "object") return null;
-    const children = (root as { children?: unknown[] }).children;
-    if (!Array.isArray(children) || children.length === 0) return null;
+    const root = plateValue?.length
+      ? slateValueToPlateRoot(plateValue)
+      : projectDoc.getPlateRoot(episodeId);
     return computeScriptMetricsFromPlateNodes(root, null, {
       characterIdsByName,
     });
@@ -145,7 +145,8 @@ export function useSceneBoardData(options: {
 
   const items: SceneBoardItem[] = useMemo(() => {
     return scenes.map((scene, index) => {
-      const metric = metrics?.sceneMetricsById[scene.id];
+      const metric =
+        metrics?.sceneMetricsById[scene.id] ?? metrics?.sceneMetrics[index];
       const name = scene.name?.trim() || `Scene ${index + 1}`;
       const timeShort = formatTimeShort(scene.timeOfDay, timeLabels);
 

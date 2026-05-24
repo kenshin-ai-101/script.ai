@@ -18,6 +18,8 @@ type Edge = {
 type PointEdge = {
   from: Point;
   to: Point;
+  cp1?: Point;
+  cp2?: Point;
   label?: string;
 };
 
@@ -31,6 +33,9 @@ type TriangleConnectionLinesProps = {
   pointEdges?: PointEdge[];
   /** Hide relation labels and node glow (flow-line mode). */
   flowLines?: boolean;
+  /** Override default relation edge stroke (scene board uses muted sage). */
+  strokeStyle?: string;
+  lineWidth?: number;
 };
 
 function cssVar(name: string, fallback: string): string {
@@ -109,12 +114,14 @@ function drawCurve(
   cp2y: number,
   x1: number,
   y1: number,
+  strokeStyle: string,
+  lineWidth: number,
 ) {
   ctx.beginPath();
   ctx.moveTo(x0, y0);
   ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x1, y1);
-  ctx.strokeStyle = EDGE_STROKE;
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = strokeStyle;
+  ctx.lineWidth = lineWidth;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.stroke();
@@ -228,6 +235,8 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
   nodes: nodesOverride,
   pointEdges,
   flowLines = false,
+  strokeStyle = EDGE_STROKE,
+  lineWidth = 3.5,
 }: TriangleConnectionLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -258,17 +267,37 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
         pointEdges.forEach((edge, index) => {
           const { x: x0, y: y0 } = edge.from;
           const { x: x1, y: y1 } = edge.to;
-          const { cp1x, cp1y, cp2x, cp2y } = controlPoints(x0, y0, x1, y1);
+          const controls =
+            edge.cp1 && edge.cp2
+              ? {
+                  cp1x: edge.cp1.x,
+                  cp1y: edge.cp1.y,
+                  cp2x: edge.cp2.x,
+                  cp2y: edge.cp2.y,
+                }
+              : controlPoints(x0, y0, x1, y1);
 
-          drawCurve(ctx, x0, y0, cp1x, cp1y, cp2x, cp2y, x1, y1);
+          drawCurve(
+            ctx,
+            x0,
+            y0,
+            controls.cp1x,
+            controls.cp1y,
+            controls.cp2x,
+            controls.cp2y,
+            x1,
+            y1,
+            strokeStyle,
+            lineWidth,
+          );
           drawPulse(
             ctx,
             x0,
             y0,
-            cp1x,
-            cp1y,
-            cp2x,
-            cp2y,
+            controls.cp1x,
+            controls.cp1y,
+            controls.cp2x,
+            controls.cp2y,
             x1,
             y1,
             timestamp + (PULSE_CYCLE_MS / 3) * index,
@@ -289,7 +318,19 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
             to.y,
           );
 
-          drawCurve(ctx, from.x, from.y, cp1x, cp1y, cp2x, cp2y, to.x, to.y);
+          drawCurve(
+            ctx,
+            from.x,
+            from.y,
+            cp1x,
+            cp1y,
+            cp2x,
+            cp2y,
+            to.x,
+            to.y,
+            strokeStyle,
+            lineWidth,
+          );
           drawPulse(
             ctx,
             from.x,
@@ -320,7 +361,16 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
         cancelAnimationFrame(frameRef.current);
       }
     };
-  }, [containerWidth, containerHeight, edges, nodesOverride, pointEdges, flowLines]);
+  }, [
+    containerWidth,
+    containerHeight,
+    edges,
+    nodesOverride,
+    pointEdges,
+    flowLines,
+    strokeStyle,
+    lineWidth,
+  ]);
 
   return (
     <canvas

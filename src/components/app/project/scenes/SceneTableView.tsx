@@ -145,7 +145,7 @@ export function SceneTableView({
                 <CountBadge value={item.characterCount} />
               </td>
               <td className="px-6 py-3">
-                <CountBadge value={item.dialogueCount || item.lineCount} />
+                <CountBadge value={item.lineCount} />
               </td>
             </tr>
           ))}
