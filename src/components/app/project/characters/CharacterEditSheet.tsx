@@ -51,7 +51,7 @@ type CharacterEditLabels = {
 
 type CharacterEditSheetProps = {
   mode: CharacterSheetMode;
-  character?: LoroCharacter;
+  character?: Partial<LoroCharacter>;
   existingCharacters: LoroCharacter[];
   labels: CharacterEditLabels;
   onClose: () => void;

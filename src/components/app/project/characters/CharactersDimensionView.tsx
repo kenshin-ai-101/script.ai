@@ -33,16 +33,17 @@ export function CharactersDimensionView() {
   const p = dict.app.project;
   const labels = p.characters;
   const board = labels.board;
-  const { projectDoc, plateValue, persist } = useProjectScript();
+  const { projectDoc, plateValue, persist, docRevision } = useProjectScript();
   const [viewMode, setViewMode] = useState<CharacterViewMode>("canvas");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   const characters = useMemo((): LoroCharacter[] => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listCharacters();
-  }, [projectDoc]);
+  }, [projectDoc, docRevision]);
 
   const appearances = useMemo(
     () => computeCharacterAppearances(plateValue),
@@ -245,7 +246,6 @@ export function CharactersDimensionView() {
           key="__create__"
           mode="create"
           character={{
-            id: "",
             name: "",
             color: pickNextCharacterColor(characters),
           }}

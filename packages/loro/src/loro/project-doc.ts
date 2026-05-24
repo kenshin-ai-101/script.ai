@@ -431,7 +431,7 @@ export class LoroProjectDoc {
 
   addCharacter(input?: Partial<LoroCharacter>) {
     const character: LoroCharacter = {
-      id: input?.id ?? createLoroId("char"),
+      id: input?.id?.trim() ? input.id.trim() : createLoroId("char"),
       name: input?.name ?? "",
       gender: input?.gender,
       occupation: input?.occupation,
@@ -543,7 +543,7 @@ export class LoroProjectDoc {
 
   addProp(input?: Partial<LoroProp>) {
     const prop: LoroProp = {
-      id: input?.id ?? createLoroId("prop"),
+      id: input?.id?.trim() ? input.id.trim() : createLoroId("prop"),
       name: input?.name ?? "",
       category: input?.category,
       description: input?.description,

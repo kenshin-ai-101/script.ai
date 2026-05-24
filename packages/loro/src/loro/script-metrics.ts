@@ -137,12 +137,21 @@ function textOf(node: unknown): string {
   return "";
 }
 
-function characterLine(node: unknown, mentionIndex: Record<string, string>) {
+function characterNameFromBlock(
+  node: unknown,
+  mentionIndex: Record<string, string>,
+) {
   const a = attrs(node);
   const id = String(a.characterId ?? a.key ?? "");
   const label = String(a.value ?? a.name ?? a.characterName ?? "").trim();
   const plain = textOf(node).trim();
-  const name = label || plain || mentionIndex[id] || id;
+  return (label || plain || mentionIndex[id] || id).replace(/^@/, "").trim();
+}
+
+function characterLine(node: unknown, mentionIndex: Record<string, string>) {
+  const a = attrs(node);
+  const id = String(a.characterId ?? a.key ?? "");
+  const name = characterNameFromBlock(node, mentionIndex);
   return id && name ? `【${name}(character)】` : name;
 }
 
@@ -186,10 +195,16 @@ function createSceneMetric(sceneId: string): SceneMetric {
   };
 }
 
+export type ScriptMetricsOptions = {
+  /** Normalized character name → entity id when script blocks lack characterId. */
+  characterIdsByName?: Record<string, string>;
+};
+
 /** Compute metrics from Plate root JSON (production-compatible). */
 export function computeScriptMetrics(
   plateRoot: unknown,
   activeSceneId?: string | null,
+  options?: ScriptMetricsOptions,
 ): ScriptMetrics {
   if (!plateRoot || typeof plateRoot !== "object") return EMPTY_METRICS;
   const root = plateRoot as Record<string, unknown>;
