@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+/** Remote Supabase projects (uuid) or local IndexedDB projects (`local_<uuid>`). */
+const CHAT_PROJECT_ID_RE =
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|local_[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
+
+export const chatProjectIdSchema = z
+  .string()
+  .min(1)
+  .refine((id) => CHAT_PROJECT_ID_RE.test(id.trim()), {
+    message: "Invalid project id",
+  });
+
 export const chatApiEnvelopeSchema = z.object({
   code: z.literal("ok"),
   data: z.unknown(),
@@ -10,7 +21,7 @@ export const chatApiEnvelopeSchema = z.object({
 export const chatSessionSchema = z.object({
   id: z.string().uuid(),
   user_id: z.string().uuid().optional(),
-  project_id: z.string().uuid(),
+  project_id: chatProjectIdSchema,
   title: z.string(),
   title_source: z.string().optional(),
   model: z.string(),
@@ -31,8 +42,11 @@ export const chatSessionSummarySchema = z.object({
 
 export type ChatSessionSummary = z.infer<typeof chatSessionSummarySchema>;
 
+/** Stored + AI SDK message ids (AI SDK uses short strings, not RFC uuid). */
+export const chatMessageIdSchema = z.string().min(1);
+
 export const chatMessageSchema = z.object({
-  id: z.string().uuid(),
+  id: chatMessageIdSchema,
   session_id: z.string().uuid(),
   role: z.enum(["system", "user", "assistant", "tool"]),
   content: z.unknown(),

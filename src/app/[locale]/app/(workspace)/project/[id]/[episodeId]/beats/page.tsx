@@ -1,5 +1,5 @@
-import { DimensionEntityView } from "@/components/app/project/DimensionEntityView";
+import { BeatsDimensionView } from "@/components/app/project/BeatsDimensionView";
 
 export default function ProjectBeatsPage() {
-  return <DimensionEntityView dimension="beats" />;
+  return <BeatsDimensionView />;
 }

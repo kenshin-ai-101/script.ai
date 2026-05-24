@@ -8,7 +8,8 @@ The built-in companion API (`/api/v1/*` in this Next.js app) stores **project me
 2. Copy `.env.example` → `.env.local` with URL + anon key.
 3. In Supabase Dashboard → **SQL Editor**, run the migration:
 
-   `supabase/migrations/20260520000000_laper_api.sql`
+   `supabase/migrations/20260520000000_laper_api.sql`  
+   `supabase/migrations/20260523000000_laper_chat.sql` (local `laper-chat` sessions)
 
 4. Point the frontend at this app’s API:
 
@@ -35,5 +36,8 @@ npm run check:app-storage
 | `laper_credit_ledger` | Credit history |
 | `laper_community_*` | Likes & comments on public projects |
 | `laper_design_tasks` | Design tab task list |
+| `laper_chat_sessions` | Chat copilot sessions (`laper-chat` / `chat.laper.ai`) |
+| `laper_chat_messages` | Chat message history (UIMessage parts in `content`) |
+| `laper_chat_usage` | Monthly chat round counter per user |
 
 Row Level Security uses the user’s JWT (`Authorization: Bearer …`).

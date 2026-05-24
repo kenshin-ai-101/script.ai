@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   ScreenwritingAgentProvider,
@@ -12,6 +13,9 @@ import {
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { syncScenesFromPlate } from "@/lib/laper-loro";
+import { localePath } from "@/lib/paths";
+import { projectDimensionPath } from "@/lib/project-routes";
+import type { ProjectDimensionId } from "@/lib/project-dimensions";
 
 function agentLabelsFromDict(dict: {
   app: {
@@ -103,6 +107,8 @@ function agentLabelsFromDict(dict: {
 /** Chat panel body — requires ScreenwritingAgentProvider + ProjectScriptProvider. */
 export function ScreenwritingAgentChatBody() {
   const { open, projectId } = useScreenwritingAgent();
+  const router = useRouter();
+  const { locale } = useDictionary();
   const {
     projectDoc,
     episodeId,
@@ -145,9 +151,65 @@ export function ScreenwritingAgentChatBody() {
     ],
   );
 
+  const navigateToDimension = useMemo(
+    () => (dimension: ProjectDimensionId) => {
+      router.push(
+        localePath(
+          locale,
+          projectDimensionPath(projectId, dimension, episodeId),
+        ),
+      );
+    },
+    [episodeId, locale, projectId, router],
+  );
+
+  const handleToolCallFinished = useMemo(
+    () =>
+      ({ toolName, input }: { toolName: string; input: unknown }) => {
+        if (toolName === "edit_script") {
+          navigateToDimension("script");
+          return;
+        }
+
+        if (
+          !input ||
+          typeof input !== "object" ||
+          (toolName !== "edit_entity" && toolName !== "edit_entities")
+        ) {
+          return;
+        }
+
+        const record = input as {
+          entity_type?: string;
+          op?: string;
+        };
+
+        if (
+          record.entity_type === "character" ||
+          record.op === "upsert_characters"
+        ) {
+          navigateToDimension("characters");
+          return;
+        }
+
+        if (
+          record.entity_type === "location" ||
+          record.op === "upsert_locations"
+        ) {
+          navigateToDimension("locations");
+        }
+      },
+    [navigateToDimension],
+  );
+
   if (!open) return null;
 
-  return <ScreenwritingChatPanel toolContext={toolContext} />;
+  return (
+    <ScreenwritingChatPanel
+      toolContext={toolContext}
+      onToolCallFinished={handleToolCallFinished}
+    />
+  );
 }
 
 export function ScreenwritingAgentRoot({

@@ -1,7 +1,15 @@
 import { redirect } from "next/navigation";
-import { isLocale, type Locale } from "@/i18n/config";
+import { headers } from "next/headers";
+import { isLocale } from "@/i18n/config";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+
+const CURRENT_PATH_HEADER = "x-laper-current-path";
+
+function resolveLoginNextPath(currentPath: string | null) {
+  if (!currentPath?.startsWith("/app")) return "/app/recents";
+  return currentPath;
+}
 
 export default async function AppLayout({
   children,
@@ -23,7 +31,10 @@ export default async function AppLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login?next=/app/recents");
+    const next = resolveLoginNextPath(
+      (await headers()).get(CURRENT_PATH_HEADER),
+    );
+    redirect(`/login?next=${encodeURIComponent(next)}`);
   }
 
   return children;

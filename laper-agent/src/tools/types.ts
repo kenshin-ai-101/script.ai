@@ -54,6 +54,8 @@ export type ToolScriptNode = {
   character_id?: string;
   location_name?: string;
   location_id?: string;
+  /** Existing or preallocated scene entity id, e.g. SCENE_xxxxxxxx. */
+  scene_id?: string;
   int_ext?: string;
   time_of_day?: string;
   transition_type?: string;
@@ -108,6 +110,13 @@ export type ProjectMetaPatch = {
   projectSynopsis?: string;
   projectType?: string;
   projectDuration?: number;
+};
+
+export type EditEntityInput = {
+  entity_type: "character" | "location" | "beat" | "project_meta";
+  op: "create" | "update" | "delete";
+  id?: string;
+  fields?: Record<string, unknown>;
 };
 
 export type EditEntitiesInput =

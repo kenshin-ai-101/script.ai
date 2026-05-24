@@ -1,7 +1,7 @@
 import type { Descendant } from "slate";
 
 import { extractPlateText } from "../script/plate-text";
-import { createLoroId } from "./ids";
+import { createSceneId, isSceneId } from "./ids";
 import type { LoroProjectDoc } from "./project-doc";
 import {
   LOCATION_TYPE,
@@ -51,18 +51,21 @@ export function syncScenesFromPlate(
     const heading = extractPlateText(node).trim() || `Scene ${order + 1}`;
     const parsed = parseSceneHeading(heading);
     let sceneId = node.sceneId;
-    if (sceneId && existingById.has(sceneId)) {
+    const existingScene = sceneId ? existingById.get(sceneId) : undefined;
+    if (sceneId && isSceneId(sceneId) && !usedIds.has(sceneId)) {
       usedIds.add(sceneId);
       doc.upsertScene(episodeId, {
+        ...existingScene,
         id: sceneId,
         name: parsed.locationName === "—" ? heading : parsed.locationName,
         locationType: normalizeLocationType(parsed.locationType),
         timeOfDay: normalizeTimeOfDay(parsed.timeOfDay),
       });
     } else {
-      sceneId = createLoroId("scene");
+      sceneId = createSceneId([...existingById.keys(), ...usedIds]);
       usedIds.add(sceneId);
       doc.upsertScene(episodeId, {
+        ...existingScene,
         id: sceneId,
         name: parsed.locationName === "—" ? heading : parsed.locationName,
         locationType: normalizeLocationType(parsed.locationType),

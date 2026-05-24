@@ -3,19 +3,17 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { motion } from "framer-motion";
 import {
   Clock,
   FolderKanban,
-  Gift,
-  Globe,
+  Notebook,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Trash2,
-  Wallet,
 } from "lucide-react";
 import { AppUserFooter } from "@/components/app/AppUserFooter";
 import { ModalHost } from "@/components/modals/ModalHost";
@@ -25,17 +23,24 @@ import { useLaperSession } from "@/hooks/use-laper-session";
 import { warnStorageMisconfiguration } from "@/lib/app-storage/guard";
 import { beginCreateProject } from "@/lib/modals/create-project-flow";
 import { localePath } from "@/lib/paths";
+import { pathAfterCreateProject } from "@/lib/navigate-after-create-project";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const SIDEBAR_EXPANDED = 240;
 const SIDEBAR_COLLAPSED = 72;
 
 const NAV_ITEMS = [
+  {
+    id: "new",
+    segment: "app/new",
+    icon: Plus,
+    i18n: "newProject" as const,
+  },
   { id: "recents", segment: "app/recents", icon: Clock, i18n: "recents" as const },
   {
     id: "community",
     segment: "app/community",
-    icon: Globe,
+    icon: Notebook,
     i18n: "community" as const,
   },
   {
@@ -61,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { dict, locale } = useDictionary();
   const shell = dict.app.shell;
   const pathname = usePathname();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [expanded, setExpanded] = useState(true);
 
@@ -93,11 +99,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ModalHost />
       <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
         {!isProjectEditor ? (
-        <motion.aside
-          className="z-20 flex h-screen shrink-0 flex-col overflow-hidden bg-sidebar"
-          animate={{ width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }}
-          transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-        >
+          <motion.aside
+            className="z-20 flex h-screen shrink-0 flex-col overflow-hidden bg-sidebar"
+            animate={{ width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }}
+            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+          >
           <div
             className={
               expanded
@@ -169,7 +175,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => {
-                    void beginCreateProject(() => {});
+                    void beginCreateProject((projectId, options) => {
+                      router.push(
+                        pathAfterCreateProject(locale, projectId, options),
+                      );
+                    });
                   }}
                   className={
                     expanded
@@ -193,7 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <AppUserFooter user={user} expanded={expanded} />
           </nav>
-        </motion.aside>
+          </motion.aside>
         ) : null}
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">

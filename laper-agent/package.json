@@ -9,7 +9,11 @@
     "./react": "./src/react/index.ts",
     "./client": "./src/client/index.ts",
     "./tools": "./src/tools/index.ts",
-    "./server": "./src/server/index.ts"
+    "./server": "./src/server/index.ts",
+    "./prompts": "./src/prompts/screenwriting-copilot.ts",
+    "./server/deepseek-messages": "./src/server/deepseek-messages.ts",
+    "./chat/sanitize-ui-messages": "./src/chat/sanitize-ui-messages.ts",
+    "./server/load-env": "./src/server/load-env.ts"
   },
   "scripts": {
     "dev": "tsx src/server/dev.ts",

@@ -46,6 +46,11 @@ const THINKING_PHRASES = [
 
 type ScreenwritingChatPanelProps = {
   toolContext: ScreenplayToolContext;
+  onToolCallFinished?: (event: {
+    toolName: string;
+    input: unknown;
+    output: unknown;
+  }) => void;
 };
 
 function ChatPanelHeader({
@@ -422,8 +427,17 @@ function ChatComposer({
   );
 }
 
-export function ScreenwritingChatPanel({ toolContext }: ScreenwritingChatPanelProps) {
-  const { labels, setOpen, projectId } = useScreenwritingAgent();
+export function ScreenwritingChatPanel({
+  toolContext,
+  onToolCallFinished,
+}: ScreenwritingChatPanelProps) {
+  const {
+    labels,
+    setOpen,
+    projectId,
+    pendingInitialUserMessage,
+    setPendingInitialUserMessage,
+  } = useScreenwritingAgent();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [historyKey, setHistoryKey] = useState(0);
 
@@ -437,11 +451,13 @@ export function ScreenwritingChatPanel({ toolContext }: ScreenwritingChatPanelPr
     sendUserMessage,
     stop,
     getUiMessageText,
+    historyReady,
   } = useScreenwritingChat({
     projectId,
     sessionId: sessionsApi.currentSessionId,
     enabled: !!sessionsApi.currentSessionId,
     toolContext,
+    onToolCallFinished,
     historyKey,
   });
 
@@ -508,6 +524,39 @@ export function ScreenwritingChatPanel({ toolContext }: ScreenwritingChatPanelPr
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [visibleMessages.length, isBusy, displayError]);
+
+  const initialPromptSentRef = useRef(false);
+
+  useEffect(() => {
+    const text = pendingInitialUserMessage?.trim();
+    if (!text || initialPromptSentRef.current) return;
+    if (
+      sessionsApi.loading ||
+      booting ||
+      !historyReady ||
+      !sessionsApi.currentSessionId ||
+      isBusy
+    ) {
+      return;
+    }
+    if (visibleMessages.length > 0) {
+      setPendingInitialUserMessage(null);
+      return;
+    }
+    initialPromptSentRef.current = true;
+    sendUserMessage(text);
+    setPendingInitialUserMessage(null);
+  }, [
+    pendingInitialUserMessage,
+    sessionsApi.loading,
+    sessionsApi.currentSessionId,
+    booting,
+    historyReady,
+    isBusy,
+    visibleMessages.length,
+    sendUserMessage,
+    setPendingInitialUserMessage,
+  ]);
 
   const onNewChat = useCallback(async () => {
     await sessionsApi.createSession();

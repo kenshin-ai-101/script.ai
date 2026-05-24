@@ -11,7 +11,7 @@
 | [`laper-backend/`](laper-backend/) | Go · Gin · Supabase REST | 生产 API `api.laper.ai` | Go 占位；`node-api/` 为当前 Next 兼容实现 |
 | [`laper-lorosync/`](laper-lorosync/) | Node · WebSocket | 剧本 CRDT 实时同步 | **已提取** — `npm run dev:lorosync` |
 | [`laper-agent/`](laper-agent/) | Python 3.13 · ADK · FastAPI | AI Agent 编排 | 占位 |
-| [`laper-chat/`](laper-chat/) | Bun · Mastra · Hono · ai-sdk | 对话 / Chat 服务 | 占位 |
+| [`laper-chat/`](laper-chat/) | Node · Mastra · Hono · ai-sdk | 对话 / Chat 服务（本地对齐 `chat.laper.ai`） | **`npm run dev:chat`** |
 
 ## 共享包 (`packages/`)
 
@@ -51,6 +51,10 @@ npm run dev
 
 # 终端 2 — 剧本跨浏览器同步
 npm run dev:lorosync
+
+# 终端 3 — 编剧副手 Chat（Mastra + /v1，对齐 chat.laper.ai）
+npm run dev:chat
+# .env.local: NEXT_PUBLIC_LAPER_CHAT_URL=http://127.0.0.1:8090
 ```
 
 `.env.local` 中 `NEXT_PUBLIC_LORO_SYNC_URL=ws://127.0.0.1:8787`。

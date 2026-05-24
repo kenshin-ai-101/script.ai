@@ -37,8 +37,9 @@ const routes: Record<string, Handler> = {
   "user/referral/redeem": (c, u, b) => user.referralRedeem(c, u, b),
   "user/referral/list": (c, u, b) => user.referralList(c, u, b),
 
-  "community/project/list": (c, _u, b) => community.communityProjectList(c, b),
-  "community/project/detail": (c, _u, b) => community.communityProjectDetail(c, b),
+  "community/project/list": (c, u, b) => community.communityProjectList(c, u.id, b),
+  "community/project/detail": (c, u, b) =>
+    community.communityProjectDetail(c, u.id, b),
   "community/like": (c, u, b) => community.communityLike(c, u.id, b),
   "community/unlike": (c, u, b) => community.communityUnlike(c, u.id, b),
   "community/copy": (c, u, b) => community.communityCopy(c, u.id, b),

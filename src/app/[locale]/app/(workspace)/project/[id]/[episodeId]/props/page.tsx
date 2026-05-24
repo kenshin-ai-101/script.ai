@@ -1,5 +1,5 @@
-import { DimensionEntityView } from "@/components/app/project/DimensionEntityView";
+import { PropsDimensionView } from "@/components/app/project/PropsDimensionView";
 
 export default function ProjectPropsPage() {
-  return <DimensionEntityView dimension="props" />;
+  return <PropsDimensionView />;
 }

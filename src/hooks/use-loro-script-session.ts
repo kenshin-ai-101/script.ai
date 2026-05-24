@@ -51,7 +51,13 @@ export function useLoroScriptSession(
   const [syncReady, setSyncReady] = useState(false);
   /** Bumps only when remote/collab content replaces the editor (not local saves). */
   const [remoteApplyRevision, setRemoteApplyRevision] = useState(0);
+  /** Bumps when Loro entity data changes without a plate fingerprint change (beats, characters, …). */
+  const [docRevision, setDocRevision] = useState(0);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [projectDoc, setProjectDoc] = useState<
+    LoroProjectSession["projectDoc"] | null
+  >(null);
+  const [sessionEpisodeId, setSessionEpisodeId] = useState(episodeId);
   const sessionRef = useRef<LoroProjectSession | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
@@ -67,12 +73,14 @@ export function useLoroScriptSession(
       setSyncReady(session.isLoroSyncReady());
 
       if (fingerprint === plateFingerprintRef.current) {
+        setDocRevision((n) => n + 1);
         return;
       }
 
       plateFingerprintRef.current = fingerprint;
       setPlateValue(next);
       setRemoteApplyRevision((n) => n + 1);
+      setDocRevision((n) => n + 1);
     } catch (err) {
       console.warn("[loro] Failed to read plate from session", err);
       setError(
@@ -109,6 +117,8 @@ export function useLoroScriptSession(
         await seedLocalPreviewIfEmpty(userId, projectId, loroSession);
 
         sessionRef.current = loroSession;
+        setProjectDoc(loroSession.projectDoc);
+        setSessionEpisodeId(loroSession.episodeId);
         if (process.env.NODE_ENV !== "production") {
           console.info("[laper] script sync", {
             enabled: isLoroWebSyncEnabled(),
@@ -137,6 +147,8 @@ export function useLoroScriptSession(
       if (saveTimer.current) clearTimeout(saveTimer.current);
       const session = sessionRef.current;
       sessionRef.current = null;
+      setProjectDoc(null);
+      setSessionEpisodeId(episodeId);
       if (session) {
         session.release();
       }
@@ -152,6 +164,7 @@ export function useLoroScriptSession(
     );
     setSyncStatus(session.getSyncStatus());
     setSyncReady(session.isLoroSyncReady());
+    setDocRevision((n) => n + 1);
   }, []);
 
   /** Immediate Loro flush (agent edit_script writeback — no debounce). */
@@ -214,8 +227,6 @@ export function useLoroScriptSession(
     }, 400);
   }, []);
 
-  const session = sessionRef.current;
-
   return {
     plateValue,
     loading,
@@ -223,11 +234,12 @@ export function useLoroScriptSession(
     syncStatus,
     syncReady,
     remoteApplyRevision,
+    docRevision,
     savePlate,
     commitPlate,
     persist,
     retry,
-    projectDoc: session?.projectDoc ?? null,
-    episodeId: session?.episodeId ?? episodeId,
+    projectDoc,
+    episodeId: sessionEpisodeId,
   };
 }

@@ -8,6 +8,7 @@ import {
 } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { sanitizeUiMessagesForModel } from "../chat/sanitize-ui-messages";
 import { getLaperChatApiUrl } from "../config";
 import {
   ChatApiError,
@@ -80,16 +81,30 @@ export function useScreenwritingChat(options: {
   sessionId: string | null;
   enabled: boolean;
   toolContext: ScreenplayToolContext;
+  onToolCallFinished?: (event: {
+    toolName: string;
+    input: unknown;
+    output: unknown;
+  }) => void;
   /** Bump to reload messages for the active session (switch / new chat). */
   historyKey?: number;
 }) {
-  const { projectId, sessionId, enabled, toolContext, historyKey = 0 } =
-    options;
+  const {
+    projectId,
+    sessionId,
+    enabled,
+    toolContext,
+    onToolCallFinished,
+    historyKey = 0,
+  } = options;
   const [bootError, setBootError] = useState<string | null>(null);
   const [booting, setBooting] = useState(false);
+  const [loadedSessionId, setLoadedSessionId] = useState<string | null>(null);
 
   const toolContextRef = useRef(toolContext);
-  toolContextRef.current = toolContext;
+  useEffect(() => {
+    toolContextRef.current = toolContext;
+  }, [toolContext]);
 
   const transport = useMemo(
     () =>
@@ -123,28 +138,41 @@ export function useScreenwritingChat(options: {
         toolCallId: toolCall.toolCallId,
         output: toolOutputForModel(result),
       });
+      onToolCallFinished?.({
+        toolName: toolCall.toolName,
+        input: toolCall.input,
+        output: result,
+      });
     },
   });
 
-  addToolOutputRef.current = chat.addToolOutput;
+  useEffect(() => {
+    addToolOutputRef.current = chat.addToolOutput;
+  }, [chat.addToolOutput]);
 
   useEffect(() => {
     if (!enabled || !sessionId) {
       chat.setMessages([]);
       setBootError(null);
       setBooting(false);
+      setLoadedSessionId(null);
       return;
     }
 
     let cancelled = false;
+    chat.setMessages([]);
     setBooting(true);
     setBootError(null);
+    setLoadedSessionId(null);
 
     void (async () => {
       try {
         const history = await listSessionMessages(sessionId);
         if (cancelled) return;
-        chat.setMessages(historyToUiMessages(history));
+        chat.setMessages(
+          sanitizeUiMessagesForModel(historyToUiMessages(history)),
+        );
+        setLoadedSessionId(sessionId);
       } catch (err) {
         if (cancelled) return;
         if (err instanceof ChatApiError) {
@@ -155,6 +183,7 @@ export function useScreenwritingChat(options: {
           );
         }
         chat.setMessages([]);
+        setLoadedSessionId(sessionId);
       } finally {
         if (!cancelled) setBooting(false);
       }
@@ -193,6 +222,7 @@ export function useScreenwritingChat(options: {
   return {
     ...chat,
     sessionId,
+    historyReady: enabled && !!sessionId && loadedSessionId === sessionId,
     booting,
     bootError,
     sendUserMessage,

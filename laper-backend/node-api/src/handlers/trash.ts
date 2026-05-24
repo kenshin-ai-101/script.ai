@@ -9,7 +9,7 @@ export async function trashList(
   userId: string,
   body: { page?: number; page_size?: number; search?: string },
 ) {
-  let q = client
+  const q = client
     .from("laper_projects")
     .select("*")
     .eq("user_id", userId)

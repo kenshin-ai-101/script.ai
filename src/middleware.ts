@@ -7,6 +7,7 @@ import {
 import { updateSession } from "@/lib/supabase/middleware";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
+const CURRENT_PATH_HEADER = "x-laper-current-path";
 
 function shouldBypassLocaleRouting(pathname: string) {
   return (
@@ -21,9 +22,17 @@ function shouldBypassLocaleRouting(pathname: string) {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(
+    CURRENT_PATH_HEADER,
+    `${pathname}${request.nextUrl.search}`,
+  );
 
   if (shouldBypassLocaleRouting(pathname)) {
-    return updateSession(request);
+    return updateSession(
+      request,
+      NextResponse.next({ request: { headers: requestHeaders } }),
+    );
   }
 
   const firstSegment = pathname.split("/")[1];
@@ -46,7 +55,9 @@ export async function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
 
-  const response = NextResponse.rewrite(url);
+  const response = NextResponse.rewrite(url, {
+    request: { headers: requestHeaders },
+  });
   response.cookies.set(LOCALE_COOKIE, locale, {
     path: "/",
     maxAge: ONE_YEAR,

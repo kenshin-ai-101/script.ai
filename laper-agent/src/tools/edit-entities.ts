@@ -3,7 +3,183 @@ import { LORO_META } from "@laper/loro";
 
 import { replanBeatTiming, type ReplanBeatTimingStrategy } from "./beat-timing";
 import { buildProjectMetaOutput } from "./project-meta";
-import type { EditEntitiesInput, ScreenplayToolContext, ToolResult } from "./types";
+import type {
+  EditEntitiesInput,
+  EditEntityInput,
+  ScreenplayToolContext,
+  ToolResult,
+} from "./types";
+
+function stringField(
+  fields: Record<string, unknown> | undefined,
+  ...keys: string[]
+) {
+  for (const key of keys) {
+    const value = fields?.[key];
+    if (typeof value === "string") return value;
+    if (typeof value === "number") return String(value);
+  }
+  return undefined;
+}
+
+function numberField(
+  fields: Record<string, unknown> | undefined,
+  ...keys: string[]
+) {
+  for (const key of keys) {
+    const value = fields?.[key];
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim()) {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+  }
+  return undefined;
+}
+
+function projectMetaPatch(fields: Record<string, unknown> | undefined) {
+  return {
+    projectTitle: stringField(fields, "projectTitle", "project_title", "title"),
+    projectDescription: stringField(
+      fields,
+      "projectDescription",
+      "project_description",
+      "description",
+    ),
+    projectAuthor: stringField(fields, "projectAuthor", "project_author", "author"),
+    projectGenre: stringField(fields, "projectGenre", "project_genre", "genre"),
+    projectSynopsis: stringField(
+      fields,
+      "projectSynopsis",
+      "project_synopsis",
+      "synopsis",
+    ),
+    projectType: stringField(fields, "projectType", "project_type", "type"),
+    projectDuration: numberField(
+      fields,
+      "projectDuration",
+      "project_duration",
+      "duration",
+    ),
+  };
+}
+
+export function executeEditEntity(
+  ctx: ScreenplayToolContext,
+  input: EditEntityInput,
+): ToolResult {
+  const doc = ctx.projectDoc;
+  if (!doc) {
+    return { ok: false, summary: "Project document not loaded" };
+  }
+
+  const { episodeId } = ctx;
+  const fields = input.fields ?? {};
+
+  if (input.entity_type === "project_meta") {
+    if (input.op === "delete") {
+      return { ok: false, summary: "project_meta cannot be deleted" };
+    }
+    doc.updateCoverMeta(projectMetaPatch(fields));
+    const meta = doc.getMetaMap();
+    const projectType = stringField(fields, "projectType", "project_type", "type");
+    const projectDuration = numberField(
+      fields,
+      "projectDuration",
+      "project_duration",
+      "duration",
+    );
+    if (projectType !== undefined) meta.set(LORO_META.PROJECT_TYPE, projectType);
+    if (projectDuration !== undefined) {
+      meta.set(LORO_META.PROJECT_DURATION, projectDuration);
+    }
+    meta.set(LORO_META.UPDATED_AT, new Date().toISOString());
+    void ctx.persist();
+    return {
+      ok: true,
+      summary: "Updated project meta",
+      data: buildProjectMetaOutput(doc, ctx.projectId),
+    };
+  }
+
+  if (input.op === "delete") {
+    if (!input.id) return { ok: false, summary: "delete requires id" };
+    if (input.entity_type === "character") doc.deleteCharacter(input.id);
+    if (input.entity_type === "location") doc.deleteLocation(input.id);
+    if (input.entity_type === "beat") doc.deleteBeat(episodeId, input.id);
+    void ctx.persist();
+    return {
+      ok: true,
+      summary: `Deleted ${input.entity_type}`,
+      data: { entity_type: input.entity_type, id: input.id },
+    };
+  }
+
+  if (input.entity_type === "character") {
+    const row = {
+      id: input.id,
+      name: stringField(fields, "name") ?? "New character",
+      gender: stringField(fields, "gender"),
+      occupation: stringField(fields, "occupation"),
+      age: stringField(fields, "age"),
+      bio: stringField(fields, "bio", "description"),
+      color: stringField(fields, "color"),
+    };
+    const saved =
+      input.op === "update" && input.id
+        ? (doc.upsertCharacter({ ...row, id: input.id }), { ...row, id: input.id })
+        : doc.addCharacter(row);
+    void ctx.persist();
+    return {
+      ok: true,
+      summary: `${input.op === "update" ? "Updated" : "Created"} character`,
+      data: saved,
+    };
+  }
+
+  if (input.entity_type === "location") {
+    const row = {
+      id: input.id,
+      name: stringField(fields, "name") ?? "New location",
+      description: stringField(fields, "description", "bio"),
+      address: stringField(fields, "address"),
+    };
+    const saved =
+      input.op === "update" && input.id
+        ? (doc.upsertLocation({ ...row, id: input.id }), { ...row, id: input.id })
+        : doc.addLocation(row);
+    void ctx.persist();
+    return {
+      ok: true,
+      summary: `${input.op === "update" ? "Updated" : "Created"} location`,
+      data: saved,
+    };
+  }
+
+  if (input.entity_type === "beat") {
+    const row = {
+      id: input.id,
+      name: stringField(fields, "name") ?? "New beat",
+      description: stringField(fields, "description"),
+      startTime: numberField(fields, "startTime", "start_time") ?? 0,
+      endTime: numberField(fields, "endTime", "end_time") ?? 10,
+      color: stringField(fields, "color"),
+    };
+    const saved =
+      input.op === "update" && input.id
+        ? (doc.upsertBeat(episodeId, { ...row, id: input.id }),
+          { ...row, id: input.id })
+        : doc.addBeat(episodeId, row);
+    void ctx.persist();
+    return {
+      ok: true,
+      summary: `${input.op === "update" ? "Updated" : "Created"} beat`,
+      data: saved,
+    };
+  }
+
+  return { ok: false, summary: "Unknown edit_entity entity_type" };
+}
 
 export function executeEditEntities(
   ctx: ScreenplayToolContext,

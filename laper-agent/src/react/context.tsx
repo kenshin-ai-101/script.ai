@@ -96,6 +96,9 @@ type ScreenwritingAgentContextValue = {
   setOpen: (open: boolean) => void;
   toggleOpen: () => void;
   labels: ScreenwritingAgentLabels;
+  /** First user message after「新建」with story prompt (consumed by chat panel). */
+  pendingInitialUserMessage: string | null;
+  setPendingInitialUserMessage: (message: string | null) => void;
 };
 
 const ScreenwritingAgentContext =
@@ -111,6 +114,9 @@ export function ScreenwritingAgentProvider({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [pendingInitialUserMessage, setPendingInitialUserMessage] = useState<
+    string | null
+  >(null);
   const labels = useMemo(
     () => ({ ...defaultLabels, ...labelsProp }),
     [labelsProp],
@@ -127,8 +133,16 @@ export function ScreenwritingAgentProvider({
       setOpen,
       toggleOpen,
       labels,
+      pendingInitialUserMessage,
+      setPendingInitialUserMessage,
     }),
-    [projectId, open, toggleOpen, labels],
+    [
+      projectId,
+      open,
+      toggleOpen,
+      labels,
+      pendingInitialUserMessage,
+    ],
   );
 
   return (

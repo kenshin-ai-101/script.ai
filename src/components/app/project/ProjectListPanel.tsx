@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 
+import { ProjectBeatListItem } from "@/components/app/project/beats/ProjectBeatListItem";
 import { ProjectSceneListItem } from "@/components/app/project/ProjectSceneListItem";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import type { ProjectDimensionId } from "@/lib/project-dimensions";
+import {
+  dimensionUsesSceneSelectedParam,
+  replaceSceneSelectedInUrl,
+} from "@/lib/scene-selected-url";
 import type { Descendant } from "slate";
 
 type ProjectListPanelProps = {
@@ -28,65 +34,116 @@ export function ProjectListPanel({ dimension }: ProjectListPanelProps) {
   const { dict } = useDictionary();
   const p = dict.app.project;
   const hydrated = useHydrated();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const {
     loading,
     projectDoc,
     episodeId,
     plateValue,
+    docRevision,
     selectedSceneId,
     selectScene,
     deleteScene,
-    selectedShotId,
-    selectShot,
   } = useProjectScript();
 
   const scenes = useMemo(() => {
+    void plateValue;
     if (!projectDoc) return [];
     return projectDoc.listScenes(episodeId);
   }, [projectDoc, episodeId, plateValue]);
+  const selectedSceneFromUrl = searchParams.get("selected");
+  const urlSelectedScene =
+    scenes.find((scene) => scene.id === selectedSceneFromUrl) ?? null;
+
+  const replaceSelectedSceneUrl = useCallback(
+    (sceneId: string) => {
+      if (!dimensionUsesSceneSelectedParam(dimension)) return;
+      replaceSceneSelectedInUrl(pathname, searchParams, sceneId);
+    },
+    [dimension, pathname, searchParams],
+  );
 
   const beats = useMemo(() => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listBeats(episodeId);
-  }, [projectDoc, episodeId, plateValue]);
+  }, [projectDoc, episodeId, docRevision]);
 
   const characters = useMemo(() => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listCharacters();
-  }, [projectDoc, plateValue]);
+  }, [projectDoc, docRevision]);
 
   const locationsList = useMemo(() => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listLocations();
-  }, [projectDoc, plateValue]);
+  }, [projectDoc, docRevision]);
 
   const propsList = useMemo(() => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listProps();
-  }, [projectDoc, plateValue]);
-
-  const shots = useMemo(() => {
-    if (!projectDoc) return [];
-    return projectDoc.listShots(episodeId);
-  }, [projectDoc, episodeId, plateValue]);
+  }, [projectDoc, docRevision]);
 
   useEffect(() => {
     if (!hydrated) return;
-    if (dimension !== "script" && dimension !== "scenes") return;
+    const usesSceneList =
+      dimension === "script" ||
+      dimension === "scenes" ||
+      dimension === "storyboard";
+    if (!usesSceneList) return;
     if (scenes.length === 0) return;
+    if (dimensionUsesSceneSelectedParam(dimension) && urlSelectedScene) return;
     if (selectedSceneId) return;
     const first = scenes[0];
     const idx = sceneNodeIndex(plateValue, first.id);
     selectScene(idx >= 0 ? idx : 0, first.id);
-  }, [dimension, scenes, selectedSceneId, plateValue, selectScene, hydrated]);
+    if (dimensionUsesSceneSelectedParam(dimension)) {
+      replaceSelectedSceneUrl(first.id);
+    }
+  }, [
+    dimension,
+    scenes,
+    selectedSceneId,
+    plateValue,
+    selectScene,
+    hydrated,
+    urlSelectedScene,
+    replaceSelectedSceneUrl,
+  ]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    if (dimension !== "storyboard") return;
-    if (shots.length === 0) return;
-    if (selectedShotId) return;
-    selectShot(shots[0].id);
-  }, [dimension, shots, selectedShotId, selectShot, hydrated]);
+    if (!hydrated || !dimensionUsesSceneSelectedParam(dimension)) return;
+    if (!urlSelectedScene) return;
+    if (selectedSceneId === urlSelectedScene.id) return;
+    const idx = sceneNodeIndex(plateValue, urlSelectedScene.id);
+    selectScene(idx >= 0 ? idx : 0, urlSelectedScene.id);
+  }, [
+    dimension,
+    hydrated,
+    plateValue,
+    selectScene,
+    selectedSceneId,
+    urlSelectedScene,
+  ]);
+
+  useEffect(() => {
+    if (!hydrated || !dimensionUsesSceneSelectedParam(dimension)) return;
+    if (urlSelectedScene) return;
+    if (!selectedSceneId) return;
+    if (!scenes.some((scene) => scene.id === selectedSceneId)) return;
+    replaceSelectedSceneUrl(selectedSceneId);
+  }, [
+    dimension,
+    hydrated,
+    replaceSelectedSceneUrl,
+    scenes,
+    selectedSceneId,
+    urlSelectedScene,
+  ]);
 
   const listPending = !hydrated || loading || !projectDoc;
 
@@ -106,7 +163,11 @@ export function ProjectListPanel({ dimension }: ProjectListPanelProps) {
     );
   }
 
-  if (dimension === "script" || dimension === "scenes") {
+  if (
+    dimension === "script" ||
+    dimension === "scenes" ||
+    dimension === "storyboard"
+  ) {
     return (
       <div className="flex flex-col px-2 pb-2">
         <ul className="flex flex-col gap-1.5">
@@ -128,6 +189,7 @@ export function ProjectListPanel({ dimension }: ProjectListPanelProps) {
                   onClick={() => {
                     const idx = sceneNodeIndex(plateValue, scene.id);
                     selectScene(idx >= 0 ? idx : 0, scene.id);
+                    replaceSelectedSceneUrl(scene.id);
                   }}
                   onDelete={() => void deleteScene(scene.id)}
                   deleteLabel={p.scenes.deleteAction}
@@ -146,12 +208,33 @@ export function ProjectListPanel({ dimension }: ProjectListPanelProps) {
   }
 
   if (dimension === "beats") {
+    const selectedBeatId = hydrated ? searchParams.get("beat") : null;
     return (
-      <div className="pl-4 pb-2">
-        <EntityList
-          items={beats.map((b) => b.name || p.beats.unnamed)}
-          empty={p.beats.empty}
-        />
+      <div className="flex flex-col gap-1.5 px-2 pb-2">
+        {beats.map((beat, index) => (
+          <ProjectBeatListItem
+            key={beat.id}
+            beat={beat}
+            index={index}
+            selected={selectedBeatId === beat.id}
+            unnamedLabel={p.beats.unnamed}
+            dragLabel={p.beats.board.dragToReorder}
+            onClick={() => {
+              const next = new URLSearchParams(searchParams.toString());
+              next.set("beat", beat.id);
+              window.history.replaceState(
+                null,
+                "",
+                `${pathname}?${next.toString()}`,
+              );
+            }}
+          />
+        ))}
+        {beats.length === 0 ? (
+          <p className="px-2 py-4 text-xs text-muted-foreground">
+            {p.beats.empty}
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -194,45 +277,6 @@ export function ProjectListPanel({ dimension }: ProjectListPanelProps) {
       <p className="px-2 py-4 text-xs text-muted-foreground">
         {p.assets.listInSidebar}
       </p>
-    );
-  }
-
-  if (dimension === "storyboard") {
-    return (
-      <div className="flex flex-col gap-1 pl-4 pb-2">
-        <ul className="flex flex-col gap-1">
-          {shots.map((shot) => {
-            const sceneName =
-              scenes.find((s) => s.id === shot.sceneId)?.name ??
-              p.storyboard.unassignedScene;
-            const label =
-              shot.shotNumber != null && shot.shotNumber !== ""
-                ? `${sceneName} · ${shot.shotNumber}`
-                : sceneName;
-            return (
-              <li key={shot.id}>
-                <button
-                  type="button"
-                  onClick={() => selectShot(shot.id)}
-                  className={[
-                    "w-full rounded-lg px-2.5 py-[5px] text-left text-base transition-colors",
-                    selectedShotId === shot.id
-                      ? "bg-sidebar-accent text-foreground"
-                      : "text-muted-foreground hover:bg-sidebar-accent/80 hover:text-foreground",
-                  ].join(" ")}
-                >
-                  {label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {shots.length === 0 ? (
-          <p className="px-2 py-4 text-xs text-muted-foreground">
-            {p.storyboard.empty}
-          </p>
-        ) : null}
-      </div>
     );
   }
 

@@ -10,6 +10,7 @@ export type {
   GrepScriptInput,
   ReadEntitiesInput,
   EditEntitiesInput,
+  EditEntityInput,
   EditScriptInput,
   ToolScriptNode,
 } from "./types";

@@ -20,3 +20,4 @@ export {
   syncScenesFromPlate,
   sceneHeadingText,
 } from "./scenes-sync";
+export { createSceneId, isSceneId } from "./ids";

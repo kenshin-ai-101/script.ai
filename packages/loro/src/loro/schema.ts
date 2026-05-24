@@ -141,13 +141,47 @@ export type LoroCharacter = {
   age?: string;
   bio?: string;
   color?: string;
+  imageNote?: string;
 };
+
+export const SCOUT_STATUS = {
+  PENDING: "pending",
+  SCOUTED: "scouted",
+  APPROVED: "approved",
+  REJECTED: "rejected",
+} as const;
+
+export type ScoutStatus = (typeof SCOUT_STATUS)[keyof typeof SCOUT_STATUS];
 
 export type LoroLocation = {
   id: string;
   name: string;
   description?: string;
   address?: string;
+  scoutingImage?: string;
+  scoutStatus?: ScoutStatus;
+  contactName?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  rentalFeePerDay?: number;
+  deposit?: number;
+  currency?: string;
+  availabilityStart?: string;
+  availabilityEnd?: string;
+  preferredHours?: string;
+  notes?: string;
+  groupId?: string;
+  x?: number;
+  y?: number;
+};
+
+export type LoroLocationGroup = {
+  id: string;
+  name: string;
+  description?: string;
+  color?: string;
+  x?: number;
+  y?: number;
 };
 
 export type LoroProp = {
@@ -155,6 +189,8 @@ export type LoroProp = {
   name: string;
   category?: string;
   description?: string;
+  color?: string;
+  imageNote?: string;
 };
 
 export type ProjectCoverMeta = {

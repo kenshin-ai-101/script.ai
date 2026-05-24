@@ -3,12 +3,27 @@ import type { LaperProject, PaginatedProjects } from "./types";
 
 export type CommunitySort = "hot" | "latest";
 
+export type CommunityProject = LaperProject & {
+  author?: string | null;
+  author_initials?: string | null;
+  view_count?: number;
+  like_count?: number;
+  copy_count?: number;
+  comment_count?: number;
+  liked_by_me?: boolean;
+};
+
+export type CommunityCopyResult = LaperProject & {
+  copied?: boolean;
+  already_exists?: boolean;
+};
+
 export async function listCommunityProjects(params: {
   sort?: CommunitySort;
   page?: number;
   page_size?: number;
 }) {
-  return laperApi.post<PaginatedProjects>("community/project/list", {
+  return laperApi.post<PaginatedProjects & { items: CommunityProject[] }>("community/project/list", {
     sort: params.sort ?? "hot",
     page: params.page ?? 1,
     page_size: params.page_size ?? 24,
@@ -16,7 +31,7 @@ export async function listCommunityProjects(params: {
 }
 
 export async function getCommunityProjectDetail(id: string) {
-  return laperApi.post<LaperProject & { like_count?: number; comment_count?: number }>(
+  return laperApi.post<CommunityProject>(
     "community/project/detail",
     { id },
   );
@@ -31,7 +46,7 @@ export async function unlikeCommunityProject(id: string) {
 }
 
 export async function copyCommunityProject(id: string) {
-  return laperApi.post<LaperProject>("community/copy", { id });
+  return laperApi.post<CommunityCopyResult>("community/copy", { id });
 }
 
 export type CommunityComment = {

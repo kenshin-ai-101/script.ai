@@ -8,7 +8,7 @@ import { PlanCard, type PlanCardPlan } from "@/components/pricing/PlanCard";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { localePath } from "@/lib/paths";
 import { isLaperApiEnabled, listSubscriptionPlans } from "@/lib/laper-api";
-import { PLANS, type PlanId } from "@/lib/plans";
+import { PLANS } from "@/lib/plans";
 import type { ModalPayload } from "@/lib/modals/dl";
 
 type SubscriptionModalProps = {
@@ -22,8 +22,10 @@ export function SubscriptionModal({ reason, onClose }: SubscriptionModalProps) {
   const gate =
     reason === "invite_limit"
       ? dict.app.modals.subscription.gate.inviteLimit
-      : dict.app.modals.subscription.gate.projectLimit;
-  const [loading, setLoading] = useState(false);
+      : reason === "upgrade"
+        ? dict.app.modals.subscription.gate.upgrade
+        : dict.app.modals.subscription.gate.projectLimit;
+  const [loading, setLoading] = useState(() => isLaperApiEnabled());
 
   const plans: PlanCardPlan[] = PLANS.map((config) => {
     const tier = dict.plans[config.id];
@@ -48,14 +50,13 @@ export function SubscriptionModal({ reason, onClose }: SubscriptionModalProps) {
 
   useEffect(() => {
     if (!isLaperApiEnabled()) return;
-    setLoading(true);
     void listSubscriptionPlans()
       .catch(() => null)
       .finally(() => setLoading(false));
   }, []);
 
   const onSelect = useCallback(
-    (_id: PlanId) => {
+    () => {
       window.location.href = localePath(locale, "pricing");
     },
     [locale],

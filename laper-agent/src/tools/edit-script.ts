@@ -79,7 +79,7 @@ function applyNodeAttrs(
   if (elementType(node) === "scene_heading") {
     return patchSceneHeadingFromAttrs(node, attrs);
   }
-  let next = { ...node } as Descendant & Record<string, unknown>;
+  const next = { ...node } as Descendant & Record<string, unknown>;
   for (const [key, value] of Object.entries(attrs)) {
     if (value === null) {
       delete next[key];
@@ -88,6 +88,14 @@ function applyNodeAttrs(
     }
   }
   return next as Descendant;
+}
+
+function sceneIdsFromNodes(nodes: Descendant[]) {
+  return nodes.flatMap((node) => {
+    if (elementType(node) !== "scene_heading") return [];
+    const sceneId = (node as { sceneId?: unknown }).sceneId;
+    return typeof sceneId === "string" && sceneId.trim() ? [sceneId] : [];
+  });
 }
 
 function runEdit(
@@ -325,7 +333,10 @@ export async function executeEditScript(
   return {
     ok: true,
     summary: `edit_script.${input.op} applied (${next.length} nodes)`,
-    data: run.data,
+    data: {
+      ...run.data,
+      scene_ids: sceneIdsFromNodes(next),
+    },
   };
 }
 

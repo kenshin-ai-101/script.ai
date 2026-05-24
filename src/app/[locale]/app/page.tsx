@@ -4,11 +4,17 @@ import { localePath } from "@/lib/paths";
 
 export default async function AppIndexPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ create?: string }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) redirect("/");
 
-  redirect(localePath(locale as Locale, "app/recents"));
+  const { create } = await searchParams;
+  const target =
+    create === "1" ? "app/recents?create=1" : "app/recents";
+
+  redirect(localePath(locale as Locale, target));
 }

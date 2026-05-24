@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useId,
   useImperativeHandle,
@@ -66,6 +67,12 @@ export const ProjectCardActionsMenu = forwardRef<
     },
   }));
 
+  const closeDialog = useCallback(() => {
+    setDialog(null);
+    setDraftTitle(title);
+    setDraftVisibility(visibility);
+  }, [title, visibility]);
+
   useEffect(() => {
     setDraftTitle(title);
     setDraftVisibility(visibility);
@@ -115,17 +122,11 @@ export const ProjectCardActionsMenu = forwardRef<
       document.removeEventListener("pointerdown", onPointerDownCapture, true);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen, dialog, busy, title, visibility]);
+  }, [menuOpen, dialog, busy, closeDialog]);
 
   const stopCardClick = (event: SyntheticEvent) => {
     event.preventDefault();
     event.stopPropagation();
-  };
-
-  const closeDialog = () => {
-    setDialog(null);
-    setDraftTitle(title);
-    setDraftVisibility(visibility);
   };
 
   const runMenuAction = (

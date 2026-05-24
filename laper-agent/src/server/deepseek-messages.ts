@@ -1,5 +1,7 @@
 import { convertToModelMessages, type ModelMessage, type UIMessage } from "ai";
 
+import { sanitizeUiMessagesForModel } from "../chat/sanitize-ui-messages";
+
 const SYSTEM_SEPARATOR = "\n\n---\n\n";
 
 /**
@@ -13,7 +15,7 @@ export function buildDeepSeekMessages(
   systemPrompt: string,
   uiMessages: UIMessage[],
 ): ModelMessage[] {
-  const converted = convertToModelMessages(uiMessages);
+  const converted = convertToModelMessages(sanitizeUiMessagesForModel(uiMessages));
   if (converted.length === 0) {
     return [{ role: "user", content: systemPrompt }];
   }

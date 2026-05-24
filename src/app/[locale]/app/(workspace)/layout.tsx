@@ -1,5 +1,5 @@
 import { AppWorkspaceLayout } from "@/components/app/AppWorkspaceLayout";
-import { PublicEnvBootstrap } from "@/components/app/PublicEnvBootstrap";
+import { getPublicEnv } from "@/components/app/PublicEnvBootstrap";
 
 export default function WorkspaceLayout({
   children,
@@ -7,9 +7,8 @@ export default function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
-      <PublicEnvBootstrap />
-      <AppWorkspaceLayout>{children}</AppWorkspaceLayout>
-    </>
+    <AppWorkspaceLayout publicEnv={getPublicEnv()}>
+      {children}
+    </AppWorkspaceLayout>
   );
 }

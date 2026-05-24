@@ -3,6 +3,7 @@
 import {
   useEffect,
   useRef,
+  useState,
   type CSSProperties,
   type HTMLAttributes,
 } from "react";
@@ -107,7 +108,8 @@ export function WavesBackground({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boundsRef = useRef<Bounds>({ width: 0, height: 0, left: 0, top: 0 });
   const gridRef = useRef<GridPoint[][]>([]);
-  const noiseRef = useRef(new PerlinNoise(Math.random()));
+  const [noise] = useState(() => new PerlinNoise(Math.random()));
+  const noiseRef = useRef(noise);
   const cursorRef = useRef<CursorState>({
     x: -10,
     y: 0,

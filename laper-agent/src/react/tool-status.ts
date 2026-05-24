@@ -103,15 +103,25 @@ function labelForTool(
   }
   if (toolName === "grep_script") return labels.grep_script;
   if (toolName === "edit_script") return labels.edit_script;
-  if (toolName === "edit_entities") {
+  if (toolName === "edit_entities" || toolName === "edit_entity") {
     const op =
       args &&
       typeof args === "object" &&
       "op" in args &&
       (args as { op?: string }).op;
+    const entityType =
+      args &&
+      typeof args === "object" &&
+      "entity_type" in args &&
+      (args as { entity_type?: string }).entity_type;
     if (op === "update_project_meta") return labels.edit_project_meta;
-    if (op === "upsert_characters") return labels.edit_characters;
-    if (op === "upsert_locations") return labels.edit_locations;
+    if (op === "upsert_characters" || entityType === "character") {
+      return labels.edit_characters;
+    }
+    if (op === "upsert_locations" || entityType === "location") {
+      return labels.edit_locations;
+    }
+    if (entityType === "project_meta") return labels.edit_project_meta;
     return labels.edit_entities;
   }
   return null;

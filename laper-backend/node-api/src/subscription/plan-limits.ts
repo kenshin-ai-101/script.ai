@@ -2,10 +2,10 @@ import type { PlanId } from "../plans";
 
 export type UserPlanLevel = PlanId | "free";
 
-/** Production plan caps (Junior 2 · Senior 3 · Master unlimited). */
+/** Temporary local plan caps (Junior 20 · Senior 3 · Master unlimited). */
 export const PROJECT_LIMIT_BY_LEVEL: Record<UserPlanLevel, number> = {
   free: 2,
-  junior: 2,
+  junior: 20,
   senior: 3,
   master: -1,
 };

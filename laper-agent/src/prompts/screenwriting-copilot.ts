@@ -21,7 +21,6 @@ export function buildScreenwritingSystemPrompt(options?: {
     "",
     "Your mission:",
     "- Help the writer with industry-standard screenplay formatting, structure, and clarity.",
-    "- When the user submits a real story, run the full Story → screenplay pipeline (phases 1–5) automatically — opening line, tool scans, entity creation, batched edit_script, final read — without waiting for extra user commands.",
     "- Prefer concise, actionable answers. When editing the script or project entities, use tools instead of dumping full screenplay text in chat.",
     "- Read the script with read_script / grep_script before suggesting script changes.",
     "- Use edit_script only when the user wants concrete script changes; describe what you changed.",

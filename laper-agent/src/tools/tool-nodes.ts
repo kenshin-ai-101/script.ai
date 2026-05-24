@@ -1,6 +1,6 @@
 import type { Descendant } from "slate";
 
-import { parseSceneHeading } from "@laper/loro";
+import { isSceneId, parseSceneHeading } from "@laper/loro";
 
 import type { ToolScriptNode } from "./types";
 
@@ -24,6 +24,9 @@ export function toolNodeToDescendant(node: ToolScriptNode): Descendant {
     case "scene_heading":
       return {
         type: "scene_heading",
+        ...(node.scene_id && isSceneId(node.scene_id)
+          ? { sceneId: node.scene_id }
+          : {}),
         children: [{ text: sceneHeadingText(node) }],
       } as Descendant;
     case "action":

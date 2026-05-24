@@ -21,7 +21,8 @@
     "check:app-storage": "node scripts/check-app-storage.mjs",
     "check:api-routes": "node scripts/list-api-routes.mjs",
     "dev:lorosync": "npm run dev -w @laper/lorosync",
-    "dev:agent": "npm run dev -w @laper/agent"
+    "dev:agent": "npm run dev -w laper-chat",
+    "dev:chat": "npm run dev -w laper-chat"
   },
   "dependencies": {
     "@laper/agent": "0.1.0",

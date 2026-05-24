@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { ProjectPanelCard } from "@/components/app/project/ProjectPanelCard";
+import { CreateProjectCopilotKickoff } from "@/components/app/project/CreateProjectCopilotKickoff";
 import { ScreenwritingAgentRoot } from "@/components/app/project/ScreenwritingAgentBridge";
 import { ProjectScriptProvider } from "@/components/app/project/project-script-context";
 import { ProjectSidebar } from "@/components/app/project/ProjectSidebar";
@@ -114,7 +115,7 @@ function ProjectWorkspaceShell({
         </div>
       </div>
 
-      {showWritingPanel ? <LaperAiFloatingFab /> : null}
+      <LaperAiFloatingFab />
     </div>
   );
 }
@@ -128,6 +129,9 @@ export function ProjectWorkspaceLayout({
   return (
     <ProjectScriptProvider projectId={projectId} episodeId={episodeId}>
       <ScreenwritingAgentRoot projectId={projectId}>
+        <Suspense fallback={null}>
+          <CreateProjectCopilotKickoff projectId={projectId} />
+        </Suspense>
         <ProjectWorkspaceShell projectId={projectId} episodeId={episodeId}>
           {children}
         </ProjectWorkspaceShell>

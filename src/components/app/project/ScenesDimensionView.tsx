@@ -1,122 +1,241 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import {
+  AlignHorizontalSpaceAround,
+  Clapperboard,
+  Table2,
+} from "lucide-react";
+import type { Descendant } from "slate";
 
-import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
+import { SceneBoardCanvas } from "@/components/app/project/scenes/SceneBoardCanvas";
+import { SceneEditSheet } from "@/components/app/project/scenes/SceneEditSheet";
+import { SceneTableView } from "@/components/app/project/scenes/SceneTableView";
+import { useSceneBoardData } from "@/components/app/project/scenes/use-scene-board-data";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
-import {
-  LOCATION_TYPE,
-  TIME_OF_DAY,
-  type LocationType,
-  type TimeOfDay,
-} from "@/lib/laper-loro";
+import { autoLayoutScenePositions } from "@/lib/scene-board-layout";
+import type { LoroScene } from "@/lib/laper-loro";
 
-/** Scenes dimension — edit Loro scene records (linked to script headings). */
+type ScenesViewMode = "cards" | "table";
+
+function SceneViewModeTabs({
+  value,
+  onChange,
+  labels,
+}: {
+  value: ScenesViewMode;
+  onChange: (value: ScenesViewMode) => void;
+  labels: { cards: string; table: string; aria: string };
+}) {
+  const options = [
+    { value: "cards" as const, label: labels.cards, icon: Clapperboard },
+    { value: "table" as const, label: labels.table, icon: Table2 },
+  ];
+
+  return (
+    <div
+      className="inline-flex h-8 items-center rounded-lg border border-[#dfe6e2] bg-[#f3f6f4] p-0.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      role="tablist"
+      aria-label={labels.aria}
+    >
+      {options.map((option) => {
+        const Icon = option.icon;
+        const selected = value === option.value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(option.value)}
+            className={[
+              "inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[12px] font-medium transition-colors",
+              selected
+                ? "bg-white text-[#111817] shadow-[0_1px_3px_rgba(15,23,42,0.12)]"
+                : "text-[#89928e] hover:text-[#39433f]",
+            ].join(" ")}
+          >
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function sceneNodeIndex(nodes: Descendant[] | null, sceneId: string) {
+  if (!nodes) return 0;
+  const idx = nodes.findIndex(
+    (n) =>
+      "type" in n &&
+      n.type === "scene_heading" &&
+      (n as { sceneId?: string }).sceneId === sceneId,
+  );
+  return idx >= 0 ? idx : 0;
+}
+
+/** Scenes dimension — production-style scene board (场次板). */
 export function ScenesDimensionView() {
   const { dict } = useDictionary();
   const p = dict.app.project.scenes;
-  const { projectDoc, episodeId, selectedSceneId, persist } = useProjectScript();
+  const b = p.board;
+  const {
+    projectDoc,
+    episodeId,
+    plateValue,
+    selectedSceneId,
+    selectScene,
+    persist,
+  } = useProjectScript();
 
-  const scenes = useMemo(() => {
-    if (!projectDoc) return [];
-    return projectDoc.listScenes(episodeId);
-  }, [projectDoc, episodeId]);
+  const [viewMode, setViewMode] = useState<ScenesViewMode>("cards");
+  const [editingSceneId, setEditingSceneId] = useState<string | null>(null);
 
-  const locations = useMemo(() => {
+  const { scenes, items, metrics } = useSceneBoardData({
+    projectDoc,
+    episodeId,
+    plateValue,
+    timeLabels: p.timeOfDay,
+  });
+
+  const characters = useMemo(() => {
     if (!projectDoc) return [];
-    return projectDoc.listLocations();
+    return projectDoc.listCharacters();
   }, [projectDoc]);
 
-  const scene =
-    scenes.find((s) => s.id === selectedSceneId) ?? scenes[0] ?? null;
+  const editingScene =
+    scenes.find((s) => s.id === editingSceneId) ?? null;
 
-  const update = async (patch: Partial<typeof scene>) => {
-    if (!projectDoc || !scene) return;
-    projectDoc.upsertScene(episodeId, { ...scene, ...patch });
+  const updateScene = useCallback(
+    async (scene: LoroScene, patch: Partial<LoroScene>) => {
+      if (!projectDoc) return;
+      projectDoc.upsertScene(episodeId, { ...scene, ...patch });
+      await persist();
+    },
+    [projectDoc, episodeId, persist],
+  );
+
+  const tidyLayout = useCallback(async () => {
+    if (!projectDoc || scenes.length === 0) return;
+    const laid = autoLayoutScenePositions(scenes);
+    for (const scene of laid) {
+      projectDoc.upsertScene(episodeId, scene);
+    }
     await persist();
+  }, [projectDoc, episodeId, scenes, persist]);
+
+  const cardLabels = {
+    noDescription: b.noDescription,
+    generateScript: b.generateScript,
+    edit: b.edit,
+    videoGen: b.videoGen,
+    peopleUnit: b.peopleUnit,
+    dialogueUnit: b.dialogueUnit,
+  };
+
+  const tableColumns = {
+    index: b.colIndex,
+    title: b.colTitle,
+    cast: b.colCast,
+    count: b.colDuration,
+    lines: b.colScript,
+    display: b.display,
+  };
+
+  const handleSelect = (sceneId: string, nodeIndex: number) => {
+    selectScene(nodeIndex, sceneId);
+    setEditingSceneId(null);
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <ProjectPanelToolbar title={dict.app.project.dimensions.scenes} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">
-        {scene ? (
-          <form className="mx-auto flex max-w-lg flex-col gap-4">
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{p.name}</span>
-              <input
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={scene.name}
-                onChange={(e) => void update({ name: e.target.value })}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{p.location}</span>
-              <select
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={scene.locationId ?? ""}
-                onChange={(e) =>
-                  void update({
-                    locationId: e.target.value || undefined,
-                  })
-                }
-              >
-                <option value="">{p.noLocation}</option>
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{p.locationTypeLabel}</span>
-              <select
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={scene.locationType ?? LOCATION_TYPE.INT}
-                onChange={(e) =>
-                  void update({
-                    locationType: e.target.value as LocationType,
-                  })
-                }
-              >
-                {Object.values(LOCATION_TYPE).map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{p.timeOfDayLabel}</span>
-              <select
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={scene.timeOfDay ?? TIME_OF_DAY.DAY}
-                onChange={(e) =>
-                  void update({ timeOfDay: e.target.value as TimeOfDay })
-                }
-              >
-                {Object.values(TIME_OF_DAY).map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{p.description}</span>
-              <textarea
-                className="min-h-[120px] rounded-lg border border-border bg-background px-3 py-2"
-                value={scene.description ?? ""}
-                onChange={(e) => void update({ description: e.target.value })}
-              />
-            </label>
-          </form>
+    <div className="relative flex h-full min-h-0 flex-col">
+      <div className="relative flex h-12 shrink-0 items-center border-b border-[#e1e7e4] px-5">
+        <h3 className="m-0 inline-flex items-center gap-2 text-[13px] font-normal leading-none text-[#111817]">
+          {b.title}
+          <span className="inline-flex h-6 min-w-5 items-center justify-center rounded bg-[#f4f6f5] px-1.5 text-[13px] tabular-nums text-[#171a19]">
+            {scenes.length}
+          </span>
+        </h3>
+        <div className="absolute left-1/2 -translate-x-1/2">
+          <SceneViewModeTabs
+            value={viewMode}
+            onChange={setViewMode}
+            labels={{
+              cards: b.viewCards,
+              table: b.viewTable,
+              aria: b.viewModeLabel,
+            }}
+          />
+        </div>
+        {viewMode === "cards" ? (
+          <button
+            type="button"
+            onClick={() => void tidyLayout()}
+            disabled={scenes.length === 0}
+            className="ml-auto inline-flex h-7 items-center gap-1.5 overflow-hidden rounded-full border border-[#1d503c]/30 bg-[#1d503c]/90 px-3.5 text-[12px] font-medium text-white transition-colors hover:bg-[#184331] disabled:opacity-50"
+          >
+            <AlignHorizontalSpaceAround className="h-3.5 w-3.5" strokeWidth={2} />
+            {b.tidy}
+          </button>
         ) : (
-          <p className="text-sm text-muted-foreground">{dict.app.project.emptyScenes}</p>
+          <span className="ml-auto h-7 w-[72px]" aria-hidden />
         )}
       </div>
+
+      {scenes.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+          <p className="text-sm text-muted-foreground">{dict.app.project.emptyScenes}</p>
+        </div>
+      ) : viewMode === "cards" ? (
+        <SceneBoardCanvas
+          items={items}
+          selectedSceneId={selectedSceneId}
+          labels={cardLabels}
+          onSelectScene={handleSelect}
+          onEditScene={setEditingSceneId}
+          sceneNodeIndex={(id) => sceneNodeIndex(plateValue, id)}
+        />
+      ) : (
+        <SceneTableView
+          items={items}
+          selectedSceneId={selectedSceneId}
+          columns={tableColumns}
+          onSelect={handleSelect}
+          sceneNodeIndex={(id) => sceneNodeIndex(plateValue, id)}
+        />
+      )}
+
+      {editingScene ? (
+        <SceneEditSheet
+          key={editingScene.id}
+          scene={editingScene}
+          sceneNumber={Math.max(
+            0,
+            items.findIndex((i) => i.scene.id === editingScene.id),
+          ) + 1}
+          metric={metrics?.sceneMetricsById[editingScene.id]}
+          characters={characters}
+          labels={{
+            title: b.editSheetTitle,
+            subtitle: b.editSheetSubtitle,
+            close: b.close,
+            statScene: b.statScene,
+            statPages: b.statPages,
+            statCharacters: b.statCharacters,
+            statDialogues: b.statDialogues,
+            content: b.contentSection,
+            sceneDescription: b.sceneDescription,
+            artRequirements: b.artRequirements,
+            sceneDescriptionPlaceholder: b.sceneDescriptionPlaceholder,
+            artRequirementsPlaceholder: b.artRequirementsPlaceholder,
+            save: b.save,
+          }}
+          onClose={() => setEditingSceneId(null)}
+          onSave={(patch) => updateScene(editingScene, patch)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -37,6 +37,18 @@ export function projectScriptPath(
   );
 }
 
+/** Storyboard dimension with optional `selected=SCENE_xxxxxxxx` query (production URLs). */
+export function projectStoryboardPath(
+  projectId: string,
+  options?: { episodeId?: string; sceneId?: string },
+) {
+  const episodeId = options?.episodeId ?? DEFAULT_PROJECT_EPISODE_ID;
+  const base = projectDimensionPath(projectId, "storyboard", episodeId);
+  const sceneId = options?.sceneId?.trim();
+  if (!sceneId) return base;
+  return `${base}?selected=${encodeURIComponent(sceneId)}`;
+}
+
 /** Parse the active dimension from a pathname (defaults to script). */
 export function parseProjectDimensionFromPath(pathname: string) {
   const match = pathname.match(/\/app\/project\/[^/]+\/[^/]+\/([^/]+)/);

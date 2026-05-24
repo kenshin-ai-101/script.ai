@@ -38,11 +38,13 @@ Next 应用还需已配置的 Supabase（`NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBL
 # 安装依赖（根目录）
 npm install
 
-# 本地 chat 服务（8090）— 会从仓库根目录 .env.local 读取 DEEPSEEK_API_KEY
-npm run dev:agent
+# 本地 chat（8090，Mastra + /v1 — 见 ../laper-chat/README.md）
+npm run dev:chat
 
 # 指向本地 chat（.env.local）
 # NEXT_PUBLIC_LAPER_CHAT_URL=http://127.0.0.1:8090
+# SUPABASE_JWT_SECRET=...
+# DEEPSEEK_API_KEY=...
 
 **注意**：改 `.env.local` 后需同时重启 `npm run dev` 与 `npm run dev:agent`。若只跑 Next 不跑 `dev:agent`，或 8090 进程启动时没有 `DEEPSEEK_API_KEY`，发送故事会无回复（`/v1/chat` 500）。
 

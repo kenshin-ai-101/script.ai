@@ -3,7 +3,10 @@
 import { fetchProjectQuota } from "@/lib/projects/project-quota";
 import { Dl } from "@/lib/modals/dl";
 
-export type CreateProjectSuccess = (projectId: string) => void;
+export type CreateProjectSuccess = (
+  projectId: string,
+  options?: { initialPrompt?: string },
+) => void;
 
 /** Production: quota check first, then name modal; over limit opens subscription. */
 export async function beginCreateProject(onSuccess: CreateProjectSuccess) {

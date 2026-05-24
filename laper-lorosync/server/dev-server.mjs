@@ -229,7 +229,7 @@ async function main() {
   }
 
   async function verifyToken(token) {
-    const local = verifySupabaseJwtLocal(token, localJwtOpts);
+    const local = await verifySupabaseJwtLocal(token, localJwtOpts);
     if (local.ok) return local.user;
 
     if (!authRemote) {
@@ -318,7 +318,7 @@ async function main() {
 
     const user = await verifyToken(token);
     if (!user) {
-      const hint = verifySupabaseJwtLocal(token, localJwtOpts);
+      const hint = await verifySupabaseJwtLocal(token, localJwtOpts);
       console.warn(
         `[lorosync] auth failed project=${projectId} (${hint.ok ? "unknown" : hint.reason})`,
       );

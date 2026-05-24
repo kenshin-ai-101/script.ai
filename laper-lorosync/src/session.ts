@@ -196,6 +196,10 @@ export class LoroProjectSession {
     return this.ws?.isReady() ?? false;
   }
 
+  private hasWsError() {
+    return this.wsStatus === "error";
+  }
+
   private dropWsClient() {
     if (this.ws) {
       this.ws.disconnect();
@@ -247,7 +251,7 @@ export class LoroProjectSession {
       this.ws = ws;
       const connected = await ws.connect(this.doc.version());
       if (!connected) {
-        const preserveError = this.wsStatus === "error";
+        const preserveError = this.hasWsError();
         this.dropWsClient();
         if (!preserveError) {
           this.wsStatus = "DISCONNECTED";

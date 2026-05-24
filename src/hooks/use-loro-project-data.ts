@@ -17,6 +17,7 @@ export function useLoroProjectData() {
     projectDoc,
     episodeId,
     plateValue,
+    docRevision,
     selectedSceneNodeIndex,
     selectedSceneId,
   } = useProjectScript();
@@ -27,24 +28,28 @@ export function useLoroProjectData() {
   }, [projectDoc, episodeId, plateValue]);
 
   const beats = useMemo((): LoroBeat[] => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listBeats(episodeId);
-  }, [projectDoc, episodeId, plateValue]);
+  }, [projectDoc, episodeId, docRevision]);
 
   const characters = useMemo((): LoroCharacter[] => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listCharacters();
-  }, [projectDoc, plateValue]);
+  }, [projectDoc, docRevision]);
 
   const locations = useMemo((): LoroLocation[] => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listLocations();
-  }, [projectDoc, plateValue]);
+  }, [projectDoc, docRevision]);
 
   const props = useMemo((): LoroProp[] => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listProps();
-  }, [projectDoc, plateValue]);
+  }, [projectDoc, docRevision]);
 
   const coverMeta = useMemo(() => {
     if (!projectDoc) return {};

@@ -1,5 +1,5 @@
-import { DimensionEntityView } from "@/components/app/project/DimensionEntityView";
+import { CharactersDimensionView } from "@/components/app/project/characters/CharactersDimensionView";
 
 export default function ProjectCharactersPage() {
-  return <DimensionEntityView dimension="characters" />;
+  return <CharactersDimensionView />;
 }

@@ -17,6 +17,7 @@ const toolScriptNodeSchema = z.discriminatedUnion("nodetype", [
     location_name: z.string().min(1).optional(),
     time_of_day: z.string().min(1).optional(),
     location_id: z.string().optional(),
+    scene_id: z.string().optional(),
   }),
   z.object({
     nodetype: z.literal("action"),
@@ -106,6 +107,13 @@ const editScriptSchema = z.object({
   node_ids: z.array(z.string()).max(50).optional(),
 });
 
+const editEntitySchema = z.object({
+  entity_type: z.enum(["character", "location", "beat", "project_meta"]),
+  op: z.enum(["create", "update", "delete"]),
+  id: z.string().optional(),
+  fields: z.record(z.unknown()).optional(),
+});
+
 /** Tool schemas for the chat API (execution happens on the client via onToolCall). */
 export function createScreenplayToolDefinitions() {
   return {
@@ -142,6 +150,11 @@ export function createScreenplayToolDefinitions() {
       description:
         "Edit screenplay nodes · op: insert(nodes+position) / patch(updates) / replace(start/end/replacement) / delete(target) / move(node_ids+position). Node ids are n0, n1, … from read_script.",
       inputSchema: editScriptSchema,
+    }),
+    edit_entity: tool({
+      description:
+        "Create/update/delete one project entity. entity_type: character/location/beat/project_meta. Use fields for schema fields; returns created id for script references.",
+      inputSchema: editEntitySchema,
     }),
     edit_entities: tool({
       description:
@@ -215,4 +228,3 @@ export function createScreenplayToolDefinitions() {
     }),
   };
 }
-

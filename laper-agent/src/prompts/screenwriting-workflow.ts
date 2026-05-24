@@ -1,5 +1,3 @@
-import { STORY_TO_SCREENPLAY_PIPELINE } from "./story-to-screenplay-pipeline";
-
 /**
  * Production-style screenwriting copilot workflow.
  * Embedded in the system prompt so the model follows the same phases as chat.laper.ai.
@@ -9,8 +7,6 @@ export const SCREENWRITING_WORKFLOW_PHASES = `
 
 Tool steps and phrases like「我先看看…」「已查阅剧本大纲」are yours — run them when the task needs project/script state.
 Do not ask「要不要我先看看剧本」.
-
-${STORY_TO_SCREENPLAY_PIPELINE}
 
 ## Other requests (after pipeline or standalone)
 

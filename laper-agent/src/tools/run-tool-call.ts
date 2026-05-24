@@ -1,10 +1,11 @@
-import { executeEditEntities } from "./edit-entities";
+import { executeEditEntities, executeEditEntity } from "./edit-entities";
 import { executeEditScript } from "./edit-script";
 import { executeGrepScript } from "./grep-script";
 import { executeReadEntities } from "./read-entities";
 import { executeReadScript } from "./read-script";
 import type {
   EditEntitiesInput,
+  EditEntityInput,
   EditScriptInput,
   GrepScriptInput,
   ReadEntitiesInput,
@@ -28,6 +29,8 @@ export async function executeScreenplayToolCall(
       return executeReadEntities(ctx, args as ReadEntitiesInput);
     case "edit_script":
       return executeEditScript(ctx, args as EditScriptInput);
+    case "edit_entity":
+      return executeEditEntity(ctx, args as EditEntityInput);
     case "edit_entities":
       return executeEditEntities(ctx, args as EditEntitiesInput);
     default:

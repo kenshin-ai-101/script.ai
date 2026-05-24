@@ -62,8 +62,10 @@ export function PrismaticBurst({
     uNoiseAmount: { value: number };
   } | null>(null);
 
-  mouseTargetRef.current = mouse;
-  pausedRef.current = paused;
+  useEffect(() => {
+    mouseTargetRef.current = mouse;
+    pausedRef.current = paused;
+  }, [mouse, paused]);
 
   useEffect(() => {
     const container = containerRef.current;

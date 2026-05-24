@@ -10,7 +10,13 @@ declare global {
   }
 }
 
-/** Client runtime env from server-injected script (preferred over stale bundle inlines). */
+/** Installs server-read public env before client workspace components render. */
+export function installRuntimePublicEnv(publicEnv: LaperPublicEnv): void {
+  if (typeof window === "undefined") return;
+  window.__LAPER_PUBLIC_ENV__ = publicEnv;
+}
+
+/** Client runtime env from the server payload (preferred over stale bundle inlines). */
 export function readRuntimePublicEnv(
   name:
     | "NEXT_PUBLIC_LORO_SYNC_URL"

@@ -71,6 +71,26 @@ create table if not exists public.laper_community_comments (
 create index if not exists laper_community_comments_project_idx
   on public.laper_community_comments (project_id, created_at desc);
 
+create table if not exists public.laper_community_views (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.laper_projects (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists laper_community_views_project_idx
+  on public.laper_community_views (project_id, created_at desc);
+
+create table if not exists public.laper_community_copies (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.laper_projects (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists laper_community_copies_project_idx
+  on public.laper_community_copies (project_id, created_at desc);
+
 -- ---------------------------------------------------------------------------
 -- AI design tasks (stub records for the Design tab)
 -- ---------------------------------------------------------------------------
@@ -95,6 +115,8 @@ alter table public.laper_user_profiles enable row level security;
 alter table public.laper_credit_ledger enable row level security;
 alter table public.laper_community_likes enable row level security;
 alter table public.laper_community_comments enable row level security;
+alter table public.laper_community_views enable row level security;
+alter table public.laper_community_copies enable row level security;
 alter table public.laper_design_tasks enable row level security;
 
 -- Projects: owner full access; anyone can read public non-deleted
@@ -142,6 +164,18 @@ create policy laper_comments_insert on public.laper_community_comments
 
 create policy laper_comments_delete on public.laper_community_comments
   for delete using (auth.uid() = user_id);
+
+create policy laper_views_select on public.laper_community_views
+  for select using (true);
+
+create policy laper_views_insert on public.laper_community_views
+  for insert with check (auth.uid() = user_id);
+
+create policy laper_copies_select on public.laper_community_copies
+  for select using (true);
+
+create policy laper_copies_insert on public.laper_community_copies
+  for insert with check (auth.uid() = user_id);
 
 create policy laper_design_select on public.laper_design_tasks
   for select using (auth.uid() = user_id);

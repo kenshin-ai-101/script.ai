@@ -9,8 +9,13 @@ export type SettingsTab = "account" | "gift" | "referrals" | "credits";
 export type ModalPayload = {
   "fdx-import": Record<string, never>;
   settings: { tab?: SettingsTab };
-  "new-project": { onSuccess: (projectId: string) => void };
-  subscription: { reason?: "project_limit" | "invite_limit" };
+  "new-project": {
+    onSuccess: (
+      projectId: string,
+      options?: { initialPrompt?: string },
+    ) => void;
+  };
+  subscription: { reason?: "project_limit" | "invite_limit" | "upgrade" };
 };
 
 export type ModalState = {

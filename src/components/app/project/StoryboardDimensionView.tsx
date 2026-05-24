@@ -1,77 +1,166 @@
 "use client";
 
-import { useMemo } from "react";
-import { Plus } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Settings2 } from "lucide-react";
+import type { Descendant } from "slate";
 
+import { StoryboardBoard } from "@/components/app/project/storyboard/StoryboardBoard";
+import { StoryboardShotTable } from "@/components/app/project/storyboard/StoryboardShotTable";
+import { useSceneBoardData } from "@/components/app/project/scenes/use-scene-board-data";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
+import { ProjectSegmentedControl } from "@/components/app/project/ProjectSegmentedControl";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
-import {
-  SHOT_MOVEMENT,
-  SHOT_SIZE,
-  type LoroShot,
-  type ShotMovement,
-  type ShotSize,
-} from "@/lib/laper-loro";
+import { replaceSceneSelectedInUrl } from "@/lib/scene-selected-url";
+import type { LoroShot } from "@/lib/laper-loro";
 
-/** Storyboard dimension — Loro `storyboardData` shots per scene (production schema). */
+type StoryboardViewMode = "board" | "table";
+
+function sceneNodeIndex(nodes: Descendant[] | null, sceneId: string) {
+  if (!nodes) return 0;
+  const idx = nodes.findIndex(
+    (n) =>
+      "type" in n &&
+      n.type === "scene_heading" &&
+      (n as { sceneId?: string }).sceneId === sceneId,
+  );
+  return idx >= 0 ? idx : 0;
+}
+
+/** Production storyboard dimension — horizontal board columns per scene. */
 export function StoryboardDimensionView() {
   const { dict } = useDictionary();
   const sb = dict.app.project.storyboard;
+  const board = sb.board;
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [viewMode, setViewMode] = useState<StoryboardViewMode>("board");
+
   const {
     projectDoc,
     episodeId,
+    selectedSceneId,
     selectedShotId,
+    selectScene,
     selectShot,
-    deleteShot,
     persist,
     plateValue,
   } = useProjectScript();
 
-  const scenes = useMemo(() => {
-    if (!projectDoc) return [];
-    return projectDoc.listScenes(episodeId);
-  }, [projectDoc, episodeId, plateValue]);
+  const { scenes, items } = useSceneBoardData({
+    projectDoc,
+    episodeId,
+    plateValue,
+    timeLabels: dict.app.project.scenes.timeOfDay,
+  });
 
   const shots = useMemo(() => {
     if (!projectDoc) return [];
     return projectDoc.listShots(episodeId);
   }, [projectDoc, episodeId, plateValue]);
 
-  const sceneNameById = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const scene of scenes) {
-      map.set(scene.id, scene.name);
+  const shotsBySceneId = useMemo(() => {
+    const map = new Map<string, LoroShot[]>();
+    for (const shot of shots) {
+      const list = map.get(shot.sceneId) ?? [];
+      list.push(shot);
+      map.set(shot.sceneId, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     }
     return map;
-  }, [scenes]);
+  }, [shots]);
 
-  const selected =
-    shots.find((shot) => shot.id === selectedShotId) ?? shots[0] ?? null;
-
-  const addShot = async () => {
-    if (!projectDoc) return;
-    try {
-      const shot = projectDoc.addShot(episodeId, {
-        sceneId: selected?.sceneId ?? scenes[0]?.id,
+  const tableRows = useMemo(() => {
+    const rows: {
+      shot: LoroShot;
+      item: (typeof items)[number];
+      shotIndex: number;
+    }[] = [];
+    for (const item of items) {
+      const sceneShots = shotsBySceneId.get(item.scene.id) ?? [];
+      sceneShots.forEach((shot, shotIndex) => {
+        rows.push({ shot, item, shotIndex });
       });
-      selectShot(shot.id);
-      await persist();
-    } catch {
-      /* no scenes yet */
     }
-  };
+    return rows;
+  }, [items, shotsBySceneId]);
 
-  const updateShot = async (patch: Partial<LoroShot>) => {
-    if (!projectDoc || !selected) return;
-    projectDoc.upsertShot(episodeId, { ...selected, ...patch });
-    await persist();
-  };
+  const syncSceneUrl = useCallback(
+    (sceneId: string) => {
+      replaceSceneSelectedInUrl(pathname, searchParams, sceneId);
+    },
+    [pathname, searchParams],
+  );
 
-  const removeShot = async () => {
-    if (!selected) return;
-    await deleteShot(selected.id);
-  };
+  const handleSelectScene = useCallback(
+    (sceneId: string, nodeIndex: number) => {
+      selectScene(nodeIndex, sceneId);
+      syncSceneUrl(sceneId);
+      const sceneShots = shotsBySceneId.get(sceneId) ?? [];
+      if (sceneShots.length > 0) {
+        const stillSelected = sceneShots.some((s) => s.id === selectedShotId);
+        if (!stillSelected) selectShot(sceneShots[0].id);
+      }
+    },
+    [selectScene, syncSceneUrl, shotsBySceneId, selectedShotId, selectShot],
+  );
+
+  const handleSelectShot = useCallback(
+    (sceneId: string, shotId: string) => {
+      const idx = sceneNodeIndex(plateValue, sceneId);
+      selectScene(idx, sceneId);
+      selectShot(shotId);
+      syncSceneUrl(sceneId);
+    },
+    [plateValue, selectScene, selectShot, syncSceneUrl],
+  );
+
+  const addShotForScene = useCallback(
+    async (sceneId: string) => {
+      if (!projectDoc) return;
+      try {
+        const shot = projectDoc.addShot(episodeId, { sceneId });
+        handleSelectShot(sceneId, shot.id);
+        await persist();
+      } catch {
+        /* no scene */
+      }
+    },
+    [projectDoc, episodeId, persist, handleSelectShot],
+  );
+
+  const duplicateShotsForScene = useCallback(
+    async (sceneId: string) => {
+      if (!projectDoc) return;
+      const sceneShots = shotsBySceneId.get(sceneId) ?? [];
+      if (sceneShots.length === 0) return;
+      for (const shot of sceneShots) {
+        projectDoc.addShot(episodeId, {
+          sceneId,
+          shotNumber: shot.shotNumber
+            ? `${shot.shotNumber}-copy`
+            : undefined,
+          size: shot.size,
+          angle: shot.angle,
+          movement: shot.movement,
+          lens: shot.lens,
+          duration: shot.duration,
+          description: shot.description,
+          storyboardImage: shot.storyboardImage,
+        });
+      }
+      await persist();
+    },
+    [projectDoc, episodeId, persist, shotsBySceneId],
+  );
+
+  const viewOptions = [
+    { value: "board" as const, label: board.viewBoard },
+    { value: "table" as const, label: board.viewTable },
+  ];
 
   if (!projectDoc) {
     return (
@@ -84,145 +173,76 @@ export function StoryboardDimensionView() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ProjectPanelToolbar
-        title={dict.app.project.dimensions.storyboard}
+        title={
+          <span className="inline-flex items-center gap-2">
+            {dict.app.project.dimensions.storyboard}
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground">
+              {shots.length}
+            </span>
+          </span>
+        }
+        center={
+          <ProjectSegmentedControl
+            value={viewMode}
+            options={viewOptions}
+            onChange={setViewMode}
+            ariaLabel={board.viewModeLabel}
+          />
+        }
         actions={
           <button
             type="button"
-            onClick={() => void addShot()}
-            disabled={scenes.length === 0}
-            className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label={board.displayOptions}
           >
-            <Plus size={14} />
-            {sb.add}
+            <Settings2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+            {board.displayOptions}
           </button>
         }
       />
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">
-        {scenes.length === 0 ? (
+
+      {scenes.length === 0 ? (
+        <div className="flex flex-1 items-center justify-center p-8">
           <p className="text-sm text-muted-foreground">{sb.needScenes}</p>
-        ) : selected ? (
-          <form className="mx-auto flex max-w-lg flex-col gap-4">
-            <p className="text-xs text-muted-foreground">
-              {sb.sceneLabel}: {sceneNameById.get(selected.sceneId) ?? sb.unassignedScene}
-            </p>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.shotNumber}</span>
-              <input
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.shotNumber ?? ""}
-                onChange={(e) => void updateShot({ shotNumber: e.target.value })}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.size}</span>
-              <select
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.size ?? ""}
-                onChange={(e) =>
-                  void updateShot({
-                    size: (e.target.value || undefined) as ShotSize | undefined,
-                  })
-                }
-              >
-                <option value="">{sb.empty}</option>
-                {Object.values(SHOT_SIZE).map((value) => (
-                  <option key={value} value={value}>
-                    {sb.shotSize[value] ?? value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.movement}</span>
-              <select
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.movement ?? ""}
-                onChange={(e) =>
-                  void updateShot({
-                    movement: (e.target.value || undefined) as
-                      | ShotMovement
-                      | undefined,
-                  })
-                }
-              >
-                <option value="">{sb.empty}</option>
-                {Object.values(SHOT_MOVEMENT).map((value) => (
-                  <option key={value} value={value}>
-                    {sb.shotMovement[value] ?? value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.angle}</span>
-              <input
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.angle ?? ""}
-                onChange={(e) => void updateShot({ angle: e.target.value })}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.lens}</span>
-              <input
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.lens ?? ""}
-                onChange={(e) => void updateShot({ lens: e.target.value })}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.duration}</span>
-              <input
-                type="number"
-                min={0}
-                step={0.5}
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.duration ?? ""}
-                onChange={(e) =>
-                  void updateShot({
-                    duration: e.target.value ? Number(e.target.value) : undefined,
-                  })
-                }
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.description}</span>
-              <textarea
-                rows={4}
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                value={selected.description ?? ""}
-                onChange={(e) => void updateShot({ description: e.target.value })}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="text-muted-foreground">{sb.imageUrl}</span>
-              <input
-                className="rounded-lg border border-border bg-background px-3 py-2"
-                placeholder="https://"
-                value={selected.storyboardImage ?? ""}
-                onChange={(e) =>
-                  void updateShot({ storyboardImage: e.target.value })
-                }
-              />
-            </label>
-            {selected.storyboardImage ? (
-              <img
-                src={selected.storyboardImage}
-                alt=""
-                className="max-h-48 w-full rounded-xl border border-border object-cover"
-              />
-            ) : null}
-            <button
-              type="button"
-              onClick={() => void removeShot()}
-              className="self-start text-sm text-destructive hover:underline"
-            >
-              {sb.delete}
-            </button>
-          </form>
-        ) : (
-          <p className="text-sm text-muted-foreground">{sb.empty}</p>
-        )}
-      </div>
+        </div>
+      ) : viewMode === "board" ? (
+        <StoryboardBoard
+          items={items}
+          shotsBySceneId={shotsBySceneId}
+          selectedSceneId={selectedSceneId}
+          selectedShotId={selectedShotId}
+          labels={{
+            autoStoryboard: board.autoStoryboard,
+            addShot: sb.add,
+            duplicateShots: board.duplicateShots,
+          }}
+          onSelectScene={handleSelectScene}
+          onSelectShot={handleSelectShot}
+          onAddShot={(sceneId) => void addShotForScene(sceneId)}
+          onDuplicateShots={(sceneId) => void duplicateShotsForScene(sceneId)}
+          onAutoStoryboard={() => {
+            /* production auto-storyboard — not wired locally yet */
+          }}
+          sceneNodeIndex={(id) => sceneNodeIndex(plateValue, id)}
+        />
+      ) : (
+        <StoryboardShotTable
+          rows={tableRows}
+          selectedShotId={selectedShotId}
+          columns={{
+            shotId: board.colShotId,
+            scene: board.colScene,
+            summary: board.colSummary,
+            size: sb.size,
+            movement: sb.movement,
+            duration: sb.duration,
+          }}
+          shotSizeLabels={sb.shotSize}
+          shotMovementLabels={sb.shotMovement}
+          onSelectShot={handleSelectShot}
+          sceneNodeIndex={(id) => sceneNodeIndex(plateValue, id)}
+        />
+      )}
     </div>
   );
 }

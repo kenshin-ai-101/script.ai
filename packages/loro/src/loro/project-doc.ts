@@ -26,6 +26,7 @@ import {
   type LoroCharacter,
   type LoroEpisodeSummary,
   type LoroLocation,
+  type LoroLocationGroup,
   type LoroProp,
   type LoroScene,
   type LoroShot,
@@ -37,6 +38,19 @@ function asMap(value: unknown): LoroMap | null {
     return value as LoroMap;
   }
   return null;
+}
+
+function asText(value: unknown): LoroText | null {
+  if (value && typeof value === "object" && "insert" in value && "delete" in value) {
+    return value as LoroText;
+  }
+  return null;
+}
+
+function setLoroTextContent(text: LoroText, content: string) {
+  const len = text.length;
+  if (len > 0) text.delete(0, len);
+  if (content.length > 0) text.insert(0, content);
 }
 
 function readMapEntity<T extends Record<string, unknown>>(
@@ -135,7 +149,7 @@ export class LoroProjectDoc {
       meta.set(LORO_META.PROJECT_DURATION, 120);
     }
 
-    let episodes = this.doc.getList(LORO_ROOT_EPISODES);
+    const episodes = this.doc.getList(LORO_ROOT_EPISODES);
     if (episodes.length === 0) {
       const ep = createEpisodeMap(defaultEpisodeId, "Episode 1", 0);
       episodes.insertContainer(0, ep);
@@ -377,6 +391,24 @@ export class LoroProjectDoc {
     if (order) removeFromList(order, beatId);
   }
 
+  getStoryOutline(episodeId: string): string {
+    const episode = this.getEpisodeMap(episodeId);
+    ensureEpisodeContainers(episode);
+    const outline = asText(episode.get(LORO_EPISODE.STORY_OUTLINE));
+    return outline?.toString() ?? "";
+  }
+
+  setStoryOutline(episodeId: string, text: string) {
+    const episode = this.getEpisodeMap(episodeId);
+    ensureEpisodeContainers(episode);
+    let outline = asText(episode.get(LORO_EPISODE.STORY_OUTLINE));
+    if (!outline) {
+      outline = episode.setContainer(LORO_EPISODE.STORY_OUTLINE, new LoroText());
+    }
+    setLoroTextContent(outline, text);
+    this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
+  }
+
   /** Replace beat display order (ids must exist in BEATS map). */
   setBeatsOrder(episodeId: string, beatIds: string[]) {
     const episode = this.getEpisodeMap(episodeId);
@@ -393,19 +425,20 @@ export class LoroProjectDoc {
   listCharacters(): LoroCharacter[] {
     return listEntities<LoroCharacter>(
       this.entityMap(LORO_PROJECT.CHARACTERS),
-      ["id", "name", "gender", "occupation", "age", "bio", "color"],
+      ["id", "name", "gender", "occupation", "age", "bio", "color", "imageNote"],
     );
   }
 
   addCharacter(input?: Partial<LoroCharacter>) {
     const character: LoroCharacter = {
       id: input?.id ?? createLoroId("char"),
-      name: input?.name ?? "New character",
+      name: input?.name ?? "",
       gender: input?.gender,
       occupation: input?.occupation,
       age: input?.age,
       bio: input?.bio,
       color: input?.color,
+      imageNote: input?.imageNote,
     };
     this.upsertCharacter(character);
     return character;
@@ -422,7 +455,27 @@ export class LoroProjectDoc {
   listLocations(): LoroLocation[] {
     return listEntities<LoroLocation>(
       this.entityMap(LORO_PROJECT.LOCATIONS),
-      ["id", "name", "description", "address"],
+      [
+        "id",
+        "name",
+        "description",
+        "address",
+        "scoutingImage",
+        "scoutStatus",
+        "contactName",
+        "contactPhone",
+        "contactEmail",
+        "rentalFeePerDay",
+        "deposit",
+        "currency",
+        "availabilityStart",
+        "availabilityEnd",
+        "preferredHours",
+        "notes",
+        "groupId",
+        "x",
+        "y",
+      ],
     );
   }
 
@@ -430,8 +483,8 @@ export class LoroProjectDoc {
     const location: LoroLocation = {
       id: input?.id ?? createLoroId("loc"),
       name: input?.name ?? "New location",
-      description: input?.description,
-      address: input?.address,
+      scoutStatus: input?.scoutStatus ?? "pending",
+      ...input,
     };
     this.upsertLocation(location);
     return location;
@@ -445,19 +498,57 @@ export class LoroProjectDoc {
     this.entityMap(LORO_PROJECT.LOCATIONS).delete(id);
   }
 
+  listLocationGroups(): LoroLocationGroup[] {
+    return listEntities<LoroLocationGroup>(
+      this.entityMap(LORO_PROJECT.LOCATION_GROUPS),
+      ["id", "name", "description", "color", "x", "y"],
+    );
+  }
+
+  addLocationGroup(input?: Partial<LoroLocationGroup>) {
+    const group: LoroLocationGroup = {
+      id: input?.id ?? createLoroId("locgrp"),
+      name: input?.name ?? "New group",
+      color: input?.color ?? "#526c4b",
+      description: input?.description,
+      ...input,
+    };
+    this.upsertLocationGroup(group);
+    return group;
+  }
+
+  upsertLocationGroup(group: LoroLocationGroup) {
+    upsertEntity(
+      this.entityMap(LORO_PROJECT.LOCATION_GROUPS),
+      group.id,
+      group,
+    );
+  }
+
+  deleteLocationGroup(id: string) {
+    for (const location of this.listLocations()) {
+      if (location.groupId === id) {
+        this.upsertLocation({ ...location, groupId: undefined });
+      }
+    }
+    this.entityMap(LORO_PROJECT.LOCATION_GROUPS).delete(id);
+  }
+
   listProps(): LoroProp[] {
     return listEntities<LoroProp>(
       this.entityMap(LORO_PROJECT.PROPS),
-      ["id", "name", "category", "description"],
+      ["id", "name", "category", "description", "color", "imageNote"],
     );
   }
 
   addProp(input?: Partial<LoroProp>) {
     const prop: LoroProp = {
       id: input?.id ?? createLoroId("prop"),
-      name: input?.name ?? "New prop",
+      name: input?.name ?? "",
       category: input?.category,
       description: input?.description,
+      color: input?.color,
+      imageNote: input?.imageNote,
     };
     this.upsertProp(prop);
     return prop;

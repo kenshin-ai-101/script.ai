@@ -3,12 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Laper Chat — Bun + Mastra + Hono + ai-sdk",
+  "description": "Laper Chat — local Mastra server mirroring chat.laper.ai (/v1 + /api)",
   "scripts": {
-    "dev": "echo 'Scaffold: bun run src/index.ts when Bun runtime is configured'",
-    "start": "node --experimental-strip-types src/index.ts"
+    "dev": "tsx src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "sync:instructions": "node scripts/sync-script-agent-instructions.mjs"
   },
   "dependencies": {
-    "hono": "^4.7.0"
+    "@ai-sdk/openai": "^2.0.106",
+    "@hono/node-server": "^1.19.14",
+    "@laper/agent": "^0.1.0",
+    "@mastra/core": "^1.36.0",
+    "@mastra/hono": "^1.4.18",
+    "@supabase/supabase-js": "^2.49.8",
+    "ai": "^5.0.190",
+    "hono": "^4.12.22",
+    "tsx": "^4.22.3",
+    "zod": "^3.25.76"
   }
 }

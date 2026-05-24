@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { localeOptions, locales, type Locale } from "@/i18n/config";
 import { useDictionary } from "@/i18n/dictionary-context";
+import { persistLocaleCookie } from "@/lib/locale-cookie";
 
 export function LocaleSwitcher() {
   const { locale } = useDictionary();
@@ -25,7 +26,7 @@ export function LocaleSwitcher() {
   }, []);
 
   const switchLocale = (next: Locale) => {
-    document.cookie = `NEXT_LOCALE=${next};path=/;max-age=31536000`;
+    persistLocaleCookie(next);
     router.refresh();
     setOpen(false);
   };

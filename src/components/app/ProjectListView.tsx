@@ -25,6 +25,7 @@ import {
 } from "@/lib/projects";
 import { defaultPostAuthPath } from "@/lib/auth";
 import { Dl } from "@/lib/modals/dl";
+import { pathAfterCreateProject } from "@/lib/navigate-after-create-project";
 
 function resolveAuthorLabel(user: User | null, fallback: string) {
   if (!user) return fallback;
@@ -91,10 +92,10 @@ export function ProjectListView({ mode }: { mode: ProjectListMode }) {
   }, [shell.userFallback]);
 
   const handleCreate = useCallback(() => {
-    void beginCreateProject(() => {
-      void refresh();
+    void beginCreateProject((projectId, options) => {
+      router.push(pathAfterCreateProject(locale, projectId, options));
     });
-  }, [refresh]);
+  }, [locale, router]);
 
   useEffect(() => {
     if (searchParams.get("create") !== "1" || mode === "trash") return;
