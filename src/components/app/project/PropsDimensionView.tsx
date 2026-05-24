@@ -15,14 +15,12 @@ import {
 import { PropTableView } from "@/components/app/project/props/PropTableView";
 import { ProjectAnimatedSegmentedControl } from "@/components/app/project/ProjectAnimatedSegmentedControl";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
+import { DotGridWorkspace } from "@/components/ui/DotGridWorkspace";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
 import type { LoroProp } from "@/lib/laper-loro";
 
 type PropViewMode = "canvas" | "list";
-
-const dotGridClass =
-  "bg-[#f7f8f7] [background-image:radial-gradient(circle,rgba(126,151,140,0.22)_1px,transparent_1px)] [background-size:16px_16px]";
 
 /** Production props dimension — overview cards + list table. */
 export function PropsDimensionView() {
@@ -155,7 +153,7 @@ export function PropsDimensionView() {
         }
       />
 
-      <div className={`relative min-h-0 flex-1 overflow-hidden ${dotGridClass}`}>
+      <DotGridWorkspace>
         {props.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
             {labels.empty}
@@ -193,7 +191,7 @@ export function PropsDimensionView() {
             onEdit={setEditingId}
           />
         )}
-      </div>
+      </DotGridWorkspace>
 
       {creating ? (
         <PropEditSheet

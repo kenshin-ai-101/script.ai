@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Crosshair, LayoutGrid, List, Plus } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -11,17 +11,34 @@ import {
   BeatFormModal,
   type BeatFormDraft,
 } from "@/components/app/project/beats/BeatFormModal";
+import { MemoFormModal } from "@/components/app/project/beats/MemoFormModal";
 import { StoryOutlineView } from "@/components/app/project/beats/StoryOutlineView";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { defaultBeatColorHex } from "@/lib/beat-color-options";
 import {
+  currentBeatTimelineDurationMinutes,
   replanBeatOrderTiming,
   replanBeatTiming,
   swapBeatOrderIds,
   timingForNewBeat,
 } from "@/lib/beat-timing";
 import type { LoroBeat } from "@/lib/laper-loro";
+
+type MemoModalState =
+  | {
+      mode: "create";
+      timestampMinutes: number;
+      beatId?: string;
+      x: number;
+      y: number;
+    }
+  | {
+      mode: "edit";
+      cardId: string;
+      memoId: string;
+    }
+  | null;
 
 type BeatsViewMode = "arrangement" | "cards" | "outline";
 type BeatModalState =
@@ -114,6 +131,10 @@ export function BeatsDimensionView() {
 
   const [viewMode, setViewMode] = useState<BeatsViewMode>("arrangement");
   const [beatModal, setBeatModal] = useState<BeatModalState>(null);
+  const [memoModal, setMemoModal] = useState<MemoModalState>(null);
+  const [optimisticSelectedBeatId, setOptimisticSelectedBeatId] = useState<
+    string | null
+  >(null);
 
   const beats = useMemo((): LoroBeat[] => {
     void docRevision;
@@ -145,12 +166,28 @@ export function BeatsDimensionView() {
     return projectDoc.getCoverMeta().coverDate ?? "";
   }, [projectDoc, docRevision]);
 
+  const memoCards = useMemo(() => {
+    void docRevision;
+    if (!projectDoc) return [];
+    return projectDoc.listInspirationCards(episodeId);
+  }, [projectDoc, episodeId, docRevision]);
+
   const selectedBeatId = hydrated
     ? (searchParams.get("beat") ?? beats[0]?.id ?? null)
     : (beats[0]?.id ?? null);
+  const effectiveSelectedBeatId =
+    optimisticSelectedBeatId &&
+    beats.some((beat) => beat.id === optimisticSelectedBeatId)
+      ? optimisticSelectedBeatId
+      : selectedBeatId;
+
+  useEffect(() => {
+    setOptimisticSelectedBeatId(null);
+  }, [selectedBeatId]);
 
   const selectBeat = useCallback(
     (beatId: string) => {
+      setOptimisticSelectedBeatId(beatId);
       replaceBeatInUrl(pathname, searchParams, beatId);
     },
     [pathname, searchParams],
@@ -219,7 +256,7 @@ export function BeatsDimensionView() {
 
   const tidyBeats = async () => {
     if (!projectDoc || beats.length === 0) return;
-    const maxEnd = Math.max(...beats.map((beat) => beat.endTime ?? 0), 20);
+    const maxEnd = currentBeatTimelineDurationMinutes(beats);
     const replanned = replanBeatTiming(beats, maxEnd, "proportional");
     for (const beat of replanned) {
       projectDoc.upsertBeat(episodeId, beat);
@@ -229,7 +266,7 @@ export function BeatsDimensionView() {
 
   const applyBeatOrder = async (orderedIds: string[]) => {
     if (!projectDoc) return;
-    const maxEnd = Math.max(...beats.map((beat) => beat.endTime ?? 0), 20);
+    const maxEnd = currentBeatTimelineDurationMinutes(beats);
     const replanned = replanBeatOrderTiming(beats, orderedIds, maxEnd);
     projectDoc.setBeatsOrder(episodeId, orderedIds);
     for (const beat of replanned) {
@@ -277,6 +314,89 @@ export function BeatsDimensionView() {
     if (projectDoc.getStoryOutline(episodeId) === text) return;
     projectDoc.setStoryOutline(episodeId, text);
     await persist();
+  };
+
+  const createMemo = async (content: string) => {
+    if (!projectDoc || memoModal?.mode !== "create") return;
+    const card = projectDoc.addInspirationCard(episodeId, {
+      timestamp: memoModal.timestampMinutes,
+      beatId: memoModal.beatId,
+      x: memoModal.x,
+      y: memoModal.y,
+    });
+    projectDoc.addInspiration(episodeId, card.id, { content });
+    await persist();
+    setMemoModal(null);
+  };
+
+  const updateMemo = async (content: string) => {
+    if (!projectDoc || memoModal?.mode !== "edit") return;
+    projectDoc.updateInspiration(episodeId, memoModal.cardId, memoModal.memoId, {
+      content,
+    });
+    await persist();
+    setMemoModal(null);
+  };
+
+  const deleteMemo = async () => {
+    if (!projectDoc || memoModal?.mode !== "edit") return;
+    const card = memoCards.find((item) => item.id === memoModal.cardId);
+    if ((card?.inspirations.length ?? 0) <= 1) {
+      projectDoc.deleteInspirationCard(episodeId, memoModal.cardId);
+    } else {
+      projectDoc.deleteInspiration(
+        episodeId,
+        memoModal.cardId,
+        memoModal.memoId,
+      );
+    }
+    await persist();
+    setMemoModal(null);
+  };
+
+  const openCreateMemo = (input: {
+    timestamp: number;
+    beatId?: string;
+    x: number;
+    y: number;
+  }) => {
+    setMemoModal({
+      mode: "create",
+      timestampMinutes: input.timestamp,
+      beatId: input.beatId,
+      x: input.x,
+      y: input.y,
+    });
+  };
+
+  const openEditMemo = (cardId: string, memoId: string) => {
+    setMemoModal({ mode: "edit", cardId, memoId });
+  };
+
+  const editingMemoCard =
+    memoModal?.mode === "edit"
+      ? (memoCards.find((card) => card.id === memoModal.cardId) ?? null)
+      : null;
+  const editingMemo =
+    memoModal?.mode === "edit"
+      ? (editingMemoCard?.inspirations.find(
+          (memo) => memo.id === memoModal.memoId,
+        ) ?? null)
+      : null;
+
+  const memoModalLabels = {
+    close: b.close,
+    createTitle: b.memoCreateTitle,
+    detailTitle: b.memoDetailTitle,
+    timestampLabel: b.memoTimestampLabel,
+    contentLabel: b.memoContentLabel,
+    contentHint: b.memoContentHint,
+    placeholder: b.memoPlaceholder,
+    publish: b.memoPublish,
+    save: b.save,
+    deleteTitle: b.memoDeleteTitle,
+    deleteMessage: b.memoDeleteMessage,
+    delete: b.memoDeleteConfirm,
   };
 
   const modalLabels = {
@@ -377,7 +497,7 @@ export function BeatsDimensionView() {
       ) : viewMode === "cards" ? (
         <BeatEditorListView
           beats={beats}
-          selectedBeatId={selectedBeatId}
+          selectedBeatId={effectiveSelectedBeatId}
           labels={{
             editorTitle: b.editorTitle,
             namePlaceholder: b.editorNamePlaceholder,
@@ -402,11 +522,17 @@ export function BeatsDimensionView() {
       ) : (
         <BeatBoardCanvas
           beats={beats}
-          selectedBeatId={selectedBeatId}
+          selectedBeatId={effectiveSelectedBeatId}
           editLabel={b.editBeat}
+          editMemoLabel={b.editMemo}
+          memoEmptyLabel={b.memoEmpty}
+          unnamedBeatLabel={beatLabels.unnamed}
+          memoCards={memoCards}
           onSelectBeat={selectBeat}
           onEditBeat={openEditModal}
           onSwapWithNext={swapBeatWithNext}
+          onCreateMemo={openCreateMemo}
+          onEditMemo={openEditMemo}
           onReorderBeats={reorderBeats}
           onResizeBeats={resizeBeats}
         />
@@ -422,6 +548,27 @@ export function BeatsDimensionView() {
             beatModal.mode === "create" ? confirmCreateBeat : saveExistingBeat
           }
           onDelete={beatModal.mode === "edit" ? deleteBeat : undefined}
+        />
+      ) : null}
+
+      {memoModal?.mode === "create" ? (
+        <MemoFormModal
+          mode="create"
+          timestampMinutes={memoModal.timestampMinutes}
+          initialContent=""
+          labels={memoModalLabels}
+          onClose={() => setMemoModal(null)}
+          onSubmit={createMemo}
+        />
+      ) : memoModal?.mode === "edit" && editingMemoCard && editingMemo ? (
+        <MemoFormModal
+          mode="edit"
+          timestampMinutes={editingMemoCard.timestamp}
+          initialContent={editingMemo.content ?? ""}
+          labels={memoModalLabels}
+          onClose={() => setMemoModal(null)}
+          onSubmit={updateMemo}
+          onDelete={deleteMemo}
         />
       ) : null}
     </div>

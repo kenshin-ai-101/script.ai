@@ -1,10 +1,24 @@
 import type { LoroBeat } from "@/lib/laper-loro";
-import { beatDurationMinutes } from "@/lib/beat-board-layout";
-import { snapBeatTimelineMinutes } from "@/lib/beat-timeline-drag";
+import {
+  BEAT_TIMELINE_MAX_MINUTES,
+  beatDurationMinutes,
+} from "@/lib/beat-board-layout";
+import {
+  snapBeatTimelineDeltaMinutes,
+  snapBeatTimelineMinutes,
+} from "@/lib/beat-timeline-drag";
 
 export type ReplanBeatTimingStrategy = "equal" | "proportional";
 
 const MIN_BEAT_DURATION = 0.5;
+
+export function currentBeatTimelineDurationMinutes(beats: LoroBeat[]): number {
+  if (beats.length === 0) return 1;
+  return Math.max(
+    1,
+    beats.reduce((total, beat) => total + beatDurationMinutes(beat), 0),
+  );
+}
 
 /** Default timing when appending a beat (not shown in the modal). */
 export function timingForNewBeat(beats: LoroBeat[]): {
@@ -51,8 +65,12 @@ export function replanBeatOrderTiming(
     .filter((beat): beat is LoroBeat => !!beat);
   const runtime =
     totalMinutes ??
-    Math.max(...beats.map((beat) => beat.endTime ?? 0), 20);
-  return replanBeatTiming(ordered, runtime, strategy);
+    currentBeatTimelineDurationMinutes(beats);
+  return replanBeatTiming(
+    ordered,
+    Math.min(runtime, BEAT_TIMELINE_MAX_MINUTES),
+    strategy,
+  );
 }
 
 /** Reassign startTime/endTime (minutes) for ordered beats within total runtime. */
@@ -63,7 +81,10 @@ export function replanBeatTiming(
 ): LoroBeat[] {
   const n = beats.length;
   if (n === 0) return [];
-  const total = Math.max(1, totalMinutes);
+  const total = Math.max(
+    1,
+    Math.min(totalMinutes, BEAT_TIMELINE_MAX_MINUTES),
+  );
 
   const weights = beats.map((b) => {
     const span = Math.max(0, (b.endTime ?? 0) - (b.startTime ?? 0));
@@ -90,15 +111,21 @@ export function replanBeatTiming(
 export function repackBeatsWithDurations(
   beats: LoroBeat[],
   durations: number[],
+  snap = true,
 ): LoroBeat[] {
   let cursor = 0;
   return beats.map((beat, index) => {
+    const raw = durations[index] ?? MIN_BEAT_DURATION;
     const duration = Math.max(
       MIN_BEAT_DURATION,
-      snapBeatTimelineMinutes(durations[index] ?? MIN_BEAT_DURATION),
+      snap ? snapBeatTimelineMinutes(raw) : raw,
     );
-    const startTime = Math.round(cursor * 10) / 10;
-    const endTime = Math.round((cursor + duration) * 10) / 10;
+    const startTime = snap
+      ? Math.round(cursor * 10) / 10
+      : Math.round(cursor * 100) / 100;
+    const endTime = snap
+      ? Math.round((cursor + duration) * 10) / 10
+      : Math.round((cursor + duration) * 100) / 100;
     cursor += duration;
     return { ...beat, startTime, endTime };
   });
@@ -106,43 +133,64 @@ export function repackBeatsWithDurations(
 
 export type BeatResizeEdge = "left" | "right";
 
+export type ResizeBeatFromDragOptions = {
+  /** Snap to 0.5-minute steps (default true — use false for live drag preview). */
+  snap?: boolean;
+};
+
+function transferDurationBetween(
+  durations: number[],
+  fromIndex: number,
+  toIndex: number,
+  amount: number,
+): number {
+  if (amount <= 0) return 0;
+  const maxTransfer = Math.min(
+    amount,
+    durations[fromIndex]! - MIN_BEAT_DURATION,
+  );
+  if (maxTransfer <= 0) return 0;
+  durations[fromIndex]! -= maxTransfer;
+  durations[toIndex]! += maxTransfer;
+  return maxTransfer;
+}
+
 /** Apply cumulative horizontal drag (minutes) to resize one beat on the arrangement strip. */
 export function resizeBeatFromDrag(
   beats: LoroBeat[],
   beatId: string,
   edge: BeatResizeEdge,
   deltaMinutesRaw: number,
+  options: ResizeBeatFromDragOptions = {},
 ): LoroBeat[] {
+  const snap = options.snap ?? true;
   const index = beats.findIndex((beat) => beat.id === beatId);
   if (index < 0) return beats;
 
-  const delta = snapBeatTimelineMinutes(deltaMinutesRaw);
-  if (delta === 0) return beats;
+  const delta = snap
+    ? snapBeatTimelineDeltaMinutes(deltaMinutesRaw)
+    : deltaMinutesRaw;
+  if (Math.abs(delta) < (snap ? 0.25 : 0.001)) return beats;
 
   const durations = beats.map((beat) => beatDurationMinutes(beat));
 
   if (edge === "right") {
-    const next = durations[index]! + delta;
-    if (next < MIN_BEAT_DURATION) return beats;
-    durations[index] = next;
+    if (index < beats.length - 1) {
+      if (delta > 0) {
+        transferDurationBetween(durations, index + 1, index, delta);
+      } else {
+        transferDurationBetween(durations, index, index + 1, -delta);
+      }
+    } else {
+      durations[index] = Math.max(MIN_BEAT_DURATION, durations[index]! + delta);
+    }
   } else if (index === 0) {
-    const next = durations[0]! - delta;
-    if (next < MIN_BEAT_DURATION) return beats;
-    durations[0] = next;
+    durations[0] = Math.max(MIN_BEAT_DURATION, durations[0]! - delta);
   } else if (delta > 0) {
-    const transfer = Math.min(delta, durations[index]! - MIN_BEAT_DURATION);
-    if (transfer <= 0) return beats;
-    durations[index]! -= transfer;
-    durations[index - 1]! += transfer;
+    transferDurationBetween(durations, index, index - 1, delta);
   } else {
-    const transfer = Math.min(
-      -delta,
-      durations[index - 1]! - MIN_BEAT_DURATION,
-    );
-    if (transfer <= 0) return beats;
-    durations[index]! += transfer;
-    durations[index - 1]! -= transfer;
+    transferDurationBetween(durations, index - 1, index, -delta);
   }
 
-  return repackBeatsWithDurations(beats, durations);
+  return repackBeatsWithDurations(beats, durations, snap);
 }

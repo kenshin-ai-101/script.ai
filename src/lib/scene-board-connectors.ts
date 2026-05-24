@@ -1,85 +1,102 @@
 import {
-  SCENE_CARD_HEADER_HEIGHT,
   SCENE_CARD_HEIGHT,
   SCENE_CARD_WIDTH,
 } from "@/lib/scene-board-layout";
 
 const EDGE_INSET = 12;
-const ROW_THRESHOLD = SCENE_CARD_HEADER_HEIGHT * 0.75;
+/** Allow slight vertical drift while still routing as a horizontal arc (production). */
+const ROW_THRESHOLD = 112;
 
-function curve(
+/** Production scene-board edge stroke (ported from laper.ai bundle). */
+export const SCENE_BOARD_CONNECTOR_STYLE = {
+  stroke: "#aeb8b2",
+  strokeWidth: 3.5,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  opacity: 0.42,
+} as const;
+
+type Point = { x: number; y: number };
+
+/** Shallow horizontal cubic — same-row flow with a visible upward bow. */
+function horizontalFlowCurve(
   startX: number,
   startY: number,
   endX: number,
   endY: number,
-  tension = 0.45,
-  lift = 0,
 ) {
-  const dx = Math.max(72, Math.abs(endX - startX) * tension);
+  const span = Math.abs(endX - startX);
+  const tension = 0.38;
+  const lift = Math.min(34, Math.max(20, span * 0.085));
+  const dx = Math.max(72, span * tension);
   return `M ${startX} ${startY} C ${startX + dx} ${startY + lift}, ${endX - dx} ${endY + lift}, ${endX} ${endY}`;
 }
 
-/** Orthogonal connector between scene cards (production board flow lines). */
-export function sceneBoardConnectorPath(
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-): string {
+/** Smooth vertical / wrap cubic — no straight `L` segments (production flow). */
+function verticalFlowCurve(
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+) {
+  const rowDelta = endY - startY;
+  const dropY =
+    Math.max(startY, endY) +
+    Math.max(52, Math.min(88, Math.abs(rowDelta) * 0.22));
+
+  if (endX < startX - 8) {
+    return `M ${startX} ${startY} C ${startX} ${dropY}, ${endX} ${dropY}, ${endX} ${endY}`;
+  }
+
+  const midY = startY + rowDelta * 0.42;
+  return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
+}
+
+function flowAnchors(
+  from: Point,
+  to: Point,
+): { from: Point; to: Point } {
   const fromMidX = from.x + SCENE_CARD_WIDTH / 2;
   const toMidX = to.x + SCENE_CARD_WIDTH / 2;
   const rowDelta = to.y - from.y;
   const sameRow = Math.abs(rowDelta) < ROW_THRESHOLD;
+  const flowY = from.y + SCENE_CARD_HEIGHT - 18;
 
   if (sameRow && to.x > from.x) {
-    const startX = from.x + SCENE_CARD_WIDTH - EDGE_INSET;
-    const startY = from.y + SCENE_CARD_HEIGHT - 18;
-    const endX = to.x + EDGE_INSET;
-    const endY = to.y + SCENE_CARD_HEIGHT - 18;
-
-    return curve(startX, startY, endX, endY, 0.38, 30);
+    return {
+      from: { x: from.x + SCENE_CARD_WIDTH - EDGE_INSET, y: flowY },
+      to: { x: to.x + EDGE_INSET, y: to.y + SCENE_CARD_HEIGHT - 18 },
+    };
   }
 
   if (rowDelta > 0) {
-    const startX = fromMidX;
-    const startY = from.y + SCENE_CARD_HEIGHT - EDGE_INSET;
-    const endX = toMidX;
-    const endY = to.y + EDGE_INSET;
-    const midY = startY + Math.max(24, Math.min(46, rowDelta * 0.2));
-
-    if (to.x < from.x) {
-      return [
-        `M ${startX} ${startY}`,
-        `C ${startX} ${midY}, ${startX - 36} ${midY}, ${startX - 72} ${midY}`,
-        `L ${endX + 72} ${midY}`,
-        `C ${endX + 36} ${midY}, ${endX} ${endY - 34}, ${endX} ${endY}`,
-      ].join(" ");
-    }
-
-    return [
-      `M ${startX} ${startY}`,
-      `C ${startX} ${midY}, ${startX} ${midY}, ${(startX + endX) / 2} ${(startY + endY) / 2}`,
-      `C ${endX} ${endY - 42}, ${endX} ${endY - 18}, ${endX} ${endY}`,
-    ].join(" ");
+    return {
+      from: { x: fromMidX, y: from.y + SCENE_CARD_HEIGHT - EDGE_INSET },
+      to: { x: toMidX, y: to.y + EDGE_INSET },
+    };
   }
 
-  if (to.x < from.x) {
-    const startX = fromMidX;
-    const startY = from.y + SCENE_CARD_HEIGHT - EDGE_INSET;
-    const endX = toMidX;
-    const endY = to.y + EDGE_INSET;
-    const dropY = Math.max(startY, endY) + 72;
+  return {
+    from: { x: from.x + SCENE_CARD_WIDTH - EDGE_INSET, y: flowY },
+    to: { x: to.x + EDGE_INSET, y: to.y + SCENE_CARD_HEIGHT - 18 },
+  };
+}
 
-    return [
-      `M ${startX} ${startY}`,
-      `C ${startX} ${dropY}, ${endX} ${dropY}, ${endX} ${endY}`,
-    ].join(" ");
+/**
+ * SVG path for sequential scene-board flow lines (production board).
+ * Same row: shallow upward arc along card bottoms; wrap: smooth S under the gap.
+ */
+export function sceneBoardConnectorPath(
+  from: Point,
+  to: Point,
+): string {
+  const { from: start, to: end } = flowAnchors(from, to);
+  const rowDelta = to.y - from.y;
+  const sameRow = Math.abs(rowDelta) < ROW_THRESHOLD;
+
+  if (sameRow && to.x > from.x) {
+    return horizontalFlowCurve(start.x, start.y, end.x, end.y);
   }
 
-  return curve(
-    from.x + SCENE_CARD_WIDTH - EDGE_INSET,
-    from.y + SCENE_CARD_HEIGHT - 18,
-    to.x + EDGE_INSET,
-    to.y + SCENE_CARD_HEIGHT - 18,
-    0.38,
-    30,
-  );
+  return verticalFlowCurve(start.x, start.y, end.x, end.y);
 }

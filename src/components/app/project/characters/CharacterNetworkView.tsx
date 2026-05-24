@@ -102,10 +102,9 @@ export function CharacterNetworkView({
     [layouts],
   );
 
-  const relationsLabel = labels.relationsCount.replace(
-    "{{count}}",
-    String(relations.length),
-  );
+  const relationsLabel = (
+    labels.relationsCount ?? "{{count}} relations"
+  ).replace("{{count}}", String(relations.length));
 
   return (
     <div ref={containerRef} className="relative h-full min-h-0 w-full">

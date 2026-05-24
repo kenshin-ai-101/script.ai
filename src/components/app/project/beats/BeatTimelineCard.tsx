@@ -17,6 +17,7 @@ type BeatTimelineCardProps = {
   selected: boolean;
   dragging?: boolean;
   resizing?: boolean;
+  resizingEdge?: BeatResizeEdge | null;
   editLabel: string;
   onEdit: () => void;
   onDragStart: (event: React.PointerEvent<HTMLElement>) => void;
@@ -33,6 +34,7 @@ export function BeatTimelineCard({
   selected,
   dragging = false,
   resizing = false,
+  resizingEdge = null,
   editLabel,
   onEdit,
   onDragStart,
@@ -49,6 +51,7 @@ export function BeatTimelineCard({
         "shadow-[0_2px_4px_rgba(0,0,0,0.05),0_1px_2px_-1px_rgba(0,0,0,0.05)] transition-shadow",
         selected ? "ring-2 ring-[#1f5a42]/25" : "",
         dragging ? "opacity-90 shadow-md" : "",
+        resizing ? "shadow-md ring-1 ring-[#1f5a42]/20" : "",
       ].join(" ")}
       style={{ width: beatCardWidth(beat) }}
     >
@@ -61,9 +64,9 @@ export function BeatTimelineCard({
           onResizeStart("left", event);
         }}
         className={[
-          "absolute bottom-0 left-0 top-0 z-20 w-2 touch-none rounded-l-xl",
+          "absolute bottom-0 left-0 top-0 z-20 w-3 touch-none rounded-l-xl",
           "cursor-ew-resize hover:bg-[#1f5a42]/10 active:bg-[#1f5a42]/15",
-          resizing ? "bg-[#1f5a42]/15" : "",
+          resizing && resizingEdge === "left" ? "bg-[#1f5a42]/15" : "",
         ].join(" ")}
       />
       <button
@@ -75,9 +78,9 @@ export function BeatTimelineCard({
           onResizeStart("right", event);
         }}
         className={[
-          "absolute bottom-0 right-0 top-0 z-20 w-2 touch-none rounded-r-xl",
+          "absolute bottom-0 right-0 top-0 z-20 w-3 touch-none rounded-r-xl",
           "cursor-ew-resize hover:bg-[#1f5a42]/10 active:bg-[#1f5a42]/15",
-          resizing ? "bg-[#1f5a42]/15" : "",
+          resizing && resizingEdge === "right" ? "bg-[#1f5a42]/15" : "",
         ].join(" ")}
       />
 

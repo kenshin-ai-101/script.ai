@@ -133,6 +133,23 @@ export type LoroBeat = {
   color?: string;
 };
 
+export type LoroInspiration = {
+  id: string;
+  userId?: string;
+  content?: string;
+  attachmentType?: string;
+  attachmentPaths?: string[];
+};
+
+export type LoroInspirationCard = {
+  id: string;
+  timestamp: number;
+  beatId?: string;
+  inspirations: LoroInspiration[];
+  x?: number;
+  y?: number;
+};
+
 export type LoroCharacter = {
   id: string;
   name: string;
@@ -142,6 +159,16 @@ export type LoroCharacter = {
   bio?: string;
   color?: string;
   imageNote?: string;
+};
+
+/** Directed edge between two characters (stored under `characterRelationsData`). */
+export type LoroCharacterRelation = {
+  id: string;
+  source: string;
+  target: string;
+  sourceToTarget?: string;
+  targetToSource?: string;
+  description?: string;
 };
 
 export const SCOUT_STATUS = {

@@ -14,7 +14,10 @@ import {
   replaceSceneSelectedInUrl,
 } from "@/lib/scene-selected-url";
 import type { LoroBeat } from "@/lib/laper-loro";
-import { replanBeatOrderTiming } from "@/lib/beat-timing";
+import {
+  currentBeatTimelineDurationMinutes,
+  replanBeatOrderTiming,
+} from "@/lib/beat-timing";
 import type { Descendant } from "slate";
 
 type ProjectListPanelProps = {
@@ -344,7 +347,7 @@ function BeatsSidebarList({
       setDraggingId(null);
       const current = beats.map((beat) => beat.id);
       if (ids.join("|") === current.join("|")) return;
-      const maxEnd = Math.max(...beats.map((beat) => beat.endTime ?? 0), 20);
+      const maxEnd = currentBeatTimelineDurationMinutes(beats);
       const replanned = replanBeatOrderTiming(beats, ids, maxEnd);
       projectDoc.setBeatsOrder(episodeId, ids);
       for (const beat of replanned) {

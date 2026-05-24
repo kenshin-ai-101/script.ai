@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { BeatTimelineCard } from "@/components/app/project/beats/BeatTimelineCard";
 import { BeatTimelineRuler } from "@/components/app/project/beats/BeatTimelineRuler";
+import { DotGridWorkspace } from "@/components/ui/DotGridWorkspace";
 import {
   BEAT_ARRANGEMENT_STRIP_HEIGHT,
   BEAT_CANVAS_MIN_HEIGHT,
-  BEAT_TIMELINE_PADDING,
   BEAT_TIMELINE_PX_PER_MIN,
   arrangementTimelineEndMinutes,
   beatCardLeftAtMinutes,
@@ -20,17 +20,15 @@ import {
   reorderBeatIds,
   resizeBeatFromDrag,
 } from "@/lib/beat-timing";
-import type { LoroBeat } from "@/lib/laper-loro";
-
-const dotGridStyle = {
-  backgroundColor: "#fbfcfc",
-  backgroundImage:
-    "radial-gradient(circle, rgba(126, 151, 140, 0.28) 1px, transparent 1px)",
-  backgroundSize: "16px 16px",
-  backgroundPosition: "0 0",
-} as const;
+import type { LoroBeat, LoroInspirationCard } from "@/lib/laper-loro";
+import {
+  PROJECT_TIMELINE_DOT_GRID,
+  PROJECT_TIMELINE_DOT_GRID_BG,
+} from "@/lib/project-dot-grid";
 
 const DRAG_THRESHOLD_PX = 6;
+const MEMO_CARD_WIDTH = 256;
+const MEMO_CARD_HEIGHT = 118;
 
 type DragState = {
   beatId: string;
@@ -53,9 +51,20 @@ type BeatBoardCanvasProps = {
   beats: LoroBeat[];
   selectedBeatId: string | null;
   editLabel: string;
+  editMemoLabel: string;
+  memoEmptyLabel: string;
+  unnamedBeatLabel: string;
+  memoCards: LoroInspirationCard[];
   onSelectBeat: (beatId: string) => void;
   onEditBeat: (beatId: string) => void;
   onSwapWithNext: (beatId: string) => void | Promise<void>;
+  onCreateMemo: (input: {
+    timestamp: number;
+    beatId?: string;
+    x: number;
+    y: number;
+  }) => void;
+  onEditMemo: (cardId: string, memoId: string) => void;
   onReorderBeats: (orderedIds: string[]) => void | Promise<void>;
   onResizeBeats: (beats: LoroBeat[]) => void | Promise<void>;
 };
@@ -84,9 +93,15 @@ export function BeatBoardCanvas({
   beats,
   selectedBeatId,
   editLabel,
+  editMemoLabel,
+  memoEmptyLabel,
+  unnamedBeatLabel,
+  memoCards,
   onSelectBeat,
   onEditBeat,
   onSwapWithNext,
+  onCreateMemo,
+  onEditMemo,
   onReorderBeats,
   onResizeBeats,
 }: BeatBoardCanvasProps) {
@@ -95,6 +110,13 @@ export function BeatBoardCanvas({
   const [resize, setResize] = useState<ResizeState | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const resizeRef = useRef<ResizeState | null>(null);
+  const baseOrderIdsRef = useRef(baseOrderIds);
+  const handlersRef = useRef({
+    onReorderBeats,
+    onSelectBeat,
+    onSwapWithNext,
+    onResizeBeats,
+  });
 
   useEffect(() => {
     dragRef.current = drag;
@@ -103,6 +125,19 @@ export function BeatBoardCanvas({
   useEffect(() => {
     resizeRef.current = resize;
   }, [resize]);
+
+  useEffect(() => {
+    baseOrderIdsRef.current = baseOrderIds;
+  }, [baseOrderIds]);
+
+  useEffect(() => {
+    handlersRef.current = {
+      onReorderBeats,
+      onSelectBeat,
+      onSwapWithNext,
+      onResizeBeats,
+    };
+  }, [onReorderBeats, onResizeBeats, onSelectBeat, onSwapWithNext]);
 
   const previewOrderIds = drag?.orderIds ?? baseOrderIds;
   const orderedBeats = useMemo(
@@ -114,8 +149,69 @@ export function BeatBoardCanvas({
     () => beatsArrangementSlots(displayBeats),
     [displayBeats],
   );
+  const memoCanvasHeight = useMemo(
+    () =>
+      Math.max(
+        BEAT_CANVAS_MIN_HEIGHT - 40,
+        ...memoCards.map((card) => (card.y ?? 0) + MEMO_CARD_HEIGHT + 48),
+      ),
+    [memoCards],
+  );
   const totalMinutes = arrangementTimelineEndMinutes(displayBeats);
   const trackWidth = beatTimelineWidth(totalMinutes);
+
+  const beatNameById = useMemo(() => {
+    const names = new Map<string, string>();
+    displayBeats.forEach((beat) => {
+      names.set(beat.id, beat.name?.trim() || unnamedBeatLabel);
+    });
+    return names;
+  }, [displayBeats, unnamedBeatLabel]);
+
+  const beatColorById = useMemo(() => {
+    const colors = new Map<string, string>();
+    displayBeats.forEach((beat, index) => {
+      colors.set(beat.id, beatColor(beat, index));
+    });
+    return colors;
+  }, [displayBeats]);
+
+  const beatIdAtTimestamp = useCallback(
+    (timestamp: number): string | undefined => {
+      const direct = displayBeats.find(
+        (beat) =>
+          timestamp >= (beat.startTime ?? 0) && timestamp <= (beat.endTime ?? 0),
+      );
+      if (direct) return direct.id;
+      const preceding = [...displayBeats]
+        .reverse()
+        .find((beat) => (beat.startTime ?? 0) <= timestamp);
+      return preceding?.id ?? displayBeats[0]?.id;
+    },
+    [displayBeats],
+  );
+
+  const handleMemoCanvasDoubleClick = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("[data-memo-card]")) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = Math.max(0, event.clientX - rect.left);
+      const y = Math.max(0, event.clientY - rect.top);
+      const timestamp = Math.max(
+        0,
+        Math.round((x / BEAT_TIMELINE_PX_PER_MIN) * 10) / 10,
+      );
+      onCreateMemo({
+        timestamp,
+        beatId: beatIdAtTimestamp(timestamp),
+        x,
+        y,
+      });
+    },
+    [beatIdAtTimestamp, onCreateMemo],
+  );
 
   const beginDrag = useCallback(
     (beatId: string, pointerId: number, clientX: number) => {
@@ -139,7 +235,9 @@ export function BeatBoardCanvas({
       edge: BeatResizeEdge,
       pointerId: number,
       clientX: number,
+      captureTarget: HTMLElement | null,
     ) => {
+      if (dragRef.current) return;
       const base = beatsInOrder(beats, baseOrderIds);
       const next: ResizeState = {
         beatId,
@@ -151,8 +249,10 @@ export function BeatBoardCanvas({
       };
       resizeRef.current = next;
       setResize(next);
+      onSelectBeat(beatId);
+      captureTarget?.setPointerCapture(pointerId);
     },
-    [baseOrderIds, beats],
+    [baseOrderIds, beats, onSelectBeat],
   );
 
   useEffect(() => {
@@ -187,14 +287,15 @@ export function BeatBoardCanvas({
       setDrag(null);
 
       if (current.moved) {
-        if (current.orderIds.join("|") !== baseOrderIds.join("|")) {
-          void onReorderBeats(current.orderIds);
+        const baseKey = baseOrderIdsRef.current.join("|");
+        if (current.orderIds.join("|") !== baseKey) {
+          void handlersRef.current.onReorderBeats(current.orderIds);
         }
         return;
       }
 
-      onSelectBeat(current.beatId);
-      void onSwapWithNext(current.beatId);
+      handlersRef.current.onSelectBeat(current.beatId);
+      void handlersRef.current.onSwapWithNext(current.beatId);
     };
 
     window.addEventListener("pointermove", onPointerMove);
@@ -205,10 +306,15 @@ export function BeatBoardCanvas({
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
     };
-  }, [baseOrderIds, drag, onReorderBeats, onSelectBeat, onSwapWithNext]);
+  }, [drag]);
 
   useEffect(() => {
     if (!resize) return;
+
+    const previousCursor = document.body.style.cursor;
+    const previousUserSelect = document.body.style.userSelect;
+    document.body.style.cursor = "ew-resize";
+    document.body.style.userSelect = "none";
 
     const onPointerMove = (event: PointerEvent) => {
       const current = resizeRef.current;
@@ -221,6 +327,7 @@ export function BeatBoardCanvas({
         current.beatId,
         current.edge,
         deltaMinutes,
+        { snap: false },
       );
 
       const next = { ...current, previewBeats };
@@ -231,11 +338,22 @@ export function BeatBoardCanvas({
     const onPointerUp = (event: PointerEvent) => {
       const current = resizeRef.current;
       if (!current || event.pointerId !== current.pointerId) return;
+
+      const deltaPx = event.clientX - current.originX;
+      const deltaMinutes = deltaPx / BEAT_TIMELINE_PX_PER_MIN;
+      const committedBeats = resizeBeatFromDrag(
+        current.baseBeats,
+        current.beatId,
+        current.edge,
+        deltaMinutes,
+        { snap: true },
+      );
+
       resizeRef.current = null;
       setResize(null);
 
-      if (!beatsTimingEqual(current.baseBeats, current.previewBeats)) {
-        void onResizeBeats(current.previewBeats);
+      if (!beatsTimingEqual(current.baseBeats, committedBeats)) {
+        void handlersRef.current.onResizeBeats(committedBeats);
       }
     };
 
@@ -243,17 +361,19 @@ export function BeatBoardCanvas({
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     return () => {
+      document.body.style.cursor = previousCursor;
+      document.body.style.userSelect = previousUserSelect;
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
     };
-  }, [onResizeBeats, resize]);
+  }, [resize]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="shrink-0 overflow-x-auto border-b border-[#e1e7e4]/80 bg-[#fcfdfc]">
         <div style={{ width: trackWidth, minWidth: "100%" }}>
-          <BeatTimelineRuler totalMinutes={totalMinutes} />
+          <BeatTimelineRuler durationMinutes={totalMinutes} />
           <div
             className="relative px-0"
             style={{ height: BEAT_ARRANGEMENT_STRIP_HEIGHT }}
@@ -271,6 +391,9 @@ export function BeatBoardCanvas({
                   selected={selectedBeatId === beat.id}
                   dragging={drag?.beatId === beat.id && drag.moved}
                   resizing={resize?.beatId === beat.id}
+                  resizingEdge={
+                    resize?.beatId === beat.id ? resize.edge : null
+                  }
                   editLabel={editLabel}
                   onEdit={() => onEditBeat(beat.id)}
                   onDragStart={(event) => {
@@ -278,7 +401,14 @@ export function BeatBoardCanvas({
                     beginDrag(beat.id, event.pointerId, event.clientX);
                   }}
                   onResizeStart={(edge, event) => {
-                    beginResize(beat.id, edge, event.pointerId, event.clientX);
+                    event.preventDefault();
+                    beginResize(
+                      beat.id,
+                      edge,
+                      event.pointerId,
+                      event.clientX,
+                      event.currentTarget as HTMLElement,
+                    );
                   }}
                 />
               </div>
@@ -287,17 +417,23 @@ export function BeatBoardCanvas({
         </div>
       </div>
 
-      <div
-        className="relative min-h-0 flex-1 overflow-auto"
-        style={{ ...dotGridStyle, minHeight: BEAT_CANVAS_MIN_HEIGHT }}
+      <DotGridWorkspace
+        className="relative min-h-0 flex-1 overflow-hidden"
+        backgroundColor={PROJECT_TIMELINE_DOT_GRID_BG}
+        grid={PROJECT_TIMELINE_DOT_GRID}
+        contentStyle={{ minHeight: BEAT_CANVAS_MIN_HEIGHT }}
       >
         <div style={{ width: trackWidth, minWidth: "100%" }}>
-          <BeatTimelineRuler totalMinutes={totalMinutes} className="bg-[#fcfdfc]/90" />
+          <BeatTimelineRuler
+            durationMinutes={totalMinutes}
+            className="bg-background/90"
+          />
           <div
             className="relative"
+            onDoubleClick={handleMemoCanvasDoubleClick}
             style={{
-              minHeight: BEAT_CANVAS_MIN_HEIGHT - 28,
-              paddingLeft: BEAT_TIMELINE_PADDING,
+              minHeight: BEAT_CANVAS_MIN_HEIGHT - 40,
+              height: memoCanvasHeight,
             }}
           >
             {slots.map(({ beat, layoutStart }, index) => (
@@ -313,9 +449,86 @@ export function BeatBoardCanvas({
                 />
               </div>
             ))}
+            {memoCards.flatMap((card) =>
+              card.inspirations.map((memo, memoIndex) => {
+                const content = memo.content?.trim() || memoEmptyLabel;
+                const left = Math.max(
+                  8,
+                  Math.min(
+                    trackWidth - MEMO_CARD_WIDTH - 8,
+                    card.x ??
+                      card.timestamp * BEAT_TIMELINE_PX_PER_MIN +
+                        memoIndex * 18,
+                  ),
+                );
+                const top = Math.max(
+                  28,
+                  (card.y ?? 48) + memoIndex * (MEMO_CARD_HEIGHT + 10),
+                );
+                const accent =
+                  (card.beatId && beatColorById.get(card.beatId)) ?? "#1f5a42";
+                return (
+                  <button
+                    key={memo.id}
+                    type="button"
+                    data-memo-card="true"
+                    aria-label={editMemoLabel}
+                    title={editMemoLabel}
+                    onDoubleClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                    }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onEditMemo(card.id, memo.id);
+                    }}
+                    className="absolute z-10 flex flex-col rounded-lg border border-[#e4e8e6] bg-[#fffefb] px-3 py-2.5 text-left shadow-[0_4px_14px_rgba(15,23,42,0.08)] transition-shadow hover:shadow-[0_8px_22px_rgba(15,23,42,0.12)]"
+                    style={{
+                      left,
+                      top,
+                      width: MEMO_CARD_WIDTH,
+                      height: MEMO_CARD_HEIGHT,
+                      borderTopColor: accent,
+                    }}
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <span className="truncate text-[11px] font-medium text-[#6b7370]">
+                        {card.beatId
+                          ? (beatNameById.get(card.beatId) ?? unnamedBeatLabel)
+                          : unnamedBeatLabel}
+                      </span>
+                      <span className="text-[10px] tabular-nums text-[#aeb8b2]">
+                        {Math.round(card.timestamp ?? 0)}′
+                      </span>
+                    </div>
+                    <p className="line-clamp-4 text-[13px] leading-6 text-[#526058]">
+                      {content}
+                    </p>
+                  </button>
+                );
+              }),
+            )}
+            {selectedBeatId &&
+            !memoCards.some((card) => card.beatId === selectedBeatId)
+              ? slots
+                  .filter(({ beat }) => beat.id === selectedBeatId)
+                  .map(({ layoutStart }) => (
+                    <div
+                      key="selected-beat-empty-memo"
+                      className="absolute z-10 rounded-md border border-dashed border-[#d8deda] bg-white/70 px-3 py-2 text-[12px] text-[#89928e]"
+                      style={{
+                        left: Math.max(8, beatCardLeftAtMinutes(layoutStart) + 16),
+                        top: 40,
+                        width: MEMO_CARD_WIDTH,
+                      }}
+                    >
+                      {memoEmptyLabel}
+                    </div>
+                  ))
+              : null}
           </div>
         </div>
-      </div>
+      </DotGridWorkspace>
     </div>
   );
 }

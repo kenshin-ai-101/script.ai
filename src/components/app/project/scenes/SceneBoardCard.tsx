@@ -17,13 +17,13 @@ import { sceneBoardBaseName } from "@/lib/scene-board-labels";
 type SceneBoardCardProps = {
   item: SceneBoardItem;
   selected: boolean;
+  dragging?: boolean;
   noDescriptionLabel: string;
   generateScriptLabel: string;
   editLabel: string;
   videoGenLabel: string;
   peopleUnit: string;
   dialogueUnit: string;
-  onSelect: () => void;
   onEdit: () => void;
 };
 
@@ -43,13 +43,13 @@ function locationTypeLabel(type: string | undefined) {
 export function SceneBoardCard({
   item,
   selected,
+  dragging = false,
   noDescriptionLabel,
   generateScriptLabel,
   editLabel,
   videoGenLabel,
   peopleUnit,
   dialogueUnit,
-  onSelect,
   onEdit,
 }: SceneBoardCardProps) {
   const {
@@ -68,20 +68,12 @@ export function SceneBoardCard({
 
   return (
     <article
-      role="button"
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
       className={[
         "flex w-full flex-col overflow-hidden rounded-[32px] p-2 text-left",
         "border border-[#e4e8e6]/70 bg-[#fcfdfc]",
         "shadow-[0_2px_4px_rgba(0,0,0,0.05),0_1px_2px_-1px_rgba(0,0,0,0.05)]",
         selected ? "ring-2 ring-[#1f5a42]/25" : "",
+        dragging ? "shadow-[0_8px_24px_rgba(15,23,42,0.12)]" : "",
       ].join(" ")}
     >
       <SceneBoardCardHeader

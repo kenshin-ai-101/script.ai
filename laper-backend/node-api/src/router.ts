@@ -52,6 +52,10 @@ const routes: Record<string, Handler> = {
   "ai/design/list": (c, u, b) => ai.designList(c, u.id, b),
   "ai/design/retry": (c, u, b) => ai.designRetry(c, u.id, b),
   "ai/design/delete": (c, u, b) => ai.designDelete(c, u.id, b),
+  "ai/gen-tasks/create": (c, u, b) => ai.genTasksCreate(c, u.id, b),
+  "ai/gen-tasks/list": (c, u, b) => ai.genTasksList(c, u.id, b),
+  "ai/gen-tasks/retry": (c, u, b) => ai.genTasksRetry(c, u.id, b),
+  "ai/gen-tasks/delete": (c, u, b) => ai.genTasksDelete(c, u.id, b),
 };
 
 export async function dispatchLaperApi(

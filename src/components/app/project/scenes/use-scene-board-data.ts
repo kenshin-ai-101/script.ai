@@ -105,8 +105,10 @@ export function useSceneBoardData(options: {
   episodeId: string;
   plateValue: Descendant[] | null;
   timeLabels: Record<string, string>;
+  /** Bumps when Loro entities change (scene x/y, etc.). */
+  docRevision?: number;
 }) {
-  const { projectDoc, episodeId, plateValue, timeLabels } = options;
+  const { projectDoc, episodeId, plateValue, timeLabels, docRevision } = options;
 
   const scenes = useMemo(() => {
     if (!projectDoc) return [];
@@ -114,14 +116,32 @@ export function useSceneBoardData(options: {
       projectDoc.listScenes(episodeId),
       plateValue,
     );
-  }, [projectDoc, episodeId, plateValue]);
+  }, [projectDoc, episodeId, plateValue, docRevision]);
+
+  const characters = useMemo(
+    () => projectDoc?.listCharacters() ?? [],
+    [projectDoc, docRevision],
+  );
+
+  const characterIdsByName = useMemo(() => {
+    const index: Record<string, string> = {};
+    for (const character of characters) {
+      const name = character.name?.trim().toLowerCase();
+      if (name) index[name] = character.id;
+    }
+    return index;
+  }, [characters]);
 
   const metrics = useMemo(() => {
-    if (!plateValue?.length) return null;
-    return computeScriptMetricsFromPlateNodes(plateValue, null);
-  }, [plateValue]);
-
-  const characters = useMemo(() => projectDoc?.listCharacters() ?? [], [projectDoc]);
+    if (!projectDoc) return null;
+    const root = projectDoc.getPlateRoot(episodeId);
+    if (!root || typeof root !== "object") return null;
+    const children = (root as { children?: unknown[] }).children;
+    if (!Array.isArray(children) || children.length === 0) return null;
+    return computeScriptMetricsFromPlateNodes(root, null, {
+      characterIdsByName,
+    });
+  }, [projectDoc, episodeId, plateValue, characterIdsByName, docRevision]);
 
   const items: SceneBoardItem[] = useMemo(() => {
     return scenes.map((scene, index) => {
@@ -145,7 +165,7 @@ export function useSceneBoardData(options: {
         characterBadges: sceneCharacterBadges(metric, characters),
       };
     });
-  }, [scenes, metrics, timeLabels, characters]);
+  }, [scenes, metrics, timeLabels, characters, docRevision]);
 
   return { scenes, items, metrics };
 }

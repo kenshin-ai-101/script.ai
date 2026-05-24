@@ -1,6 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { PunchedPaperPage } from "@/components/app/project/beats/PunchedPaperPage";
 import type { LoroBeat } from "@/lib/laper-loro";
@@ -31,12 +36,14 @@ function formatBeatEditorDate(): string {
 
 function BeatEditorRow({
   beat,
+  index,
   selected,
   labels,
   onSelect,
   onUpdate,
 }: {
   beat: LoroBeat;
+  index: number;
   selected: boolean;
   labels: BeatEditorListViewProps["labels"];
   onSelect: () => void;
@@ -51,6 +58,12 @@ function BeatEditorRow({
     setDescription(beat.description ?? "");
   }, [beat.id, beat.name, beat.description]);
 
+  useEffect(() => {
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, []);
+
   const scheduleSave = useCallback(
     (nextName: string, nextDescription: string) => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -63,6 +76,7 @@ function BeatEditorRow({
 
   const flushSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
     onUpdate({ name, description });
   }, [name, description, onUpdate]);
 
@@ -70,10 +84,13 @@ function BeatEditorRow({
     <section
       className={[
         "border-b border-[#e8ece9]/80 py-5 last:border-b-0",
-        selected ? "bg-[#f7faf8]/60 -mx-2 rounded-sm px-2" : "",
+        selected ? "-mx-2 rounded-sm bg-[#f7faf8]/60 px-2" : "",
       ].join(" ")}
       onFocus={onSelect}
     >
+      <p className="mb-1 font-[family-name:var(--font-mono,ui-monospace)] text-[11px] tabular-nums text-[#aeb8b2]">
+        {index + 1}.
+      </p>
       <input
         value={name}
         placeholder={labels.namePlaceholder}
@@ -83,7 +100,7 @@ function BeatEditorRow({
           scheduleSave(next, description);
         }}
         onBlur={flushSave}
-        className="mb-2 w-full border-0 bg-transparent font-[family-name:var(--font-serif,ui-serif,Georgia)] text-[17px] font-medium leading-8 text-[#171a19] outline-none placeholder:text-[#aeb8b2]"
+        className="mb-2 w-full border-0 bg-transparent font-[family-name:var(--font-screenplay,var(--font-serif,ui-serif))] text-[17px] font-medium leading-8 text-[#171a19] outline-none placeholder:text-[#aeb8b2]"
       />
       <textarea
         value={description}
@@ -95,13 +112,13 @@ function BeatEditorRow({
         }}
         onBlur={flushSave}
         rows={4}
-        className="w-full resize-none border-0 bg-transparent text-[14px] leading-8 text-[#39433f] outline-none placeholder:text-[#aeb8b2]"
+        className="w-full resize-none border-0 bg-transparent font-[family-name:var(--font-screenplay,var(--font-serif,ui-serif))] text-[14px] leading-8 text-[#39433f] outline-none placeholder:text-[#aeb8b2]"
       />
     </section>
   );
 }
 
-/** Beats tab — punched notebook with inline beat copy editing (production-aligned). */
+/** Beats tab — punched notebook with inline beat copy editing. */
 export function BeatEditorListView({
   beats,
   selectedBeatId,
@@ -120,10 +137,11 @@ export function BeatEditorListView({
       maxWidthClassName="max-w-[760px]"
     >
       <div className="mt-4">
-        {beats.map((beat) => (
+        {beats.map((beat, index) => (
           <BeatEditorRow
             key={beat.id}
             beat={beat}
+            index={index}
             selected={selectedBeatId === beat.id}
             labels={labels}
             onSelect={() => onSelectBeat(beat.id)}

@@ -13,6 +13,10 @@ import { createPortal } from "react-dom";
 
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
+  mergeEntityColorLabels,
+  resolveColorLabelName,
+} from "@/lib/entity-color-labels";
+import {
   ENTITY_THEME_COLORS,
   buildHoneycombPositions,
   findThemeColorByHex,
@@ -165,8 +169,11 @@ export function HoneycombColorPicker({
   onChange,
   disabled = false,
 }: HoneycombColorPickerProps) {
-  const { dict } = useDictionary();
-  const colorLabels = dict.common.colors;
+  const { locale } = useDictionary();
+  const colorLabels = useMemo(
+    () => mergeEntityColorLabels(locale),
+    [locale],
+  );
   const selected = normalizeCharacterColor(value);
 
   const [open, setOpen] = useState(false);
@@ -195,12 +202,9 @@ export function HoneycombColorPicker({
   const colorName = useMemo(() => {
     const entry = findThemeColorByHex(selected);
     if (entry) {
-      const label = colorLabels[entry.i18nKey as keyof typeof colorLabels];
-      if (label && typeof label === "object" && "name" in label) {
-        return label.name;
-      }
+      return resolveColorLabelName(colorLabels, entry.i18nKey);
     }
-    return colorLabels.custom;
+    return resolveColorLabelName(colorLabels, "custom");
   }, [colorLabels, selected]);
 
   const updatePopoverPosition = useCallback(() => {
@@ -267,13 +271,7 @@ export function HoneycombColorPicker({
   );
 
   const getLabel = useCallback(
-    (i18nKey: string) => {
-      const entry = colorLabels[i18nKey as keyof typeof colorLabels];
-      if (entry && typeof entry === "object" && "name" in entry) {
-        return entry.name;
-      }
-      return i18nKey;
-    },
+    (i18nKey: string) => resolveColorLabelName(colorLabels, i18nKey),
     [colorLabels],
   );
 

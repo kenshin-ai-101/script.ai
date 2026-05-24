@@ -11,6 +11,7 @@ import {
 } from "@/components/app/project/characters/CharacterEditSheet";
 import { CharacterNetworkView } from "@/components/app/project/characters/CharacterNetworkView";
 import { ProjectAnimatedSegmentedControl } from "@/components/app/project/ProjectAnimatedSegmentedControl";
+import { DotGridWorkspace } from "@/components/ui/DotGridWorkspace";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
@@ -23,9 +24,6 @@ import { computeCharacterAppearances } from "@/lib/character-stats";
 import type { LoroCharacter } from "@/lib/laper-loro";
 
 type CharacterViewMode = "canvas" | "network" | "casting";
-
-const dotGridClass =
-  "bg-[#f7f8f7] [background-image:radial-gradient(circle,rgba(126,151,140,0.22)_1px,transparent_1px)] [background-size:16px_16px]";
 
 /** Production characters dimension — overview cards, relationships grid, casting table. */
 export function CharactersDimensionView() {
@@ -204,7 +202,7 @@ export function CharactersDimensionView() {
         }
       />
 
-      <div className={`relative min-h-0 flex-1 overflow-hidden ${dotGridClass}`}>
+      <DotGridWorkspace>
         {characters.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
             {labels.empty}
@@ -259,7 +257,7 @@ export function CharactersDimensionView() {
             </div>
           </div>
         )}
-      </div>
+      </DotGridWorkspace>
 
       {creating ? (
         <CharacterEditSheet

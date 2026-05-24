@@ -15,12 +15,22 @@ type Edge = {
   label: string;
 };
 
+type PointEdge = {
+  from: Point;
+  to: Point;
+  label?: string;
+};
+
 type TriangleConnectionLinesProps = {
   containerWidth: number;
   containerHeight: number;
-  edges: Edge[];
+  edges?: Edge[];
   /** When set, overrides the default 3-node demo layout. */
   nodes?: Point[];
+  /** Direct anchor-to-anchor edges (scene board flow lines). */
+  pointEdges?: PointEdge[];
+  /** Hide relation labels and node glow (flow-line mode). */
+  flowLines?: boolean;
 };
 
 function cssVar(name: string, fallback: string): string {
@@ -214,8 +224,10 @@ function drawNodeGlow(ctx: CanvasRenderingContext2D, point: Point) {
 export const TriangleConnectionLines = memo(function TriangleConnectionLines({
   containerWidth,
   containerHeight,
-  edges,
+  edges = [],
   nodes: nodesOverride,
+  pointEdges,
+  flowLines = false,
 }: TriangleConnectionLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -242,29 +254,61 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
     const paint = (timestamp: number) => {
       ctx.clearRect(0, 0, containerWidth, containerHeight);
 
-      edges.forEach((edge, index) => {
-        const from = nodes[edge.from];
-        const to = nodes[edge.to];
-        if (!from || !to) return;
-        const { cp1x, cp1y, cp2x, cp2y } = controlPoints(from.x, from.y, to.x, to.y);
+      if (pointEdges?.length) {
+        pointEdges.forEach((edge, index) => {
+          const { x: x0, y: y0 } = edge.from;
+          const { x: x1, y: y1 } = edge.to;
+          const { cp1x, cp1y, cp2x, cp2y } = controlPoints(x0, y0, x1, y1);
 
-        drawCurve(ctx, from.x, from.y, cp1x, cp1y, cp2x, cp2y, to.x, to.y);
-        drawPulse(
-          ctx,
-          from.x,
-          from.y,
-          cp1x,
-          cp1y,
-          cp2x,
-          cp2y,
-          to.x,
-          to.y,
-          timestamp + (PULSE_CYCLE_MS / 3) * index,
-        );
-        drawLabel(ctx, from.x, from.y, to.x, to.y, edge.label);
-      });
+          drawCurve(ctx, x0, y0, cp1x, cp1y, cp2x, cp2y, x1, y1);
+          drawPulse(
+            ctx,
+            x0,
+            y0,
+            cp1x,
+            cp1y,
+            cp2x,
+            cp2y,
+            x1,
+            y1,
+            timestamp + (PULSE_CYCLE_MS / 3) * index,
+          );
+          if (edge.label) {
+            drawLabel(ctx, x0, y0, x1, y1, edge.label);
+          }
+        });
+      } else {
+        edges.forEach((edge, index) => {
+          const from = nodes[edge.from];
+          const to = nodes[edge.to];
+          if (!from || !to) return;
+          const { cp1x, cp1y, cp2x, cp2y } = controlPoints(
+            from.x,
+            from.y,
+            to.x,
+            to.y,
+          );
 
-      nodes.forEach((node) => drawNodeGlow(ctx, node));
+          drawCurve(ctx, from.x, from.y, cp1x, cp1y, cp2x, cp2y, to.x, to.y);
+          drawPulse(
+            ctx,
+            from.x,
+            from.y,
+            cp1x,
+            cp1y,
+            cp2x,
+            cp2y,
+            to.x,
+            to.y,
+            timestamp + (PULSE_CYCLE_MS / 3) * index,
+          );
+          drawLabel(ctx, from.x, from.y, to.x, to.y, edge.label);
+        });
+
+        if (!flowLines) {
+          nodes.forEach((node) => drawNodeGlow(ctx, node));
+        }
+      }
 
       frameRef.current = requestAnimationFrame(paint);
     };
@@ -276,7 +320,7 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
         cancelAnimationFrame(frameRef.current);
       }
     };
-  }, [containerWidth, containerHeight, edges, nodesOverride]);
+  }, [containerWidth, containerHeight, edges, nodesOverride, pointEdges, flowLines]);
 
   return (
     <canvas

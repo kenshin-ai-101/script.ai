@@ -5,6 +5,11 @@ export function snapBeatTimelineMinutes(minutes: number): number {
   return Math.max(0, Math.round(minutes * 2) / 2);
 }
 
+/** Snap a relative drag delta while preserving direction. */
+export function snapBeatTimelineDeltaMinutes(minutes: number): number {
+  return Math.round(minutes * 2) / 2;
+}
+
 export function beatStartFromDragDelta(
   originStartMinutes: number,
   deltaPx: number,

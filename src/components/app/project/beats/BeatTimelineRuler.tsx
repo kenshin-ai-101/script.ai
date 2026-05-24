@@ -1,45 +1,122 @@
 "use client";
 
+import { useMemo } from "react";
+
+import { formatBeatRulerLabel } from "@/lib/beat-board-labels";
+import { BEAT_RULER_HEIGHT } from "@/lib/beat-board-layout";
 import {
-  BEAT_TIMELINE_PADDING,
-  BEAT_TIMELINE_PX_PER_MIN,
-  timelineTickMinutes,
-} from "@/lib/beat-board-layout";
-import { formatBeatMinuteTick } from "@/lib/beat-board-labels";
+  beatRulerMajorTicks,
+  beatRulerMinorTicks,
+  beatRulerVisibleMinuteRange,
+  beatTimelineMinutesToPx,
+  clampBeatTimelineDurationMinutes,
+  resolveBeatRulerSpec,
+} from "@/lib/beat-timeline-ruler";
 
 type BeatTimelineRulerProps = {
-  totalMinutes: number;
+  durationMinutes: number;
+  zoom?: number;
+  viewportX?: number;
+  containerWidth?: number;
   className?: string;
 };
 
-/** Horizontal minute scale matching production beats arrangement strip. */
+/** Production VirtualRuler — SVG major/minor ticks, 1-minute minors at zoom 1. */
 export function BeatTimelineRuler({
-  totalMinutes,
+  durationMinutes,
+  zoom = 1,
+  viewportX = 0,
+  containerWidth = 1600,
   className = "",
 }: BeatTimelineRulerProps) {
-  const ticks = timelineTickMinutes(totalMinutes);
-  const width =
-    BEAT_TIMELINE_PADDING * 2 + totalMinutes * BEAT_TIMELINE_PX_PER_MIN;
+  const duration = clampBeatTimelineDurationMinutes(durationMinutes);
+  const spec = useMemo(() => resolveBeatRulerSpec(zoom), [zoom]);
+  const { majors, minors, showLabels, widthPx } = useMemo(() => {
+    const { start, end } = beatRulerVisibleMinuteRange(
+      duration,
+      viewportX,
+      containerWidth,
+      zoom,
+    );
+    return {
+      majors: beatRulerMajorTicks(start, end, spec),
+      minors: beatRulerMinorTicks(start, end, spec),
+      showLabels: spec.majorInterval * beatTimelineMinutesToPx(1, zoom) >= 28,
+      widthPx: beatTimelineMinutesToPx(duration, zoom),
+    };
+  }, [containerWidth, duration, spec, viewportX, zoom]);
 
   return (
     <div
-      className={["relative h-7 shrink-0 border-b border-[#e1e7e4]/80", className].join(
-        " ",
-      )}
-      style={{ width, minWidth: "100%" }}
+      className={[
+        "relative shrink-0 overflow-hidden border-b border-border bg-background pointer-events-none select-none",
+        className,
+      ].join(" ")}
+      style={{ height: BEAT_RULER_HEIGHT }}
+      aria-hidden
     >
-      {ticks.map((minute) => {
-        const left = BEAT_TIMELINE_PADDING + minute * BEAT_TIMELINE_PX_PER_MIN;
-        return (
-          <span
-            key={minute}
-            className="absolute top-0 -translate-x-1/2 text-[11px] tabular-nums leading-7 text-[#89928e]"
-            style={{ left }}
-          >
-            {formatBeatMinuteTick(minute)}
-          </span>
-        );
-      })}
+      <svg
+        className="block"
+        style={{
+          width: widthPx,
+          height: BEAT_RULER_HEIGHT,
+          transform: `translateX(${viewportX}px)`,
+          transformOrigin: "top left",
+        }}
+      >
+        <line
+          x1={-4}
+          y1={39.5}
+          x2={widthPx + 4}
+          y2={39.5}
+          stroke="var(--border)"
+          strokeOpacity={0.6}
+          strokeWidth={1}
+        />
+        {minors.map((minute) => {
+          const x = beatTimelineMinutesToPx(minute, zoom);
+          return (
+            <line
+              key={`minor-${minute}`}
+              x1={x}
+              y1={35}
+              x2={x}
+              y2={39}
+              stroke="var(--muted-foreground)"
+              strokeOpacity={0.25}
+              strokeWidth={1}
+            />
+          );
+        })}
+        {majors.map((minute) => {
+          const x = beatTimelineMinutesToPx(minute, zoom);
+          return (
+            <g key={`major-${minute}`}>
+              <line
+                x1={x}
+                y1={30}
+                x2={x}
+                y2={39}
+                stroke="var(--muted-foreground)"
+                strokeOpacity={0.55}
+                strokeWidth={1}
+              />
+              {showLabels ? (
+                <text
+                  x={x + 4}
+                  y={26}
+                  fill="var(--muted-foreground)"
+                  fillOpacity={0.7}
+                  fontSize={10}
+                  fontFamily="var(--font-mono, ui-monospace, monospace)"
+                >
+                  {formatBeatRulerLabel(minute, spec.showHourLabel)}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }

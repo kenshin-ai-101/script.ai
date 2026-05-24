@@ -1,18 +1,24 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useParams } from "next/navigation";
 import { LayoutGrid, Link2, List, Plus } from "lucide-react";
 
-import { LocationCard } from "@/components/app/project/locations/LocationCard";
+import { LocationBoardCanvas } from "@/components/app/project/locations/LocationBoardCanvas";
 import {
   LocationEditSheet,
   type LocationFormValues,
 } from "@/components/app/project/locations/LocationEditSheet";
+import {
+  LocationGroupEditSheet,
+  type LocationGroupFormValues,
+} from "@/components/app/project/locations/LocationGroupEditSheet";
 import { LocationNetworkView } from "@/components/app/project/locations/LocationNetworkView";
 import { LocationTableView } from "@/components/app/project/locations/LocationTableView";
 import { ProjectAnimatedSegmentedControl } from "@/components/app/project/ProjectAnimatedSegmentedControl";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
 import { useProjectScript } from "@/components/app/project/project-script-context";
+import { useLocationScoutingGen } from "@/hooks/use-location-scouting-gen";
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
   countScenesForLocation,
@@ -21,9 +27,6 @@ import {
 import type { LoroLocation, ScoutStatus } from "@/lib/laper-loro";
 
 type LocationViewMode = "canvas" | "network" | "table";
-
-const dotGridClass =
-  "bg-[#f7f8f7] [background-image:radial-gradient(circle,rgba(126,151,140,0.22)_1px,transparent_1px)] [background-size:16px_16px]";
 
 function parseOptionalNumber(value: string) {
   const trimmed = value.trim();
@@ -53,30 +56,38 @@ function formToLocationPatch(values: LocationFormValues) {
 
 /** Production locations dimension — overview cards, relationships, scout sheet. */
 export function LocationsDimensionView() {
+  const params = useParams();
+  const projectId = String(params.id ?? "");
+  const locale = String(params.locale ?? "en");
   const { dict } = useDictionary();
   const p = dict.app.project;
   const labels = p.locations;
   const board = labels.board;
-  const { projectDoc, episodeId, persist } = useProjectScript();
+  const { projectDoc, episodeId, persist, docRevision } = useProjectScript();
   const [viewMode, setViewMode] = useState<LocationViewMode>("canvas");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
   const locations = useMemo((): LoroLocation[] => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listLocations();
-  }, [projectDoc]);
+  }, [projectDoc, docRevision]);
 
   const locationGroups = useMemo(() => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listLocationGroups();
-  }, [projectDoc]);
+  }, [projectDoc, docRevision]);
 
   const scenes = useMemo(() => {
+    void docRevision;
     if (!projectDoc) return [];
     return projectDoc.listScenes(episodeId);
-  }, [projectDoc, episodeId]);
+  }, [projectDoc, episodeId, docRevision]);
 
   const sceneCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -90,6 +101,30 @@ export function LocationsDimensionView() {
     locations.find((item) => item.id === selectedId) ?? locations[0] ?? null;
   const editing =
     locations.find((item) => item.id === editingId) ?? null;
+  const editingGroup =
+    locationGroups.find((item) => item.id === editingGroupId) ?? null;
+
+  const onScoutingComplete = useCallback(
+    async (locationId: string, imageUrl: string) => {
+      if (!projectDoc) return;
+      const location = projectDoc
+        .listLocations()
+        .find((item) => item.id === locationId);
+      if (!location) return;
+      projectDoc.upsertLocation({
+        ...location,
+        scoutingImage: imageUrl,
+        scoutStatus: "scouted",
+      });
+      await persist();
+    },
+    [persist, projectDoc],
+  );
+
+  const { generate: generateScouting, isGenerating } = useLocationScoutingGen({
+    projectId,
+    onComplete: onScoutingComplete,
+  });
 
   const viewItems = useMemo(
     () =>
@@ -116,6 +151,7 @@ export function LocationsDimensionView() {
     () => ({
       close: board.close,
       save: board.save,
+      create: board.create,
       delete: labels.delete,
       name: labels.name,
       namePlaceholder: board.namePlaceholder,
@@ -126,6 +162,7 @@ export function LocationsDimensionView() {
       contactName: board.contactName,
       contactNamePlaceholder: board.contactNamePlaceholder,
       contactPhone: board.contactPhone,
+      contactPhonePlaceholder: board.contactPhonePlaceholder,
       contactEmail: board.contactEmail,
       rentalFeePerDay: board.rentalFeePerDay,
       deposit: board.deposit,
@@ -135,11 +172,56 @@ export function LocationsDimensionView() {
       preferredHours: board.preferredHours,
       preferredHoursPlaceholder: board.preferredHoursPlaceholder,
       notesPlaceholder: board.notesPlaceholder,
+      datePlaceholder: board.datePlaceholder,
+      dateToday: board.dateToday,
+      dateClear: board.dateClear,
       sections: board.sections,
       scoutStatus: board.scoutStatus,
       nameRequired: board.nameRequired,
+      cannotDelete: board.cannotDelete,
+      cannotDeleteMessage: board.cannotDeleteMessage,
+      gotIt: board.gotIt,
+      deleteTitle: board.deleteTitle,
+      deleteMessage: board.deleteMessage,
     }),
     [board, labels.delete, labels.description, labels.name],
+  );
+
+  const editingSceneUsage = useMemo(() => {
+    if (!editing) {
+      return { isUsed: false, sceneCount: 0, sceneNames: [] };
+    }
+    const linked = scenes.filter((scene) => scene.locationId === editing.id);
+    return {
+      isUsed: linked.length > 0,
+      sceneCount: linked.length,
+      sceneNames: linked.map(
+        (scene) => scene.name?.trim() || labels.unnamed,
+      ),
+    };
+  }, [editing, labels.unnamed, scenes]);
+
+  const groupSheetLabels = useMemo(
+    () => ({
+      title: board.group.titleEdit,
+      description: board.group.descEdit,
+      close: board.close,
+      save: board.save,
+      create: board.create,
+      delete: board.group.delete,
+      name: board.group.name,
+      namePlaceholder: board.group.namePlaceholder,
+      descriptionLabel: board.group.descriptionLabel,
+      descriptionPlaceholder: board.group.descriptionPlaceholder,
+      color: board.group.color,
+      nameRequired: board.group.nameRequired,
+    }),
+    [board],
+  );
+
+  const ungroupedCount = useMemo(
+    () => locations.filter((location) => !location.groupId).length,
+    [locations],
   );
 
   if (!projectDoc) {
@@ -163,15 +245,6 @@ export function LocationsDimensionView() {
   };
 
   const removeLocation = async (id: string) => {
-    const location = locations.find((item) => item.id === id);
-    if (
-      location &&
-      !window.confirm(
-        formatLocationMessage(board.deleteMessage, location.name || labels.unnamed),
-      )
-    ) {
-      return;
-    }
     doc.deleteLocation(id);
     if (selectedId === id) setSelectedId(null);
     if (editingId === id) setEditingId(null);
@@ -181,8 +254,54 @@ export function LocationsDimensionView() {
   const addGroup = async () => {
     const group = doc.addLocationGroup();
     await persist();
+    setSelectedGroupId(group.id);
+    setEditingGroupId(group.id);
     setViewMode("network");
-    void group;
+  };
+
+  const saveGroup = async (id: string, values: LocationGroupFormValues) => {
+    const group = locationGroups.find((item) => item.id === id);
+    if (!group) return;
+    doc.upsertLocationGroup({
+      ...group,
+      name: values.name,
+      description: values.description || undefined,
+      color: values.color,
+    });
+    await persist();
+  };
+
+  const removeGroup = async (id: string) => {
+    const group = locationGroups.find((item) => item.id === id);
+    if (
+      group &&
+      !window.confirm(
+        formatLocationMessage(
+          board.group.deleteMessage,
+          group.name || board.groupUntitled,
+        ),
+      )
+    ) {
+      return;
+    }
+    doc.deleteLocationGroup(id);
+    if (selectedGroupId === id) setSelectedGroupId(null);
+    if (editingGroupId === id) setEditingGroupId(null);
+    await persist();
+  };
+
+  const moveLocation = async (id: string, x: number, y: number) => {
+    const location = locations.find((item) => item.id === id);
+    if (!location) return;
+    doc.upsertLocation({ ...location, x, y });
+    await persist();
+  };
+
+  const moveGroup = async (id: string, x: number, y: number) => {
+    const group = locationGroups.find((item) => item.id === id);
+    if (!group) return;
+    doc.upsertLocationGroup({ ...group, x, y });
+    await persist();
   };
 
   return (
@@ -220,42 +339,54 @@ export function LocationsDimensionView() {
         }
       />
 
-      <div className={`relative min-h-0 flex-1 overflow-hidden ${dotGridClass}`}>
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         {locations.length === 0 ? (
           <EmptyState label={labels.empty} />
         ) : viewMode === "canvas" ? (
-          <CanvasView>
-            <CanvasGrid>
-              {locations.map((location) => (
-                <LocationCard
-                  key={location.id}
-                  location={location}
-                  selected={selected?.id === location.id}
-                  sceneCount={sceneCounts[location.id] ?? 0}
-                  unnamedLabel={labels.unnamed}
-                  emptyDescriptionLabel={board.emptyDescription}
-                  scoutingAddInfoLabel={board.scouting.addInfoToReveal}
-                  scoutingGeneratingLabel={board.scouting.generating}
-                  generateLabel={board.generate}
-                  editLabel={board.edit}
-                  sceneUnitLabel={board.sceneUnit}
-                  characterUnitLabel={board.characterUnit}
-                  onSelect={() => setSelectedId(location.id)}
-                  onEdit={() => setEditingId(location.id)}
-                />
-              ))}
-            </CanvasGrid>
-          </CanvasView>
+          <LocationBoardCanvas
+            projectId={projectId}
+            locations={locations}
+            locationGroups={locationGroups}
+            selectedLocationId={selected?.id ?? null}
+            selectedGroupId={selectedGroupId}
+            sceneCounts={sceneCounts}
+            labels={{
+              unnamedLocation: labels.unnamed,
+              unnamedGroup: board.groupUntitled,
+              emptyDescription: board.emptyDescription,
+              scoutingAddInfo: board.scouting.addInfoToReveal,
+              scoutingGenerating: board.scouting.generating,
+              generate: board.generate,
+              edit: board.edit,
+              sceneUnit: board.sceneUnit,
+              characterUnit: board.characterUnit,
+              groupMemberUnit: board.groupMemberUnit,
+            }}
+            isGenerating={isGenerating}
+            onSelectLocation={setSelectedId}
+            onEditLocation={setEditingId}
+            onGenerateLocation={(location) => void generateScouting(location)}
+            onSelectGroup={setSelectedGroupId}
+            onEditGroup={setEditingGroupId}
+            onMoveLocation={moveLocation}
+            onMoveGroup={moveGroup}
+          />
         ) : viewMode === "network" ? (
           <LocationNetworkView
             locations={locations}
             locationGroups={locationGroups}
-            selectedId={selected?.id ?? null}
+            selectedLocationId={selected?.id ?? null}
+            selectedGroupId={selectedGroupId}
             unnamedLocationLabel={labels.unnamed}
             unnamedGroupLabel={board.groupUntitled}
+            ungroupedLabel={board.ungroupedLabel.replace(
+              "{{count}}",
+              String(ungroupedCount),
+            )}
             onSelectLocation={setSelectedId}
-            onSelectGroup={() => {
-              /* group edit sheet — follow-up */
+            onSelectGroup={(groupId) => {
+              setSelectedGroupId(groupId);
+              setEditingGroupId(groupId);
             }}
           />
         ) : (
@@ -285,6 +416,7 @@ export function LocationsDimensionView() {
         <LocationEditSheet
           key="__create__"
           mode="create"
+          locale={locale}
           labels={{
             ...sheetLabels,
             title: board.titleCreate,
@@ -300,6 +432,8 @@ export function LocationsDimensionView() {
           key={editing.id}
           mode="edit"
           location={editing}
+          locale={locale}
+          sceneUsage={editingSceneUsage}
           labels={{
             ...sheetLabels,
             title: board.titleEdit,
@@ -308,11 +442,25 @@ export function LocationsDimensionView() {
           onClose={() => setEditingId(null)}
           onSave={async (values) => {
             await saveLocation(editing.id, values);
-            setEditingId(null);
           }}
           onDelete={async () => {
             await removeLocation(editing.id);
-            setEditingId(null);
+          }}
+        />
+      ) : null}
+
+      {editingGroup ? (
+        <LocationGroupEditSheet
+          key={editingGroup.id}
+          mode="edit"
+          group={editingGroup}
+          labels={groupSheetLabels}
+          onClose={() => setEditingGroupId(null)}
+          onSave={async (values) => {
+            await saveGroup(editingGroup.id, values);
+          }}
+          onDelete={async () => {
+            await removeGroup(editingGroup.id);
           }}
         />
       ) : null}
@@ -346,15 +494,5 @@ function EmptyState({ label }: { label: string }) {
     <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
       {label}
     </div>
-  );
-}
-
-function CanvasView({ children }: { children: ReactNode }) {
-  return <div className="h-full overflow-auto p-6">{children}</div>;
-}
-
-function CanvasGrid({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-5">{children}</div>
   );
 }

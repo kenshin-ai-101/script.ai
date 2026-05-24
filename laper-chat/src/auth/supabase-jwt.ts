@@ -53,14 +53,27 @@ async function fetchJwks(supabaseUrl: string): Promise<JwkRecord[]> {
     return cached.keys;
   }
 
-  const res = await fetch(`${base}/auth/v1/.well-known/jwks.json`);
-  if (!res.ok) {
-    throw new Error(`JWKS fetch failed (${res.status})`);
+  const jwksUrl = `${base}/auth/v1/.well-known/jwks.json`;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(jwksUrl, {
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) {
+        throw new Error(`JWKS fetch failed (${res.status})`);
+      }
+      const body = (await res.json()) as { keys?: JwkRecord[] };
+      const keys = Array.isArray(body.keys) ? body.keys : [];
+      jwksCache.set(base, { keys, fetchedAt: Date.now() });
+      return keys;
+    } catch (error) {
+      lastError = error;
+    }
   }
-  const body = (await res.json()) as { keys?: JwkRecord[] };
-  const keys = Array.isArray(body.keys) ? body.keys : [];
-  jwksCache.set(base, { keys, fetchedAt: Date.now() });
-  return keys;
+  const detail =
+    lastError instanceof Error ? lastError.message : String(lastError);
+  throw new Error(`JWKS fetch failed for ${jwksUrl}: ${detail}`);
 }
 
 function verifyAsymmetricSignature(
@@ -135,7 +148,9 @@ export async function verifySupabaseJwt(
     try {
       const ok = header ? await verifyWithJwks(token, supabaseUrl, header) : false;
       if (!ok) return { ok: false, reason: "bad_signature" };
-    } catch {
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.warn("[laper-chat] JWKS verification failed:", detail);
       return { ok: false, reason: "jwks_unavailable" };
     }
   } else if (jwtSecret && alg && alg !== "HS256") {

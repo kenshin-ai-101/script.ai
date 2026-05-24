@@ -2,10 +2,14 @@ import type { LoroScene } from "@/lib/laper-loro";
 
 export const SCENE_CARD_WIDTH = 288;
 /** Production scene-board card proportions: visual cover + compact action body. */
+export const SCENE_CARD_SHELL_PADDING = 8;
 export const SCENE_CARD_HEADER_HEIGHT = 150;
-export const SCENE_CARD_BODY_HEIGHT = 188;
+/** Matches SceneBoardCard body (min-h-[170px] + py-2). */
+export const SCENE_CARD_BODY_HEIGHT = 178;
 export const SCENE_CARD_HEIGHT =
-  SCENE_CARD_HEADER_HEIGHT + SCENE_CARD_BODY_HEIGHT;
+  SCENE_CARD_SHELL_PADDING * 2 +
+  SCENE_CARD_HEADER_HEIGHT +
+  SCENE_CARD_BODY_HEIGHT;
 const COLS = 4;
 const PAD_X = 100;
 const PAD_Y = 100;
@@ -17,7 +21,9 @@ export function sceneBoardPosition(
   scene: LoroScene,
   index: number,
 ): { x: number; y: number } {
-  void scene;
+  if (scene.x != null && scene.y != null) {
+    return { x: scene.x, y: scene.y };
+  }
   const col = index % COLS;
   const row = Math.floor(index / COLS);
   return {

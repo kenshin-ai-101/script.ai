@@ -1,9 +1,16 @@
 import type { LoroBeat } from "@/lib/laper-loro";
+import { clampBeatTimelineDurationMinutes } from "@/lib/beat-timeline-ruler";
 
 export const BEAT_CARD_MIN_WIDTH = 92;
-export const BEAT_TIMELINE_PX_PER_MIN = 26;
-export const BEAT_TIMELINE_PADDING = 40;
+/** Production D(1) — 30px per minute at zoom 1. */
+export const BEAT_TIMELINE_PX_PER_MIN = 30;
+export const BEAT_TIMELINE_PADDING = 0;
+/** Default timeline span when beats are short or absent (production se() fallback). */
+export const BEAT_TIMELINE_DEFAULT_MINUTES = 120;
+/** Maximum timeline span — 2 hours, matching production projectDuration. */
+export const BEAT_TIMELINE_MAX_MINUTES = 120;
 export const BEAT_ARRANGEMENT_STRIP_HEIGHT = 168;
+export const BEAT_RULER_HEIGHT = 40;
 export const BEAT_CANVAS_MIN_HEIGHT = 360;
 
 /** Production beat header palette (cycles when beat.color is unset). */
@@ -33,26 +40,35 @@ export function beatDurationMinutes(beat: LoroBeat): number {
   return Math.max(0.5, span);
 }
 
-export function beatTimelineEndMinutes(beats: LoroBeat[]): number {
-  if (beats.length === 0) return 20;
-  const maxEnd = Math.max(...beats.map((b) => b.endTime ?? 0));
-  const rounded = Math.ceil(maxEnd / 5) * 5;
-  return Math.max(20, rounded + 5);
-}
-
-export function beatCardWidth(beat: LoroBeat): number {
-  return Math.max(
-    BEAT_CARD_MIN_WIDTH,
-    Math.round(beatDurationMinutes(beat) * BEAT_TIMELINE_PX_PER_MIN),
+export function clampBeatTimelineSpanMinutes(minutes: number): number {
+  if (minutes <= 0) return BEAT_TIMELINE_DEFAULT_MINUTES;
+  return Math.min(
+    BEAT_TIMELINE_MAX_MINUTES,
+    Math.max(BEAT_TIMELINE_DEFAULT_MINUTES, Math.ceil(minutes)),
   );
 }
 
-export function beatCardLeft(beat: LoroBeat): number {
-  return BEAT_TIMELINE_PADDING + (beat.startTime ?? 0) * BEAT_TIMELINE_PX_PER_MIN;
+export function beatTimelineEndMinutes(beats: LoroBeat[]): number {
+  if (beats.length === 0) return BEAT_TIMELINE_DEFAULT_MINUTES;
+  const maxEnd = Math.max(...beats.map((b) => b.endTime ?? 0));
+  return clampBeatTimelineSpanMinutes(maxEnd);
 }
 
-export function beatCardLeftAtMinutes(minutes: number): number {
-  return BEAT_TIMELINE_PADDING + minutes * BEAT_TIMELINE_PX_PER_MIN;
+export function beatCardWidth(beat: LoroBeat, zoom = 1): number {
+  return Math.max(
+    BEAT_CARD_MIN_WIDTH,
+    Math.round(beatDurationMinutes(beat) * BEAT_TIMELINE_PX_PER_MIN * zoom),
+  );
+}
+
+export function beatCardLeft(beat: LoroBeat, zoom = 1): number {
+  return (
+    BEAT_TIMELINE_PADDING + (beat.startTime ?? 0) * BEAT_TIMELINE_PX_PER_MIN * zoom
+  );
+}
+
+export function beatCardLeftAtMinutes(minutes: number, zoom = 1): number {
+  return BEAT_TIMELINE_PADDING + minutes * BEAT_TIMELINE_PX_PER_MIN * zoom;
 }
 
 export type BeatArrangementSlot = {
@@ -70,13 +86,9 @@ export function beatsArrangementSlots(beats: LoroBeat[]): BeatArrangementSlot[] 
   });
 }
 
-export function arrangementTimelineEndMinutes(beats: LoroBeat[]): number {
-  const slots = beatsArrangementSlots(beats);
-  if (slots.length === 0) return 20;
-  const last = slots[slots.length - 1]!;
-  const end = last.layoutStart + beatDurationMinutes(last.beat);
-  const rounded = Math.ceil(end / 5) * 5;
-  return Math.max(20, rounded + 5);
+/** Timeline always spans 2h — production uses project.meta.projectDuration (default 120). */
+export function arrangementTimelineEndMinutes(_beats: LoroBeat[]): number {
+  return BEAT_TIMELINE_MAX_MINUTES;
 }
 
 /** Zero-padded outline index — production uses 01, 02, … */
@@ -84,13 +96,9 @@ export function formatBeatOutlineIndex(index: number): string {
   return String(index + 1).padStart(2, "0");
 }
 
-export function beatTimelineWidth(totalMinutes: number): number {
-  return BEAT_TIMELINE_PADDING * 2 + totalMinutes * BEAT_TIMELINE_PX_PER_MIN;
-}
-
-export function timelineTickMinutes(totalMinutes: number): number[] {
-  const step = totalMinutes <= 30 ? 5 : totalMinutes <= 60 ? 10 : 15;
-  const ticks: number[] = [];
-  for (let m = 0; m <= totalMinutes; m += step) ticks.push(m);
-  return ticks;
+export function beatTimelineWidth(totalMinutes: number, zoom = 1): number {
+  return (
+    BEAT_TIMELINE_PADDING * 2 +
+    clampBeatTimelineDurationMinutes(totalMinutes) * BEAT_TIMELINE_PX_PER_MIN * zoom
+  );
 }

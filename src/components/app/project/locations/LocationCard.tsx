@@ -18,8 +18,10 @@ type LocationCardProps = {
   editLabel: string;
   sceneUnitLabel: string;
   characterUnitLabel: string;
+  isGenerating?: boolean;
   onSelect: () => void;
   onEdit: () => void;
+  onGenerate: () => void;
 };
 
 /** Production `LocationCard` — 15rem card with 16:9 scouting preview. */
@@ -38,12 +40,13 @@ export function LocationCard({
   characterUnitLabel,
   onSelect,
   onEdit,
+  onGenerate,
+  isGenerating = false,
 }: LocationCardProps) {
   const displayName = location.name?.trim() || unnamedLabel;
   const description = location.description?.trim();
   const hasDescription = Boolean(description);
   const scoutingImage = location.scoutingImage?.trim();
-  const isGenerating = false;
 
   const handleGenerate = (event: MouseEvent) => {
     event.stopPropagation();
@@ -51,7 +54,7 @@ export function LocationCard({
       onEdit();
       return;
     }
-    /* production scouting image generation — not wired locally yet */
+    onGenerate();
   };
 
   return (

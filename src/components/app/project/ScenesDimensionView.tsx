@@ -88,6 +88,7 @@ export function ScenesDimensionView() {
     selectedSceneId,
     selectScene,
     persist,
+    docRevision,
   } = useProjectScript();
 
   const [viewMode, setViewMode] = useState<ScenesViewMode>("cards");
@@ -98,6 +99,7 @@ export function ScenesDimensionView() {
     episodeId,
     plateValue,
     timeLabels: p.timeOfDay,
+    docRevision,
   });
 
   const characters = useMemo(() => {
@@ -125,6 +127,15 @@ export function ScenesDimensionView() {
     }
     await persist();
   }, [projectDoc, episodeId, scenes, persist]);
+
+  const moveScene = useCallback(
+    async (sceneId: string, x: number, y: number) => {
+      const scene = scenes.find((item) => item.id === sceneId);
+      if (!scene) return;
+      await updateScene(scene, { x, y });
+    },
+    [scenes, updateScene],
+  );
 
   const cardLabels = {
     noDescription: b.noDescription,
@@ -195,6 +206,7 @@ export function ScenesDimensionView() {
           labels={cardLabels}
           onSelectScene={handleSelect}
           onEditScene={setEditingSceneId}
+          onMoveScene={moveScene}
           sceneNodeIndex={(id) => sceneNodeIndex(plateValue, id)}
         />
       ) : (

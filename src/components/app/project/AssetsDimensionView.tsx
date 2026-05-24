@@ -6,6 +6,8 @@ import { List, Sparkles, Wand2 } from "lucide-react";
 import { DesignTaskCard } from "@/components/app/design/DesignTaskCard";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
 import { ProjectSegmentedControl } from "@/components/app/project/ProjectSegmentedControl";
+import { ProximityDotGrid } from "@/components/ui/ProximityDotGrid";
+import { PROJECT_ASSETS_DOT_GRID } from "@/lib/project-dot-grid";
 import { useDictionary } from "@/i18n/dictionary-context";
 import {
   deleteDesignTask,
@@ -101,14 +103,10 @@ export function AssetsDimensionView() {
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         {viewMode === "generate" ? (
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundColor: "hsl(var(--background))",
-              backgroundImage:
-                "radial-gradient(circle, hsl(var(--border) / 0.55) 1px, transparent 1px)",
-              backgroundSize: "20px 20px",
-            }}
+          <ProximityDotGrid
+            className="absolute inset-0 z-0"
+            style={{ backgroundColor: "hsl(var(--background))" }}
+            {...PROJECT_ASSETS_DOT_GRID}
           />
         ) : (
           <div className="absolute inset-0 overflow-y-auto p-4">

@@ -24,7 +24,10 @@ import {
   LORO_SCHEMA_VERSION,
   type LoroBeat,
   type LoroCharacter,
+  type LoroCharacterRelation,
   type LoroEpisodeSummary,
+  type LoroInspiration,
+  type LoroInspirationCard,
   type LoroLocation,
   type LoroLocationGroup,
   type LoroProp,
@@ -89,6 +92,9 @@ function ensureEpisodeContainers(episode: LoroMap) {
   }
   if (!episode.get(LORO_EPISODE.STORY_OUTLINE)) {
     episode.setContainer(LORO_EPISODE.STORY_OUTLINE, new LoroText());
+  }
+  if (!episode.get(LORO_EPISODE.INSPIRATION_CARDS)) {
+    episode.setContainer(LORO_EPISODE.INSPIRATION_CARDS, new LoroMap());
   }
 }
 
@@ -389,6 +395,11 @@ export class LoroProjectDoc {
     asMap(episode.get(LORO_EPISODE.BEATS))?.delete(beatId);
     const order = asList(episode.get(LORO_EPISODE.BEATS_ORDER));
     if (order) removeFromList(order, beatId);
+    for (const card of this.listInspirationCards(episodeId)) {
+      if (card.beatId === beatId) {
+        this.deleteInspirationCard(episodeId, card.id);
+      }
+    }
   }
 
   getStoryOutline(episodeId: string): string {
@@ -422,6 +433,158 @@ export class LoroProjectDoc {
     }
   }
 
+  listInspirationCards(episodeId: string): LoroInspirationCard[] {
+    const episode = this.getEpisodeMap(episodeId);
+    ensureEpisodeContainers(episode);
+    const cards = asMap(episode.get(LORO_EPISODE.INSPIRATION_CARDS));
+    if (!cards) return [];
+    const json = cards.toJSON() as Record<string, unknown>;
+    return Object.keys(json)
+      .map((id) => {
+        const map = asMap(cards.get(id));
+        if (!map) return null;
+        return readInspirationCard(map);
+      })
+      .filter((card): card is LoroInspirationCard => card != null)
+      .sort((a, b) => a.timestamp - b.timestamp);
+  }
+
+  inspirationCardsByBeatId(
+    episodeId: string,
+  ): Record<string, LoroInspirationCard[]> {
+    const grouped: Record<string, LoroInspirationCard[]> = {};
+    for (const card of this.listInspirationCards(episodeId)) {
+      if (!card.beatId) continue;
+      (grouped[card.beatId] ??= []).push(card);
+    }
+    return grouped;
+  }
+
+  addInspirationCard(
+    episodeId: string,
+    input?: Partial<LoroInspirationCard>,
+  ): LoroInspirationCard {
+    const card: LoroInspirationCard = {
+      id: input?.id?.trim() ? input.id.trim() : createLoroId("insp"),
+      timestamp: input?.timestamp ?? 0,
+      beatId: input?.beatId,
+      inspirations: input?.inspirations ?? [],
+      x: input?.x ?? 0,
+      y: input?.y ?? 0,
+    };
+    this.upsertInspirationCard(episodeId, card);
+    return card;
+  }
+
+  upsertInspirationCard(episodeId: string, card: LoroInspirationCard) {
+    const episode = this.getEpisodeMap(episodeId);
+    ensureEpisodeContainers(episode);
+    const cards = asMap(episode.get(LORO_EPISODE.INSPIRATION_CARDS))!;
+    let entry = asMap(cards.get(card.id));
+    if (!entry) entry = cards.setContainer(card.id, new LoroMap());
+    writeInspirationCard(entry, card);
+    this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
+  }
+
+  deleteInspirationCard(episodeId: string, cardId: string) {
+    const episode = this.getEpisodeMap(episodeId);
+    asMap(episode.get(LORO_EPISODE.INSPIRATION_CARDS))?.delete(cardId);
+    this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
+  }
+
+  findInspirationCardForBeat(episodeId: string, beatId: string) {
+    return (
+      this.listInspirationCards(episodeId).find(
+        (card) => card.beatId === beatId,
+      ) ?? null
+    );
+  }
+
+  addInspiration(
+    episodeId: string,
+    cardId: string,
+    input?: Partial<LoroInspiration>,
+  ) {
+    const episode = this.getEpisodeMap(episodeId);
+    ensureEpisodeContainers(episode);
+    const cards = asMap(episode.get(LORO_EPISODE.INSPIRATION_CARDS));
+    const cardMap = cards ? asMap(cards.get(cardId)) : null;
+    if (!cardMap) return null;
+
+    let list = asList(cardMap.get("inspirations"));
+    if (!list) list = cardMap.setContainer("inspirations", new LoroList());
+
+    const inspiration: LoroInspiration = {
+      id: input?.id?.trim() ? input.id.trim() : createLoroId("memo"),
+      userId: input?.userId,
+      content: input?.content ?? "",
+      attachmentType: input?.attachmentType,
+      attachmentPaths: input?.attachmentPaths ?? [],
+    };
+    const inspMap = list.insertContainer(list.length, new LoroMap());
+    writeInspiration(inspMap, inspiration);
+    this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
+    return inspiration;
+  }
+
+  updateInspiration(
+    episodeId: string,
+    cardId: string,
+    inspirationId: string,
+    patch: Partial<LoroInspiration>,
+  ) {
+    const inspMap = this.getInspirationMap(
+      episodeId,
+      cardId,
+      inspirationId,
+    );
+    if (!inspMap) return false;
+    const current = readInspiration(inspMap);
+    writeInspiration(inspMap, { ...current, ...patch, id: inspirationId });
+    this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
+    return true;
+  }
+
+  deleteInspiration(
+    episodeId: string,
+    cardId: string,
+    inspirationId: string,
+  ) {
+    const cardMap = this.getInspirationCardMap(episodeId, cardId);
+    const list = cardMap ? asList(cardMap.get("inspirations")) : null;
+    if (!list) return false;
+    for (let i = 0; i < list.length; i++) {
+      const item = asMap(list.get(i));
+      if (item?.get("id") === inspirationId) {
+        list.delete(i, 1);
+        this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private getInspirationCardMap(episodeId: string, cardId: string) {
+    const episode = this.getEpisodeMap(episodeId);
+    const cards = asMap(episode.get(LORO_EPISODE.INSPIRATION_CARDS));
+    return cards ? asMap(cards.get(cardId)) : null;
+  }
+
+  private getInspirationMap(
+    episodeId: string,
+    cardId: string,
+    inspirationId: string,
+  ) {
+    const cardMap = this.getInspirationCardMap(episodeId, cardId);
+    const list = cardMap ? asList(cardMap.get("inspirations")) : null;
+    if (!list) return null;
+    for (let i = 0; i < list.length; i++) {
+      const item = asMap(list.get(i));
+      if (item?.get("id") === inspirationId) return item;
+    }
+    return null;
+  }
+
   listCharacters(): LoroCharacter[] {
     return listEntities<LoroCharacter>(
       this.entityMap(LORO_PROJECT.CHARACTERS),
@@ -450,6 +613,37 @@ export class LoroProjectDoc {
 
   deleteCharacter(id: string) {
     this.entityMap(LORO_PROJECT.CHARACTERS).delete(id);
+    for (const relation of this.listCharacterRelations()) {
+      if (relation.source === id || relation.target === id) {
+        this.deleteCharacterRelation(relation.id);
+      }
+    }
+  }
+
+  listCharacterRelations(): LoroCharacterRelation[] {
+    return listEntities<LoroCharacterRelation>(
+      this.entityMap(LORO_PROJECT.CHARACTER_RELATIONS),
+      [
+        "id",
+        "source",
+        "target",
+        "sourceToTarget",
+        "targetToSource",
+        "description",
+      ],
+    );
+  }
+
+  upsertCharacterRelation(relation: LoroCharacterRelation) {
+    upsertEntity(
+      this.entityMap(LORO_PROJECT.CHARACTER_RELATIONS),
+      relation.id,
+      relation,
+    );
+  }
+
+  deleteCharacterRelation(id: string) {
+    this.entityMap(LORO_PROJECT.CHARACTER_RELATIONS).delete(id);
   }
 
   listLocations(): LoroLocation[] {
@@ -680,5 +874,110 @@ function removeFromList(list: LoroList, id: string) {
       list.delete(i, 1);
       return;
     }
+  }
+}
+
+function readStringArrayFromListOrJson(value: unknown): string[] {
+  const list = asList(value);
+  if (list) {
+    const out: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const item = list.get(i);
+      if (typeof item === "string") out.push(item);
+    }
+    return out;
+  }
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === "string");
+  }
+  return [];
+}
+
+function readInspiration(value: unknown): LoroInspiration {
+  const map = asMap(value);
+  if (map) {
+    return {
+      id: str(map.get("id")) ?? "",
+      userId: str(map.get("userId")),
+      content: str(map.get("content")),
+      attachmentType: str(map.get("attachmentType")),
+      attachmentPaths: readStringArrayFromListOrJson(map.get("attachmentPaths")),
+    };
+  }
+  if (value && typeof value === "object") {
+    const json = value as Record<string, unknown>;
+    return {
+      id: typeof json.id === "string" ? json.id : "",
+      userId: typeof json.userId === "string" ? json.userId : undefined,
+      content: typeof json.content === "string" ? json.content : undefined,
+      attachmentType:
+        typeof json.attachmentType === "string"
+          ? json.attachmentType
+          : undefined,
+      attachmentPaths: readStringArrayFromListOrJson(json.attachmentPaths),
+    };
+  }
+  return { id: "" };
+}
+
+function writeInspiration(map: LoroMap, inspiration: LoroInspiration) {
+  map.set("id", inspiration.id);
+  if (inspiration.userId) map.set("userId", inspiration.userId);
+  map.set("content", inspiration.content ?? "");
+  if (inspiration.attachmentType) {
+    map.set("attachmentType", inspiration.attachmentType);
+  }
+  let paths = asList(map.get("attachmentPaths"));
+  if (!paths) paths = map.setContainer("attachmentPaths", new LoroList());
+  else {
+    while (paths.length > 0) paths.delete(0, 1);
+  }
+  for (const path of inspiration.attachmentPaths ?? []) {
+    paths.push(path);
+  }
+}
+
+function readInspirationCard(map: LoroMap): LoroInspirationCard {
+  const inspirationsRaw = map.get("inspirations");
+  let inspirations: LoroInspiration[] = [];
+  const list = asList(inspirationsRaw);
+  if (list) {
+    for (let i = 0; i < list.length; i++) {
+      inspirations.push(readInspiration(list.get(i)));
+    }
+  } else if (Array.isArray(inspirationsRaw)) {
+    inspirations = inspirationsRaw.map(readInspiration);
+  }
+
+  const timestamp = map.get("timestamp");
+  const x = map.get("x");
+  const y = map.get("y");
+
+  return {
+    id: str(map.get("id")) ?? "",
+    timestamp: typeof timestamp === "number" ? timestamp : 0,
+    beatId: str(map.get("beatId")),
+    x: typeof x === "number" ? x : 0,
+    y: typeof y === "number" ? y : 0,
+    inspirations,
+  };
+}
+
+function writeInspirationCard(entry: LoroMap, card: LoroInspirationCard) {
+  entry.set("id", card.id);
+  entry.set("timestamp", card.timestamp);
+  if (card.beatId) entry.set("beatId", card.beatId);
+  else entry.delete("beatId");
+  entry.set("x", card.x ?? 0);
+  entry.set("y", card.y ?? 0);
+
+  let list = asList(entry.get("inspirations"));
+  if (!list) list = entry.setContainer("inspirations", new LoroList());
+  else {
+    while (list.length > 0) list.delete(0, 1);
+  }
+  for (const inspiration of card.inspirations) {
+    const inspMap = list.insertContainer(list.length, new LoroMap());
+    writeInspiration(inspMap, inspiration);
   }
 }
