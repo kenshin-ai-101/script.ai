@@ -73,7 +73,7 @@ function SectionCard({
   );
 }
 
-/** Production center modal — create / edit beat before list updates. */
+/** Production right drawer — create / edit beat before list updates. */
 export function BeatFormModal({
   mode,
   initial,
@@ -137,42 +137,36 @@ export function BeatFormModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/20 p-4 backdrop-blur-[1px]"
-      role="presentation"
+      className="project-modal-wrapper fixed inset-0 z-[2000] flex justify-end bg-transparent px-6 pb-6 pt-14"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="beat-form-title"
     >
-      <button
-        type="button"
-        className="absolute inset-0"
-        aria-label={labels.close}
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="beat-form-title"
-        className="relative flex max-h-[min(720px,90vh)] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl border border-[#e4e8e6] bg-[#fcfdfc] shadow-[0_24px_64px_rgba(15,23,42,0.18)]"
+      <aside
+        className="project-modal-content project-modal-edit-drawer flex h-[calc(100vh-80px)] max-h-[90vh] w-full max-w-[600px] flex-col overflow-hidden rounded-[24px] border border-[#e4e8e6]/60 bg-[#fcfdfc] shadow-sm"
+        onClick={(e) => e.stopPropagation()}
       >
-        <header className="flex shrink-0 items-start justify-between gap-3 px-6 pb-2 pt-5">
-          <div className="min-w-0 pr-2">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#e4e8e6] px-6 pb-4 pt-6">
+          <div className="min-w-0">
             <h2
               id="beat-form-title"
-              className="text-[22px] font-semibold leading-tight text-[#111817]"
+              className="text-xl font-semibold tracking-tight text-[#171a19]"
             >
               {title}
             </h2>
-            <p className="mt-1 text-[13px] text-[#6b7370]">{subtitle}</p>
+            <p className="mt-1 text-sm text-[#6b7280]">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e4e8e6] bg-white text-[#39433f] shadow-sm hover:bg-[#f4f6f5]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4e8e6] bg-[#fcfdfc] text-[#6b7280] transition-colors hover:bg-[#f5f7f6] hover:text-[#171a19]"
             aria-label={labels.close}
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={2} />
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-3">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-6">
           <SectionCard title={labels.basicInfo} hint={labels.basicInfoHint}>
             <div className="space-y-4">
               <label className="flex flex-col gap-1">
@@ -294,7 +288,7 @@ export function BeatFormModal({
             {primaryLabel}
           </button>
         </footer>
-      </div>
+      </aside>
     </div>,
     document.body,
   );

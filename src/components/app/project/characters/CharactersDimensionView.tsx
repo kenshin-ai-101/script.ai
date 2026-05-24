@@ -33,7 +33,7 @@ export function CharactersDimensionView() {
   const p = dict.app.project;
   const labels = p.characters;
   const board = labels.board;
-  const { projectDoc, plateValue, persist, docRevision } = useProjectScript();
+  const { projectDoc, episodeId, persist, docRevision } = useProjectScript();
   const [viewMode, setViewMode] = useState<CharacterViewMode>("canvas");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -45,10 +45,20 @@ export function CharactersDimensionView() {
     return projectDoc.listCharacters();
   }, [projectDoc, docRevision]);
 
-  const appearances = useMemo(
-    () => computeCharacterAppearances(plateValue),
-    [plateValue],
-  );
+  const relations = useMemo(() => {
+    void docRevision;
+    if (!projectDoc) return [];
+    return projectDoc.listCharacterRelations();
+  }, [projectDoc, docRevision]);
+
+  const appearances = useMemo(() => {
+    void docRevision;
+    if (!projectDoc) return {};
+    return computeCharacterAppearances(
+      projectDoc.getPlateRoot(episodeId),
+      characters,
+    );
+  }, [projectDoc, episodeId, docRevision, characters]);
 
   const selected =
     characters.find((item) => item.id === selectedId) ?? characters[0] ?? null;
@@ -217,8 +227,18 @@ export function CharactersDimensionView() {
         ) : viewMode === "network" ? (
           <CharacterNetworkView
             characters={characters}
+            relations={relations}
+            appearances={appearances}
             selectedId={selected?.id ?? null}
-            unnamedLabel={labels.unnamed}
+            labels={{
+              unnamed: labels.unnamed,
+              gender: board.gender,
+              ageYears: board.ageYears,
+              scenes: board.scenes,
+              lines: board.lines,
+              networkLabel: board.networkLabel,
+              relationsCount: board.relationsCount,
+            }}
             onSelect={setSelectedId}
             onEdit={setEditingId}
           />

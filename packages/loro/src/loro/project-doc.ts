@@ -24,6 +24,7 @@ import {
   LORO_SCHEMA_VERSION,
   type LoroBeat,
   type LoroCharacter,
+  type LoroCharacterRelation,
   type LoroEpisodeSummary,
   type LoroLocation,
   type LoroLocationGroup,
@@ -425,7 +426,19 @@ export class LoroProjectDoc {
   listCharacters(): LoroCharacter[] {
     return listEntities<LoroCharacter>(
       this.entityMap(LORO_PROJECT.CHARACTERS),
-      ["id", "name", "gender", "occupation", "age", "bio", "color", "imageNote"],
+      [
+        "id",
+        "name",
+        "gender",
+        "avatar",
+        "occupation",
+        "age",
+        "bio",
+        "color",
+        "imageNote",
+        "x",
+        "y",
+      ],
     );
   }
 
@@ -434,11 +447,14 @@ export class LoroProjectDoc {
       id: input?.id?.trim() ? input.id.trim() : createLoroId("char"),
       name: input?.name ?? "",
       gender: input?.gender,
+      avatar: input?.avatar,
       occupation: input?.occupation,
       age: input?.age,
       bio: input?.bio,
       color: input?.color,
       imageNote: input?.imageNote,
+      x: input?.x,
+      y: input?.y,
     };
     this.upsertCharacter(character);
     return character;
@@ -450,6 +466,32 @@ export class LoroProjectDoc {
 
   deleteCharacter(id: string) {
     this.entityMap(LORO_PROJECT.CHARACTERS).delete(id);
+  }
+
+  listCharacterRelations(): LoroCharacterRelation[] {
+    return listEntities<LoroCharacterRelation>(
+      this.entityMap(LORO_PROJECT.CHARACTER_RELATIONS),
+      [
+        "id",
+        "source",
+        "target",
+        "sourceToTarget",
+        "targetToSource",
+        "description",
+      ],
+    );
+  }
+
+  upsertCharacterRelation(relation: LoroCharacterRelation) {
+    upsertEntity(
+      this.entityMap(LORO_PROJECT.CHARACTER_RELATIONS),
+      relation.id,
+      relation,
+    );
+  }
+
+  deleteCharacterRelation(id: string) {
+    this.entityMap(LORO_PROJECT.CHARACTER_RELATIONS).delete(id);
   }
 
   listLocations(): LoroLocation[] {

@@ -770,6 +770,8 @@
           "deleteMessageWithDialogues": "Deleting \"{{name}}\" will also delete all related dialogues in the script.\n\nThis character has {{count}} dialogue lines.",
           "sceneUnit": " scenes",
           "lineUnit": "",
+          "networkLabel": "Relation Network",
+          "relationsCount": "{{count}} Relations",
           "castingColumns": {
             "name": "Name",
             "gender": "Gender",

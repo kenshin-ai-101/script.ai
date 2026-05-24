@@ -770,6 +770,8 @@
           "deleteMessageWithDialogues": "删除「{{name}}」将同时删除剧本中所有相关对白。\n\n该角色共有 {{count}} 句对白。",
           "sceneUnit": " 场",
           "lineUnit": "",
+          "networkLabel": "关系网络",
+          "relationsCount": "{{count}} 条关系",
           "castingColumns": {
             "name": "姓名",
             "gender": "性别",

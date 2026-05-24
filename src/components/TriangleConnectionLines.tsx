@@ -19,6 +19,8 @@ type TriangleConnectionLinesProps = {
   containerWidth: number;
   containerHeight: number;
   edges: Edge[];
+  /** When set, overrides the default 3-node demo layout. */
+  nodes?: Point[];
 };
 
 function cssVar(name: string, fallback: string): string {
@@ -213,6 +215,7 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
   containerWidth,
   containerHeight,
   edges,
+  nodes: nodesOverride,
 }: TriangleConnectionLinesProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<number | null>(null);
@@ -231,7 +234,10 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
     canvas.style.height = `${containerHeight}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const nodes = nodePositions(containerWidth, containerHeight);
+    const nodes =
+      nodesOverride && nodesOverride.length > 0
+        ? nodesOverride
+        : nodePositions(containerWidth, containerHeight);
 
     const paint = (timestamp: number) => {
       ctx.clearRect(0, 0, containerWidth, containerHeight);
@@ -239,6 +245,7 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
       edges.forEach((edge, index) => {
         const from = nodes[edge.from];
         const to = nodes[edge.to];
+        if (!from || !to) return;
         const { cp1x, cp1y, cp2x, cp2y } = controlPoints(from.x, from.y, to.x, to.y);
 
         drawCurve(ctx, from.x, from.y, cp1x, cp1y, cp2x, cp2y, to.x, to.y);
@@ -269,7 +276,7 @@ export const TriangleConnectionLines = memo(function TriangleConnectionLines({
         cancelAnimationFrame(frameRef.current);
       }
     };
-  }, [containerWidth, containerHeight, edges]);
+  }, [containerWidth, containerHeight, edges, nodesOverride]);
 
   return (
     <canvas

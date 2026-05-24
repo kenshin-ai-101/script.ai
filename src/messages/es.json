@@ -770,6 +770,8 @@
           "deleteMessageWithDialogues": "Al eliminar a \"{{name}}\" también se borrarán sus diálogos.\n\nEste personaje tiene {{count}} líneas de diálogo.",
           "sceneUnit": " escenas",
           "lineUnit": "",
+          "networkLabel": "Red de relaciones",
+          "relationsCount": "{{count}} relaciones",
           "castingColumns": {
             "name": "Nombre",
             "gender": "Género",

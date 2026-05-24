@@ -84,9 +84,18 @@ export function CharacterCard({
           style={{ background: characterCardGradient(color) }}
           aria-label={labels.portrait}
         >
-          <div className="absolute inset-0 flex items-center justify-center text-white/35">
-            <User className="h-16 w-16 stroke-[1.25]" aria-hidden />
-          </div>
+          {character.avatar?.trim() ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={character.avatar}
+              alt={displayName}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-white/35">
+              <User className="h-16 w-16 stroke-[1.25]" aria-hidden />
+            </div>
+          )}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3">
             <p className="truncate text-base font-semibold leading-tight text-white">
               {displayName}

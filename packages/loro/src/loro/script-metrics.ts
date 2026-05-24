@@ -249,7 +249,12 @@ export function computeScriptMetrics(
 
     if (blockName === "character") {
       const cid = attrs(child).characterId;
-      lastCharacterId = typeof cid === "string" ? cid : null;
+      if (typeof cid === "string" && cid) {
+        lastCharacterId = cid;
+      } else {
+        const name = characterNameFromBlock(child, mentions).toLowerCase();
+        lastCharacterId = options?.characterIdsByName?.[name] ?? null;
+      }
     } else if (blockName === "dialogue" && lastCharacterId) {
       current.characterDialogues[lastCharacterId] =
         (current.characterDialogues[lastCharacterId] ?? 0) + 1;
@@ -314,8 +319,9 @@ export function computeScriptMetrics(
 export function computeScriptMetricsFromPlateNodes(
   plateRoot: unknown,
   activeSceneId?: string | null,
+  options?: ScriptMetricsOptions,
 ) {
-  return computeScriptMetrics(plateRoot, activeSceneId);
+  return computeScriptMetrics(plateRoot, activeSceneId, options);
 }
 
 /** Fallback: derive a single pseudo-scene from plain extracted text. */

@@ -1,4 +1,7 @@
-import { computeScriptMetricsFromPlateNodes } from "@/lib/laper-loro";
+import {
+  computeScriptMetricsFromPlateNodes,
+  type LoroCharacter,
+} from "@/lib/laper-loro";
 
 export type CharacterAppearance = {
   characterId: string;
@@ -6,10 +9,22 @@ export type CharacterAppearance = {
   dialogueCount: number;
 };
 
+function buildCharacterNameIndex(characters: LoroCharacter[]) {
+  const characterIdsByName: Record<string, string> = {};
+  for (const character of characters) {
+    const name = character.name?.trim().toLowerCase();
+    if (name) characterIdsByName[name] = character.id;
+  }
+  return characterIdsByName;
+}
+
 export function computeCharacterAppearances(
   plateRoot: unknown,
+  characters: LoroCharacter[] = [],
 ): Record<string, CharacterAppearance> {
-  const metrics = computeScriptMetricsFromPlateNodes(plateRoot, null);
+  const metrics = computeScriptMetricsFromPlateNodes(plateRoot, null, {
+    characterIdsByName: buildCharacterNameIndex(characters),
+  });
   const appearances: Record<string, CharacterAppearance> = {};
 
   for (const metric of metrics.sceneMetrics) {

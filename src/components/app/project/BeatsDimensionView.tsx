@@ -364,18 +364,6 @@ export function BeatsDimensionView() {
           placeholder={b.storyOutlinePlaceholder}
           onChange={(text) => void saveStoryOutline(text)}
         />
-      ) : beats.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-          <p className="text-sm text-[#6b7370]">{beatLabels.empty}</p>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1d503c]/30 bg-[#1d503c]/90 px-4 text-[13px] font-medium text-white hover:bg-[#184331]"
-          >
-            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-            {beatLabels.add}
-          </button>
-        </div>
       ) : viewMode === "arrangement" ? (
         <BeatBoardCanvas
           beats={beats}
@@ -387,6 +375,8 @@ export function BeatsDimensionView() {
             void moveBeat(beatId, startTime, endTime)
           }
         />
+      ) : beats.length === 0 ? (
+        <div className="min-h-0 flex-1 bg-[#fbfcfc]" aria-hidden />
       ) : (
         <BeatEditorList
           beats={beats}

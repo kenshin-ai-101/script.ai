@@ -1,5 +1,6 @@
 "use client";
 
+import { CharacterAvatar } from "@/components/app/project/characters/CharacterAvatar";
 import type { CharacterAppearance } from "@/lib/character-stats";
 import type { LoroCharacter } from "@/lib/laper-loro";
 import { genderLabel } from "@/lib/character-entity";
@@ -62,8 +63,13 @@ export function CharacterCastingTable({
                 onClick={() => onSelect(character.id)}
                 onDoubleClick={() => onEdit(character.id)}
               >
-                <td className="px-6 py-3 font-medium text-[#171a19]">
-                  {character.name?.trim() || labels.unnamed}
+                <td className="px-6 py-3">
+                  <div className="flex items-center gap-2.5 font-medium text-[#171a19]">
+                    <CharacterAvatar character={character} size={32} />
+                    <span className="truncate">
+                      {character.name?.trim() || labels.unnamed}
+                    </span>
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-[#5c6561]">
                   {genderLabel(character.gender, labels.gender) || "—"}
