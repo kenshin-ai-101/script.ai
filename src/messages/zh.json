@@ -521,7 +521,14 @@
       "formatLabel": "剧本 · Courier Prime 12pt",
       "saving": "保存中…",
       "saved": "已保存",
-      "shortcuts": "Tab：段落类型 · ⌘↵：场景标题 · Enter：智能换行",
+      "shortcuts": "Tab：段落类型 · ⌘↵：场景标题 · Enter：智能换行 · @：提及角色",
+      "mention": {
+        "cardHint": "输入 @ 可提及角色，便于阅读与统计",
+        "searchPlaceholder": "搜索角色…",
+        "empty": "暂无匹配角色",
+        "pickCharacter": "选择角色",
+        "convertToAction": "转为动作行"
+      },
       "blocks": {
         "scene_heading": "场次",
         "action": "动作",
@@ -680,7 +687,12 @@
         "contact": "联系方式",
         "genre": "类型",
         "synopsis": "梗概",
-        "save": "保存封面"
+        "save": "保存封面",
+        "writtenBy": "编剧",
+        "titlePlaceholder": "未命名",
+        "authorPlaceholder": "作者姓名",
+        "contactPlaceholder": "联系方式",
+        "draftPlaceholder": "稿次信息"
       },
       "beats": {
         "add": "添加节拍",

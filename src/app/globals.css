@@ -200,3 +200,63 @@ body {
   animation: thinking-shimmer 2.4s ease-in-out infinite;
 }
 
+/* Production script pagination (page mode) */
+[data-page-break] {
+  position: relative;
+}
+
+[data-page-break]::before,
+[data-page-break]::after {
+  content: "";
+  pointer-events: none;
+  border-top: 1px dashed var(--muted-foreground);
+  opacity: 0.4;
+  height: 0;
+  position: absolute;
+  bottom: calc(100% + 40px);
+}
+
+[data-page-break]::before {
+  left: -64px;
+  right: calc(50% + 16px);
+}
+
+[data-page-break]::after {
+  left: calc(50% + 16px);
+  right: -48px;
+}
+
+@media (min-width: 768px) {
+  [data-page-break]::before {
+    left: -96px;
+  }
+
+  [data-page-break]::after {
+    right: -80px;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-page-break]::before {
+    left: -128px;
+  }
+
+  [data-page-break]::after {
+    right: -112px;
+  }
+}
+
+.page-break-number {
+  color: var(--muted-foreground);
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  line-height: 1;
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+

@@ -92,13 +92,17 @@ export function PunchedPaperPage({
   const showBottomAction =
     Boolean(bottomAction) && !bottomAction?.disabled && bottomHover;
 
+  const trackingRef = useRef<HTMLDivElement>(null);
+
   return (
     <div
+      ref={trackingRef}
       className="relative min-h-0 flex-1 overflow-hidden"
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
     >
       <ProximityDotGrid
+        trackingRef={trackingRef}
         className="absolute inset-0 z-0"
         style={{ backgroundColor: PROJECT_PAPER_DOT_GRID_BG }}
         {...PROJECT_PAPER_DOT_GRID}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { List, Sparkles, Wand2 } from "lucide-react";
 
 import { DesignTaskCard } from "@/components/app/design/DesignTaskCard";
@@ -70,6 +70,8 @@ export function AssetsDimensionView() {
     task.type ??
     d.typeOther;
 
+  const trackingRef = useRef<HTMLDivElement>(null);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ProjectPanelToolbar
@@ -101,9 +103,13 @@ export function AssetsDimensionView() {
         }
       />
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div
+        ref={trackingRef}
+        className="relative min-h-0 flex-1 overflow-hidden"
+      >
         {viewMode === "generate" ? (
           <ProximityDotGrid
+            trackingRef={trackingRef}
             className="absolute inset-0 z-0"
             style={{ backgroundColor: "hsl(var(--background))" }}
             {...PROJECT_ASSETS_DOT_GRID}

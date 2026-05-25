@@ -1,22 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 
+import { Button } from "@/components/ui/Button";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { localePath } from "@/lib/paths";
+import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 type ProjectSidebarFooterProps = {
   planId?: "junior" | "senior" | "master";
 };
 
-/** Production sidebar footer — account pill + upgrade CTA. */
+/** Project sidebar footer — account pill + prismatic upgrade CTA. */
 export function ProjectSidebarFooter({
   planId = "junior",
 }: ProjectSidebarFooterProps) {
-  const { dict, locale } = useDictionary();
+  const { dict } = useDictionary();
   const shell = dict.app.shell;
   const [user, setUser] = useState<User | null>(null);
 
@@ -52,12 +52,14 @@ export function ProjectSidebarFooter({
           </span>
         </span>
       </button>
-      <Link
-        href={localePath(locale, "pricing")}
-        className="flex h-9 w-full items-center justify-center rounded-lg bg-[#1a4a35] text-sm font-medium text-white transition-colors hover:brightness-110"
+      <Button
+        variant="prismatic"
+        size="small"
+        className="w-full"
+        onClick={() => openSubscriptionUpgradeModal()}
       >
         {shell.upgrade}
-      </Link>
+      </Button>
     </div>
   );
 }

@@ -521,7 +521,14 @@
       "formatLabel": "GUION · Courier Prime 12pt",
       "saving": "Guardando…",
       "saved": "Guardado",
-      "shortcuts": "Tab: tipo de bloque · ⌘↵: encabezado · Enter: salto inteligente",
+      "shortcuts": "Tab: tipo de bloque · ⌘↵: encabezado · Enter: salto inteligente · @: mencionar personaje",
+      "mention": {
+        "cardHint": "Escribe @ para mencionar un personaje y facilitar lectura y estadísticas",
+        "searchPlaceholder": "Buscar personajes…",
+        "empty": "Sin personajes coincidentes",
+        "pickCharacter": "Elegir personaje",
+        "convertToAction": "Convertir en acción"
+      },
       "blocks": {
         "scene_heading": "Escena",
         "action": "Acción",
@@ -680,7 +687,12 @@
         "contact": "Contacto",
         "genre": "Género",
         "synopsis": "Sinopsis",
-        "save": "Guardar portada"
+        "save": "Guardar portada",
+        "writtenBy": "Escrito por",
+        "titlePlaceholder": "SIN TÍTULO",
+        "authorPlaceholder": "Nombre del autor",
+        "contactPlaceholder": "Información de contacto",
+        "draftPlaceholder": "Info del borrador"
       },
       "beats": {
         "add": "Añadir beat",

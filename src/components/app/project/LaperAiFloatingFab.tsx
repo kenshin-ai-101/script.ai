@@ -2,65 +2,42 @@
 
 import { Loader2, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ScreenwritingAgentChatBody } from "@/components/app/project/ScreenwritingAgentBridge";
+import {
+  PrismaticEffect,
+  PRISMATIC_GLOW,
+} from "@/components/ui/prismatic/PrismaticEffect";
 import { useScreenwritingAgent } from "@laper/agent/react";
 
 const FAB_COLLAPSED_WIDTH = 130;
 const FAB_COLLAPSED_HEIGHT = 44;
 
-function FabShaderBackground({
-  isHovered,
-  highlight,
-}: {
-  isHovered: boolean;
-  highlight: { x: string; y: string };
-}) {
-  return (
-    <div className="absolute inset-0 overflow-hidden rounded-3xl">
-      <div
-        className="absolute inset-0 rounded-3xl"
-        style={{
-          background:
-            "linear-gradient(145deg, #1a4a35 0%, #2d6a4f 42%, #0fa958 100%)",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-300"
-        style={{
-          opacity: isHovered ? 0.85 : 0.45,
-          background: `radial-gradient(circle at ${highlight.x} ${highlight.y}, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 35%, transparent 62%)`,
-        }}
-      />
-    </div>
-  );
-}
+function FabButtonContent({ busy, visible }: { busy: boolean; visible: boolean }) {
+  if (!visible) return null;
 
-function FabButtonContent({ busy }: { busy: boolean }) {
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center gap-2">
+    <motion.div
+      className="absolute inset-0 z-10 flex items-center justify-center gap-2"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+    >
       {busy ? (
         <Loader2 className="h-[18px] w-[18px] animate-spin text-white" />
       ) : (
         <Sparkles className="h-[18px] w-[18px] text-white" strokeWidth={1.75} />
       )}
       <span className="text-sm font-semibold text-white">Laper AI</span>
-    </div>
+    </motion.div>
   );
 }
 
-/** Production `Si` — fixed bottom-right FAB that expands into the chat panel. */
+/** Production `Li` — fixed bottom-right FAB that expands into the chat panel. */
 export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
   const { open, setOpen, toggleOpen } = useScreenwritingAgent();
   const [hovered, setHovered] = useState(false);
-  const [highlight, setHighlight] = useState({ x: "50%", y: "50%" });
   const rootRef = useRef<HTMLDivElement>(null);
 
   const expandedSize = useMemo(() => {
@@ -71,17 +48,6 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
       height,
     };
   }, [open]);
-
-  const onMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      if (open) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      setHighlight({ x: `${x}%`, y: `${y}%` });
-    },
-    [open],
-  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -95,13 +61,25 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
     };
   }, [setOpen, toggleOpen]);
 
+  const collapsedMotion = useMemo(
+    () =>
+      !open
+        ? {
+            whileHover: {
+              scale: 1.02,
+              boxShadow: `0 4px 16px ${PRISMATIC_GLOW}`,
+            },
+            whileTap: { scale: 0.98 },
+            transition: { type: "spring" as const, stiffness: 400, damping: 20 },
+          }
+        : {},
+    [open],
+  );
+
   return (
     <motion.div
       ref={rootRef}
-      className={[
-        "fixed bottom-6 right-6 z-[100] overflow-hidden rounded-3xl",
-        open ? "cursor-default" : "cursor-pointer",
-      ].join(" ")}
+      className="fixed bottom-6 right-6 z-[100] cursor-pointer overflow-hidden rounded-3xl"
       initial={false}
       animate={{
         width: open ? expandedSize.width : FAB_COLLAPSED_WIDTH,
@@ -111,7 +89,6 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
       onClick={() => {
         if (!open) setOpen(true);
       }}
-      onMouseMove={onMouseMove}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -119,15 +96,22 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
           ? "0 0 0 1px var(--border), 0 25px 50px -12px rgba(0, 0, 0, 0.25)"
           : "0 4px 20px rgba(26, 74, 53, 0.4)",
       }}
+      {...collapsedMotion}
     >
       {!open ? (
-        <>
-          <FabShaderBackground isHovered={hovered} highlight={highlight} />
-          <FabButtonContent busy={busy} />
-        </>
-      ) : (
-        <>
-          <div className="absolute inset-0 rounded-3xl bg-card" />
+        <PrismaticEffect isHovered={hovered} className="rounded-3xl" />
+      ) : null}
+      {open ? <div className="absolute inset-0 rounded-3xl bg-card" /> : null}
+      <FabButtonContent busy={busy} visible={!open} />
+      <div
+        className="absolute inset-0"
+        style={{
+          visibility: open ? "visible" : "hidden",
+          pointerEvents: open ? "auto" : "none",
+        }}
+        aria-hidden={!open}
+      >
+        {open ? (
           <motion.div
             className="absolute inset-0 z-10 flex flex-col overflow-hidden rounded-3xl"
             initial={{ opacity: 0 }}
@@ -136,8 +120,8 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
           >
             <ScreenwritingAgentChatBody />
           </motion.div>
-        </>
-      )}
+        ) : null}
+      </div>
     </motion.div>
   );
 }

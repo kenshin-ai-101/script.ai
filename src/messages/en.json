@@ -521,7 +521,14 @@
       "formatLabel": "SCREENPLAY · Courier Prime 12pt",
       "saving": "Saving…",
       "saved": "Saved",
-      "shortcuts": "Tab: block type · ⌘↵: scene heading · Enter: smart line break",
+      "shortcuts": "Tab: block type · ⌘↵: scene heading · Enter: smart line break · @: mention character",
+      "mention": {
+        "cardHint": "Type @ to mention a character for easier reading and stats",
+        "searchPlaceholder": "Search characters…",
+        "empty": "No matching characters",
+        "pickCharacter": "Pick character",
+        "convertToAction": "Convert to action"
+      },
       "blocks": {
         "scene_heading": "Scene",
         "action": "Action",
@@ -680,7 +687,12 @@
         "contact": "Contact",
         "genre": "Genre",
         "synopsis": "Synopsis",
-        "save": "Save cover"
+        "save": "Save cover",
+        "writtenBy": "Written by",
+        "titlePlaceholder": "UNTITLED",
+        "authorPlaceholder": "Author name",
+        "contactPlaceholder": "Contact info",
+        "draftPlaceholder": "Draft info"
       },
       "beats": {
         "add": "Add beat",

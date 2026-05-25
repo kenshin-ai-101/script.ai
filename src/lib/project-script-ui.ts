@@ -28,10 +28,10 @@ export function saveScriptFormat(projectId: string, format: ScriptFormat) {
 }
 
 export function loadPaginationMode(projectId: string): PaginationMode {
-  if (typeof window === "undefined") return "normal";
+  if (typeof window === "undefined") return "page";
   const raw = window.localStorage.getItem(PAGINATION_KEY(projectId));
-  if (raw === "page" || raw === "speed") return raw;
-  return "normal";
+  if (raw === "normal" || raw === "speed") return raw;
+  return "page";
 }
 
 export function savePaginationMode(projectId: string, mode: PaginationMode) {

@@ -388,10 +388,12 @@ export function LocationNetworkView({
   ]);
 
   const hasUngrouped = locations.some((location) => !location.groupId);
+  const trackingRef = useRef<HTMLDivElement>(null);
 
   return (
-    <NetworkRoot>
+    <NetworkRoot trackingRef={trackingRef}>
       <ProximityDotGrid
+        trackingRef={trackingRef}
         className="absolute inset-0 z-0"
         style={{ backgroundColor: PROJECT_CANVAS_DOT_GRID_BG }}
         {...PROJECT_CANVAS_DOT_GRID}
@@ -409,9 +411,18 @@ export function LocationNetworkView({
   );
 }
 
-function NetworkRoot({ children }: { children: ReactNode }) {
+function NetworkRoot({
+  children,
+  trackingRef,
+}: {
+  children: ReactNode;
+  trackingRef: React.RefObject<HTMLDivElement | null>;
+}) {
   return (
-    <div className="relative h-full min-h-0 w-full overflow-hidden">
+    <div
+      ref={trackingRef}
+      className="relative h-full min-h-0 w-full overflow-hidden"
+    >
       {children}
     </div>
   );

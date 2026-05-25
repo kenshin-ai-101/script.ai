@@ -27,3 +27,8 @@ export function openSubscriptionLimitModal(
 ) {
   Dl.open("subscription", { reason });
 }
+
+/** App / project sidebars — subscription plans with dismissible modal. */
+export function openSubscriptionUpgradeModal() {
+  Dl.open("subscription", { reason: "upgrade" });
+}

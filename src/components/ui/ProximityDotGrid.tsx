@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
 } from "react";
 
 export type ProximityDotGridProps = {
@@ -17,9 +18,13 @@ export type ProximityDotGridProps = {
   baseColor?: string;
   activeColor?: string;
   proximity?: number;
+  /** When set, pointer is tracked over this element (e.g. workspace overlay). */
+  trackingRef?: RefObject<HTMLElement | null>;
   className?: string;
   style?: CSSProperties;
 };
+
+const OFFSCREEN_POINTER = { x: -10000, y: -10000 };
 
 type Dot = { cx: number; cy: number };
 
@@ -35,6 +40,7 @@ function parseHexColor(hex: string) {
   };
 }
 
+/** Legacy helper — kept so partial HMR bundles never hit ReferenceError. */
 function throttle(fn: (event: MouseEvent) => void, waitMs: number) {
   let last = 0;
   return (event: MouseEvent) => {
@@ -77,21 +83,24 @@ export const ProximityDotGrid = memo(function ProximityDotGrid({
   baseColor = "#D1D5DB",
   activeColor = "#526c4b",
   proximity = 150,
+  trackingRef,
   className = "",
   style,
 }: ProximityDotGridProps) {
   const isDark = useDarkMode();
   const resolvedBaseColor = isDark ? "#52525a" : baseColor;
+  const proximityEnabled = proximity > 0;
 
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dotsRef = useRef<Dot[]>([]);
-  const pointerRef = useRef({ x: 0, y: 0 });
+  const pointerRef = useRef(OFFSCREEN_POINTER);
+  const pointerInsideRef = useRef(false);
   const zoomRef = useRef(zoom);
   const sizeRef = useRef<SizeState>({ width: 0, height: 0, dpr: 1 });
   const dotPathRef = useRef<Path2D | null>(null);
-  const proximityHighlightRef = useRef(true);
   const zoomFrameRef = useRef<number | null>(null);
+  const paintFrameRef = useRef<number | null>(null);
 
   const baseRgb = useMemo(
     () => parseHexColor(resolvedBaseColor),
@@ -179,10 +188,7 @@ export const ProximityDotGrid = memo(function ProximityDotGrid({
     } else {
       dotPathRef.current = null;
     }
-
-    proximityHighlightRef.current =
-      proximity > 0 && zoomRef.current >= 0.5 && dots.length <= 3500;
-  }, [dotSize, gap, proximity]);
+  }, [dotSize, gap]);
 
   useEffect(() => {
     zoomRef.current = zoom;
@@ -221,59 +227,50 @@ export const ProximityDotGrid = memo(function ProximityDotGrid({
     };
   }, [buildGrid, drawStatic, proximity]);
 
-  useEffect(() => {
-    if (proximity <= 0) return;
+  const paintProximity = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-    let frame = 0;
+    const { width, height } = sizeRef.current;
+    ctx.clearRect(0, 0, width, height);
+
+    const dotPath = dotPathRef.current;
+    if (!dotPath) return;
+
+    if (!pointerInsideRef.current) {
+      ctx.fillStyle = resolvedBaseColor;
+      for (const dot of dotsRef.current) {
+        ctx.save();
+        ctx.translate(dot.cx, dot.cy);
+        ctx.fill(dotPath);
+        ctx.restore();
+      }
+      return;
+    }
+
     const proximitySq = proximity * proximity;
+    const { x, y } = pointerRef.current;
+    const invProximity = 1 / proximity;
 
-    const paint = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+    for (const dot of dotsRef.current) {
+      const dx = dot.cx - x;
+      const dy = dot.cy - y;
+      const distSq = dx * dx + dy * dy;
 
-      const { width, height } = sizeRef.current;
-      ctx.clearRect(0, 0, width, height);
-
-      const dotPath = dotPathRef.current;
-      if (!dotPath) return;
-
-      const { x, y } = pointerRef.current;
-
-      if (proximityHighlightRef.current) {
-        for (const dot of dotsRef.current) {
-          const dx = dot.cx - x;
-          const dy = dot.cy - y;
-          const distSq = dx * dx + dy * dy;
-
-          let fill = resolvedBaseColor;
-          if (distSq <= proximitySq) {
-            const blend = 1 - Math.sqrt(distSq) / proximity;
-            fill = `rgb(${Math.round(baseRgb.r + (activeRgb.r - baseRgb.r) * blend)},${Math.round(baseRgb.g + (activeRgb.g - baseRgb.g) * blend)},${Math.round(baseRgb.b + (activeRgb.b - baseRgb.b) * blend)})`;
-          }
-
-          ctx.save();
-          ctx.translate(dot.cx, dot.cy);
-          ctx.fillStyle = fill;
-          ctx.fill(dotPath);
-          ctx.restore();
-        }
-      } else {
-        ctx.fillStyle = resolvedBaseColor;
-        for (const dot of dotsRef.current) {
-          ctx.save();
-          ctx.translate(dot.cx, dot.cy);
-          ctx.fill(dotPath);
-          ctx.restore();
-        }
+      let fill = resolvedBaseColor;
+      if (distSq <= proximitySq) {
+        const blend = 1 - Math.sqrt(distSq) * invProximity;
+        fill = `rgb(${Math.round(baseRgb.r + (activeRgb.r - baseRgb.r) * blend)},${Math.round(baseRgb.g + (activeRgb.g - baseRgb.g) * blend)},${Math.round(baseRgb.b + (activeRgb.b - baseRgb.b) * blend)})`;
       }
 
-      frame = requestAnimationFrame(paint);
-    };
-
-    frame = requestAnimationFrame(paint);
-    return () => cancelAnimationFrame(frame);
+      ctx.save();
+      ctx.translate(dot.cx, dot.cy);
+      ctx.fillStyle = fill;
+      ctx.fill(dotPath);
+      ctx.restore();
+    }
   }, [
     activeRgb.b,
     activeRgb.g,
@@ -285,33 +282,62 @@ export const ProximityDotGrid = memo(function ProximityDotGrid({
     resolvedBaseColor,
   ]);
 
-  useEffect(() => {
-    if (proximity <= 0) return;
-
-    const offscreen = { x: -10000, y: -10000 };
-
-    const onMove = throttle((event: MouseEvent) => {
-      const host = hostRef.current;
-      if (!host) return;
-      const rect = host.getBoundingClientRect();
-      const inside =
-        event.clientX >= rect.left &&
-        event.clientX <= rect.right &&
-        event.clientY >= rect.top &&
-        event.clientY <= rect.bottom;
-      if (!inside) {
-        pointerRef.current = offscreen;
-        return;
+  const schedulePaint = useCallback(() => {
+    if (paintFrameRef.current !== null) return;
+    paintFrameRef.current = requestAnimationFrame(() => {
+      paintFrameRef.current = null;
+      paintProximity();
+      if (pointerInsideRef.current && proximityEnabled) {
+        schedulePaint();
       }
+    });
+  }, [paintProximity, proximityEnabled]);
+
+  useEffect(() => {
+    if (!proximityEnabled) return;
+    schedulePaint();
+    return () => {
+      if (paintFrameRef.current !== null) {
+        cancelAnimationFrame(paintFrameRef.current);
+        paintFrameRef.current = null;
+      }
+    };
+  }, [paintProximity, proximityEnabled, schedulePaint]);
+
+  useEffect(() => {
+    if (!proximityEnabled) return;
+
+    const resolveTarget = () => trackingRef?.current ?? hostRef.current;
+
+    const onPointerMove = (event: PointerEvent) => {
+      const target = resolveTarget();
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      pointerInsideRef.current = true;
       pointerRef.current = {
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
       };
-    }, 16);
+      schedulePaint();
+    };
 
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
-  }, [proximity]);
+    const onPointerLeave = () => {
+      pointerInsideRef.current = false;
+      pointerRef.current = OFFSCREEN_POINTER;
+      schedulePaint();
+    };
+
+    const target = resolveTarget();
+    if (!target) return;
+
+    target.addEventListener("pointermove", onPointerMove, { passive: true });
+    target.addEventListener("pointerleave", onPointerLeave);
+
+    return () => {
+      target.removeEventListener("pointermove", onPointerMove);
+      target.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [proximityEnabled, schedulePaint, trackingRef]);
 
   return (
     <section

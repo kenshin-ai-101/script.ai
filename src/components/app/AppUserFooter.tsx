@@ -10,7 +10,9 @@ import { useDictionary } from "@/i18n/dictionary-context";
 import { getCreditBalance, isLaperApiEnabled } from "@/lib/laper-api";
 import { bindLaperApiSession, isRemoteProjectsEnabled } from "@/lib/projects";
 import { localePath } from "@/lib/paths";
+import { Button } from "@/components/ui/Button";
 import { signOut } from "@/lib/auth";
+import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
 
 type AppUserFooterProps = {
   user: User | null;
@@ -139,19 +141,21 @@ export function AppUserFooter({
             }}
           />
           <div className="relative z-10 flex flex-col gap-2 px-3 pb-2 pt-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-primary-foreground">
                 {displayCredits.toLocaleString()}
                 <span className="ml-0.5 font-medium">
                   {shell.creditsUnit}
                 </span>
               </span>
-              <Link
-                href={localePath(locale, "pricing")}
-                className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-primary-foreground backdrop-blur-sm transition-all hover:bg-white/30"
+              <Button
+                variant="prismatic"
+                size="small"
+                className="shrink-0 text-xs"
+                onClick={() => openSubscriptionUpgradeModal()}
               >
                 {shell.upgrade}
-              </Link>
+              </Button>
             </div>
             <p className="text-xs leading-tight text-primary-foreground/80">
               {shell.creditsInviteHint}
@@ -180,13 +184,16 @@ export function AppUserFooter({
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4">
-          <Link
-            href={localePath(locale, "pricing")}
-            className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-xs font-medium text-foreground"
+          <Button
+            variant="prismatic"
+            size="small"
+            className="h-10 w-10 shrink-0 px-0 text-xs font-semibold"
+            onClick={() => openSubscriptionUpgradeModal()}
             title={shell.upgrade}
+            aria-label={shell.upgrade}
           >
             ↑
-          </Link>
+          </Button>
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}

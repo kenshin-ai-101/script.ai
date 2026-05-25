@@ -20,6 +20,8 @@ export const MODULE_DEMO_ASSETS = {
   relationsFrameBackground: "/demo/landing-back-3.png",
   storyboardFrameBackground: "/demo/landing-back-4.png",
   paperBackground: "/demo/paper-background.png",
+  /** Script cover tab — production CoverPreview texture. */
+  onepageBackground: `${IMAGE_DELIVERY}/textures/onepage_background/public`,
   bitterMoonPoster: "/demo/landing-poster.jpg",
   characters: [
     "/demo/landing-oscar.jpg",

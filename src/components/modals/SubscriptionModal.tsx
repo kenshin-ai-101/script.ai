@@ -55,6 +55,14 @@ export function SubscriptionModal({ reason, onClose }: SubscriptionModalProps) {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   const onSelect = useCallback(
     () => {
       window.location.href = localePath(locale, "pricing");

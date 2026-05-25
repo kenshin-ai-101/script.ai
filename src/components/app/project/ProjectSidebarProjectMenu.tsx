@@ -29,7 +29,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { getCreditBalance, isLaperApiEnabled } from "@/lib/laper-api";
 import { LORO_META } from "@/lib/laper-loro";
-import { Dl } from "@/lib/modals/dl";
+import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
 import {
   checkoutLoroHistory,
   listLoroHistory,
@@ -559,7 +559,7 @@ function ProjectSettingsDialog({
             <ProjectSettingsUsageTab
               onUpgrade={() => {
                 onClose();
-                Dl.open("subscription", { reason: "upgrade" });
+                openSubscriptionUpgradeModal();
               }}
             />
           ) : null}

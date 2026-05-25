@@ -1,161 +1,251 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+} from "react";
+import type { User } from "@supabase/supabase-js";
 
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
+import { MODULE_DEMO_ASSETS } from "@/lib/constants";
 import type { ProjectCoverMeta } from "@/lib/laper-loro";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-/** Production script cover — fields stored in Loro project meta. */
+type CoverFieldKey = "coverDate" | "coverContact" | "coverDraftInfo";
+
+type EditableFieldProps = {
+  value: string;
+  placeholder: string;
+  onChange: (value: string) => void;
+  className?: string;
+  inputClassName?: string;
+  multiline?: boolean;
+};
+
+/** Click-to-edit field — matches production CoverPreview. */
+function EditableField({
+  value,
+  placeholder,
+  onChange,
+  className = "",
+  inputClassName = "",
+  multiline = false,
+}: EditableFieldProps) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  const commit = useCallback(() => {
+    setEditing(false);
+    if (draft !== value) onChange(draft);
+  }, [draft, onChange, value]);
+
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (event.key !== "Enter" || multiline) return;
+      event.preventDefault();
+      event.currentTarget.blur();
+    },
+    [multiline],
+  );
+
+  if (editing) {
+    const sharedProps = {
+      value: draft,
+      onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        setDraft(event.target.value),
+      onBlur: commit,
+      onKeyDown,
+      placeholder,
+      "aria-label": placeholder || "Editable field",
+      className: `border-b border-muted-foreground/30 bg-transparent text-center text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${inputClassName}`,
+      style: multiline ? { resize: "none" as const } : undefined,
+    };
+
+    return multiline ? (
+      <textarea {...sharedProps} />
+    ) : (
+      <input type="text" {...sharedProps} />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setDraft(value);
+        setEditing(true);
+      }}
+      className={`cursor-pointer rounded px-2 py-1 transition-colors hover:bg-accent ${className}`}
+      aria-label={placeholder || "Editable field"}
+    >
+      {value || (
+        <span className="text-muted-foreground italic">{placeholder}</span>
+      )}
+    </button>
+  );
+}
+
+/** Production script cover — inline title page stored in Loro project meta. */
 export function ScriptCoverView({ title }: { title: string }) {
-  const { dict } = useDictionary();
-  const p = dict.app.project;
+  const { dict, locale } = useDictionary();
   const c = dict.app.project.cover;
   const { projectDoc, persist } = useProjectScript();
+  const [writerName, setWriterName] = useState("Writer");
 
-  const [draft, setDraft] = useState<ProjectCoverMeta>({});
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [projectTitle, setProjectTitle] = useState("");
+  const [projectAuthor, setProjectAuthor] = useState("");
+  const [coverDate, setCoverDate] = useState("");
+  const [coverContact, setCoverContact] = useState("");
+  const [coverDraftInfo, setCoverDraftInfo] = useState("");
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    const supabase = createClient();
+    void supabase.auth.getUser().then(({ data }) => {
+      const user = data.user as User | null;
+      const name =
+        (user?.user_metadata?.full_name as string | undefined) ||
+        (user?.user_metadata?.nickname as string | undefined) ||
+        user?.email?.split("@")[0];
+      if (name) setWriterName(name);
+    });
+  }, []);
 
   useEffect(() => {
     if (!projectDoc) return;
     const meta = projectDoc.getCoverMeta();
-    setDraft({
-      projectTitle: meta.projectTitle ?? title,
-      projectDescription: meta.projectDescription ?? "",
-      projectAuthor: meta.projectAuthor ?? "",
-      projectGenre: meta.projectGenre ?? "",
-      projectSynopsis: meta.projectSynopsis ?? "",
-      coverDate: meta.coverDate ?? "",
-      coverContact: meta.coverContact ?? "",
-      coverDraftInfo: meta.coverDraftInfo ?? "",
-    });
+    setProjectTitle(meta.projectTitle ?? title);
+    setProjectAuthor(meta.projectAuthor ?? "");
+    setCoverDate(meta.coverDate ?? "");
+    setCoverContact(meta.coverContact ?? "");
+    setCoverDraftInfo(meta.coverDraftInfo ?? "");
   }, [projectDoc, title]);
 
-  const save = async () => {
-    if (!projectDoc) return;
-    setSaveState("saving");
-    projectDoc.updateCoverMeta(draft);
-    await persist();
-    setSaveState("saved");
-    window.setTimeout(() => setSaveState("idle"), 1200);
-  };
+  const defaultDateLabel = useMemo(
+    () =>
+      new Date().toLocaleDateString(locale === "zh" ? "zh-CN" : locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }),
+    [locale],
+  );
 
-  const displayTitle = draft.projectTitle?.trim() || title || p.scriptTitle;
+  const saveMeta = useCallback(
+    async (patch: ProjectCoverMeta) => {
+      if (!projectDoc) return;
+      projectDoc.updateCoverMeta(patch);
+      await persist();
+    },
+    [projectDoc, persist],
+  );
+
+  const updateTitle = useCallback(
+    (value: string) => {
+      setProjectTitle(value);
+      void saveMeta({ projectTitle: value });
+    },
+    [saveMeta],
+  );
+
+  const updateAuthor = useCallback(
+    (value: string) => {
+      setProjectAuthor(value);
+      void saveMeta({ projectAuthor: value });
+    },
+    [saveMeta],
+  );
+
+  const updateCoverField = useCallback(
+    (key: CoverFieldKey, value: string) => {
+      if (key === "coverDate") setCoverDate(value);
+      if (key === "coverContact") setCoverContact(value);
+      if (key === "coverDraftInfo") setCoverDraftInfo(value);
+      void saveMeta({ [key]: value });
+    },
+    [saveMeta],
+  );
+
+  const displayTitle = projectTitle.trim() || title || "UNTITLED";
+  const displayAuthor = projectAuthor.trim() || writerName;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
-        <div className="mx-auto flex h-full min-h-[28rem] max-w-2xl flex-col overflow-hidden rounded-lg border border-border/20 bg-card shadow-[var(--shadow-lg)]">
-          <div className="flex flex-1 flex-col justify-center gap-8 p-10 md:p-16">
-            <div className="text-center">
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                {p.viewModes.cover}
-              </p>
-              <h2 className="mt-4 font-screenplay text-3xl font-semibold uppercase tracking-wide text-foreground md:text-4xl">
-                {displayTitle}
-              </h2>
-              {draft.projectAuthor ? (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {draft.projectAuthor}
-                </p>
-              ) : null}
-              {draft.coverDraftInfo ? (
-                <p className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-                  {draft.coverDraftInfo}
-                </p>
-              ) : null}
-              {draft.coverDate ? (
-                <p className="mt-1 text-xs text-muted-foreground">{draft.coverDate}</p>
-              ) : null}
-            </div>
-
-            <form
-              className="grid gap-3 border-t border-border/40 pt-8"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void save();
-              }}
-            >
-              <CoverField
-                label={c.title}
-                value={draft.projectTitle ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, projectTitle: v }))}
-              />
-              <CoverField
-                label={c.author}
-                value={draft.projectAuthor ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, projectAuthor: v }))}
-              />
-              <CoverField
-                label={c.draftInfo}
-                value={draft.coverDraftInfo ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, coverDraftInfo: v }))}
-              />
-              <CoverField
-                label={c.date}
-                value={draft.coverDate ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, coverDate: v }))}
-              />
-              <CoverField
-                label={c.contact}
-                value={draft.coverContact ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, coverContact: v }))}
-              />
-              <CoverField
-                label={c.genre}
-                value={draft.projectGenre ?? ""}
-                onChange={(v) => setDraft((d) => ({ ...d, projectGenre: v }))}
-              />
-              <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                {c.synopsis}
-                <textarea
-                  className="min-h-[80px] rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
-                  value={draft.projectSynopsis ?? ""}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, projectSynopsis: e.target.value }))
-                  }
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto max-w-[51rem] py-8">
+        <div className="relative flex h-[66rem] flex-col overflow-hidden bg-muted shadow-lg">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage: `url(${MODULE_DEMO_ASSETS.onepageBackground})`,
+              backgroundRepeat: "repeat",
+              mixBlendMode: "multiply",
+              filter: "contrast(1.2)",
+            }}
+          />
+          <div className="relative z-10 flex flex-1 items-center justify-center">
+            <div className="text-center text-foreground">
+              <h1 className="mb-8 text-2xl font-bold uppercase tracking-wider text-foreground">
+                <EditableField
+                  value={displayTitle}
+                  placeholder={c.titlePlaceholder}
+                  onChange={updateTitle}
+                  inputClassName="text-2xl font-bold uppercase tracking-wider"
                 />
-              </label>
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <span className="text-xs text-muted-foreground">
-                  {saveState === "saving"
-                    ? dict.app.editor.saving
-                    : saveState === "saved"
-                      ? dict.app.editor.saved
-                      : ""}
-                </span>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
-                >
-                  {c.save}
-                </button>
+              </h1>
+              <p className="mb-2 text-lg text-foreground">{c.writtenBy}</p>
+              <p className="text-xl text-foreground">
+                <EditableField
+                  value={displayAuthor}
+                  placeholder={c.authorPlaceholder}
+                  onChange={updateAuthor}
+                  inputClassName="text-xl"
+                />
+              </p>
+            </div>
+          </div>
+          <div className="relative z-10 flex items-end justify-between px-12 pb-12">
+            <div className="text-left text-sm text-foreground">
+              <div className="mb-1">
+                <EditableField
+                  value={coverDate}
+                  placeholder={defaultDateLabel}
+                  onChange={(value) => updateCoverField("coverDate", value)}
+                  inputClassName="text-sm text-left"
+                  className="text-left"
+                />
               </div>
-            </form>
+              <div className="text-muted-foreground">
+                <EditableField
+                  value={coverContact}
+                  placeholder={c.contactPlaceholder}
+                  onChange={(value) => updateCoverField("coverContact", value)}
+                  inputClassName="text-sm text-left"
+                  className="text-left"
+                />
+              </div>
+            </div>
+            <div className="text-right text-sm text-foreground">
+              <EditableField
+                value={coverDraftInfo}
+                placeholder={c.draftPlaceholder}
+                onChange={(value) => updateCoverField("coverDraftInfo", value)}
+                inputClassName="text-sm text-right"
+                className="text-right"
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
-  );
-}
-
-function CoverField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-      {label}
-      <input
-        className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </label>
   );
 }

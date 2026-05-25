@@ -1,6 +1,10 @@
-import { Editor, Element, Node, Transforms } from "slate";
+import { Editor, Element, Node, Path, Transforms } from "slate";
 
-import { BLOCK_CYCLE } from "@/components/app/editor/screenplay/block-styles";
+import {
+  rememberTypeBeforeActionTab,
+  shouldOpenSelectorAfterType,
+} from "@/components/app/editor/screenplay/screenplay-keyboard";
+import { dispatchScreenplaySelectorOpen } from "@/components/app/editor/screenplay/screenplay-editor-events";
 import type { ScreenplayElementType } from "@/types/slate-screenplay";
 
 export function isScreenplayElement(
@@ -23,6 +27,7 @@ export function getActiveBlockType(editor: Editor): ScreenplayElementType {
 }
 
 export function setBlockType(editor: Editor, type: ScreenplayElementType) {
+  const current = getActiveBlockType(editor);
   Transforms.setNodes(
     editor,
     { type },
@@ -30,17 +35,55 @@ export function setBlockType(editor: Editor, type: ScreenplayElementType) {
       match: (n) => Element.isElement(n) && Editor.isBlock(editor, n),
     },
   );
+  if (type === "action" && current !== "action") {
+    rememberTypeBeforeActionTab(current);
+  }
+  const open = shouldOpenSelectorAfterType(type);
+  if (open) {
+    const entry = Editor.above(editor, {
+      match: (n) => Element.isElement(n) && Editor.isBlock(editor, n),
+    });
+    if (entry) {
+      setTimeout(() => dispatchScreenplaySelectorOpen(open, entry[1]), 50);
+    }
+  }
 }
 
+/** @deprecated Use production Tab maps via handleScreenplayTab in PlateScreenplayEditor. */
 export function cycleBlockType(editor: Editor) {
-  const current = getActiveBlockType(editor);
-  const idx = BLOCK_CYCLE.indexOf(current);
-  const next = BLOCK_CYCLE[(idx + 1) % BLOCK_CYCLE.length] ?? "action";
-  setBlockType(editor, next);
+  setBlockType(editor, "action");
+}
+
+export function insertBlockAfter(
+  editor: Editor,
+  type: ScreenplayElementType,
+  options?: { openSelector?: boolean },
+) {
+  const { selection } = editor;
+  if (!selection) return;
+
+  const [match] = Editor.nodes(editor, {
+    at: selection,
+    match: (n) => Element.isElement(n) && Editor.isBlock(editor, n),
+  });
+  if (!match) return;
+
+  const [, path] = match;
+  const nextPath = Path.next(path);
+  const block = { type, children: [{ text: "" }] };
+  Transforms.insertNodes(editor, block, { at: nextPath });
+  const point = Editor.start(editor, nextPath);
+  Transforms.select(editor, point);
+
+  if (options?.openSelector !== false) {
+    const open = shouldOpenSelectorAfterType(type);
+    if (open) {
+      setTimeout(() => dispatchScreenplaySelectorOpen(open, nextPath), 50);
+    }
+  }
 }
 
 export function insertBlock(editor: Editor, type: ScreenplayElementType) {
-  const block = { type, children: [{ text: "" }] };
-  Transforms.insertNodes(editor, block);
+  insertBlockAfter(editor, type);
   Transforms.move(editor);
 }

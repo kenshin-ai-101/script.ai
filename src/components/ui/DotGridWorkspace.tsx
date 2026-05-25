@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 
 import { ProximityDotGrid, type ProximityDotGridProps } from "@/components/ui/ProximityDotGrid";
 import {
@@ -34,10 +34,12 @@ export function DotGridWorkspace({
   scroll = true,
 }: DotGridWorkspaceProps) {
   const resolvedZoom = zoom ?? grid.zoom ?? 1;
+  const trackingRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className={className}>
+    <div ref={trackingRef} className={className}>
       <ProximityDotGrid
+        trackingRef={trackingRef}
         className="absolute inset-0 z-0"
         style={{ backgroundColor }}
         {...grid}

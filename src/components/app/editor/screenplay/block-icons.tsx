@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
+  Activity,
   ArrowRight,
   Captions,
   Clapperboard,
@@ -9,7 +10,6 @@ import {
   MessageSquareText,
   Parentheses,
   Pilcrow,
-  Text,
   User,
   Video,
 } from "lucide-react";
@@ -29,9 +29,10 @@ export const TOOLBAR_BLOCK_TYPES: ScreenplayElementType[] = [
   "subtitle",
 ];
 
+/** Toolbar + block-type icons — aligned with production FormatBar (Phosphor stroke set). */
 export const BLOCK_ICONS: Record<ScreenplayElementType, LucideIcon> = {
   scene_heading: Clapperboard,
-  action: Text,
+  action: Activity,
   character: User,
   parenthetical: Parentheses,
   dialogue: MessageSquare,

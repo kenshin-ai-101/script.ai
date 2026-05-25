@@ -7,8 +7,10 @@ import {
   type MouseEvent,
 } from "react";
 import { motion } from "framer-motion";
-import { PrismaticBurst } from "@/components/ui/prismatic/PrismaticBurst";
-import { LAPER_PRISMATIC_DEFAULTS } from "@/components/ui/prismatic/constants";
+import {
+  PrismaticEffect,
+  PRISMATIC_GLOW,
+} from "@/components/ui/prismatic/PrismaticEffect";
 
 type Variant =
   | "primary"
@@ -23,7 +25,7 @@ type Size = "small" | "medium" | "large";
 /** laper.ai `Fd` — hover glow mixes (from production LiquidGlassEffect / Button) */
 const GLOW: Record<string, string> = {
   primary: "color-mix(in srgb, var(--primary) 30%, transparent)",
-  prismatic: "color-mix(in srgb, var(--primary) 40%, transparent)",
+  prismatic: PRISMATIC_GLOW,
   foreground: "color-mix(in srgb, var(--background) 35%, transparent)",
 };
 
@@ -80,45 +82,6 @@ function HoverGlow({
         background: `radial-gradient(circle, ${glow}, transparent 70%)`,
       }}
     />
-  );
-}
-
-function PrismaticLayers({
-  loading,
-  hovered,
-}: {
-  loading?: boolean;
-  hovered: boolean;
-}) {
-  return (
-    <>
-      <span
-        aria-hidden
-        className="absolute inset-0 z-0 rounded-2xl"
-        style={{
-          background:
-            "linear-gradient(135deg, var(--primary) 0%, var(--tech-green-dark) 50%, var(--tech-green) 100%)",
-        }}
-      />
-      {!loading && (
-        <span
-          aria-hidden
-          className="absolute inset-0 z-[10] overflow-hidden rounded-2xl"
-          style={{
-            transform: "translateZ(0)",
-            backfaceVisibility: "hidden",
-            contain: "strict",
-            filter: "blur(6px)",
-          }}
-        >
-          <PrismaticBurst
-            {...LAPER_PRISMATIC_DEFAULTS}
-            performanceMode="high"
-          />
-        </span>
-      )}
-      <HoverGlow active={hovered} glow={GLOW.prismatic} />
-    </>
   );
 }
 
@@ -208,7 +171,11 @@ export function Button({
         </span>
       )}
       {isPrismatic && (
-        <PrismaticLayers loading={loading} hovered={hovered} />
+        <PrismaticEffect
+          isLoading={loading}
+          isHovered={hovered}
+          className="rounded-2xl"
+        />
       )}
       {hasHoverFx && !isPrismatic && (
         <HoverGlow active={hovered} glow={glowColor} />

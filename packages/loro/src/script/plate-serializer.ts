@@ -6,6 +6,8 @@ type PlateNode = {
   type?: string;
   children?: PlateNode[];
   text?: string;
+  key?: string;
+  value?: string;
   attributes?: Record<string, unknown>;
   attrs?: Record<string, unknown>;
 };
@@ -15,13 +17,28 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
     return { text: node.text };
   }
 
+  if (node.type === "mention") {
+    const key = String(node.key ?? node.attributes?.key ?? "");
+    const value = String(
+      node.value ?? node.attributes?.value ?? node.attributes?.name ?? "",
+    );
+    return {
+      type: "mention",
+      key,
+      value,
+      children: [{ text: "" }],
+    } as Descendant;
+  }
+
   const type = node.type ?? "paragraph";
   const rawChildren = node.children ?? [{ text: "" }];
   const children: Descendant[] = rawChildren.map((child) => {
     if (typeof child.text === "string") {
       return { text: child.text };
     }
-    // Some imports store a nested block instead of a text leaf.
+    if (child.type === "mention") {
+      return plateNodeToDescendant(child);
+    }
     if (child.type) {
       return { text: extractPlateText(child) };
     }
@@ -41,8 +58,21 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
       ? attrs.sceneId
       : undefined;
 
-  if (sceneId) {
-    return { type, sceneId, children } as Descendant;
+  const characterId =
+    type === "character" &&
+    attrs &&
+    typeof attrs === "object" &&
+    typeof attrs.characterId === "string"
+      ? attrs.characterId
+      : undefined;
+
+  if (sceneId || characterId) {
+    return {
+      type,
+      ...(sceneId ? { sceneId } : {}),
+      ...(characterId ? { characterId } : {}),
+      children,
+    } as Descendant;
   }
 
   return { type, children } as Descendant;
@@ -83,13 +113,33 @@ function descendantToPlate(node: Descendant): PlateNode {
     type: string;
     children: Descendant[];
     sceneId?: string;
+    characterId?: string;
+    key?: string;
+    value?: string;
   };
+
+  if (element.type === "mention") {
+    return {
+      type: "mention",
+      key: element.key,
+      value: element.value,
+      children: [{ text: "" }],
+    };
+  }
+
   const plate: PlateNode = {
     type: element.type,
     children: (element.children ?? [{ text: "" }]).map(descendantToPlate),
   };
+  const attributes: Record<string, unknown> = {};
   if (element.type === "scene_heading" && element.sceneId) {
-    plate.attributes = { sceneId: element.sceneId };
+    attributes.sceneId = element.sceneId;
+  }
+  if (element.type === "character" && element.characterId) {
+    attributes.characterId = element.characterId;
+  }
+  if (Object.keys(attributes).length > 0) {
+    plate.attributes = attributes;
   }
   return plate;
 }

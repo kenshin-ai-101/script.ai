@@ -1,26 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createEditor,
   Editor,
   Element,
+  Range,
   Transforms,
   type Descendant,
 } from "slate";
 import { withHistory } from "slate-history";
-import { Editable, ReactEditor, Slate, withReact } from "slate-react";
+import { Editable, ReactEditor, Slate, withReact, type RenderElementProps } from "slate-react";
 
 import { ScreenplayElement } from "@/components/app/editor/screenplay/ScreenplayElement";
 import { ScreenplayToolbar } from "@/components/app/editor/screenplay/ScreenplayToolbar";
 import {
-  cycleBlockType,
-  getActiveBlockType,
+  SCRIPT_FONT_FAMILY,
+  ScriptFormatProvider,
+} from "@/components/app/editor/screenplay/ScriptFormatContext";
+import { ScriptPaperTexture } from "@/components/app/editor/screenplay/ScriptPaperTexture";
+import { CharacterMentionMenu } from "@/components/app/editor/screenplay/CharacterMentionMenu";
+import {
   insertBlock,
+  insertBlockAfter,
   setBlockType,
 } from "@/components/app/editor/screenplay/block-utils";
-import { BLOCK_CYCLE } from "@/components/app/editor/screenplay/block-styles";
+import {
+  dispatchScreenplaySelectorOpen,
+} from "@/components/app/editor/screenplay/screenplay-editor-events";
+import {
+  SMART_BREAK_MAP,
+  VOID_BLOCK_RESERVED_KEYS,
+  VOID_BLOCK_TYPES,
+  VOID_BREAK_MAP,
+  getActiveBlockEntry,
+  isMentionTriggerAllowed,
+  resolveTabTarget,
+} from "@/components/app/editor/screenplay/screenplay-keyboard";
+import { ScreenplayMention } from "@/components/app/editor/screenplay/ScreenplayMention";
+import { useScriptPagination } from "@/hooks/use-script-pagination";
+import { useProjectScript } from "@/components/app/project/project-script-context";
+import type { PaginationMode, ScriptFormat } from "@/lib/project-script-ui";
 import { useDictionary } from "@/i18n/dictionary-context";
+import type { ScreenplayElementType } from "@/types/slate-screenplay";
+
 type PlateScreenplayEditorProps = {
   editorKey?: string;
   initialValue: Descendant[];
@@ -30,40 +53,85 @@ type PlateScreenplayEditorProps = {
   shortcutsHint?: string;
   /** Slate node index of scene heading to scroll into view (production scene list). */
   scrollToNodeIndex?: number | null;
-  scriptFormat?: "hollywood" | "asian";
+  scriptFormat?: ScriptFormat;
+  paginationMode?: PaginationMode;
 };
 
 function withScreenplayBlocks(editor: ReturnType<typeof withReact>) {
-  const { insertBreak } = editor;
+  const { insertBreak, isInline, isVoid } = editor;
+
+  editor.isInline = (element) => {
+    return (
+      (Element.isElement(element) && element.type === "mention") ||
+      isInline(element)
+    );
+  };
+
+  editor.isVoid = (element) => {
+    return (
+      (Element.isElement(element) &&
+        VOID_BLOCK_TYPES.has(element.type as ScreenplayElementType)) ||
+      isVoid(element)
+    );
+  };
 
   editor.insertBreak = () => {
-    const type = getActiveBlockType(editor);
-    if (type === "character") {
-      insertBlock(editor, "dialogue");
+    const entry = getActiveBlockEntry(editor);
+    if (!entry) {
+      insertBreak();
       return;
     }
-    if (type === "scene_heading") {
-      insertBlock(editor, "action");
+
+    const { type } = entry;
+
+    if (VOID_BLOCK_TYPES.has(type)) {
+      const nextType = VOID_BREAK_MAP[type];
+      if (nextType) {
+        insertBlockAfter(editor, nextType);
+      } else {
+        insertBreak();
+      }
       return;
     }
+
+    const nextType = SMART_BREAK_MAP[type];
+    if (nextType) {
+      insertBlockAfter(editor, nextType);
+      return;
+    }
+
     insertBreak();
   };
 
   return editor;
 }
 
+const EDITOR_SURFACE_CLASS =
+  "relative z-10 min-h-full pb-[40em] pl-16 pr-12 md:pl-24 md:pr-20 lg:pl-32 lg:pr-28 caret-primary selection:bg-primary/30 outline-none [&>*:first-child]:mt-8";
+
 export function PlateScreenplayEditor({
   editorKey,
   initialValue,
   onChange,
   placeholder,
-  formatLabel,
   shortcutsHint,
   scrollToNodeIndex = null,
   scriptFormat = "hollywood",
+  paginationMode = "page",
 }: PlateScreenplayEditorProps) {
   const { dict } = useDictionary();
+  const { projectDoc } = useProjectScript();
   const blockLabels = dict.app.editor.blocks;
+  const pageShellRef = useRef<HTMLDivElement>(null);
+  const characters = useMemo(
+    () => projectDoc?.listCharacters() ?? [],
+    [projectDoc],
+  );
+
+  const [mentionMenu, setMentionMenu] = useState<{
+    open: boolean;
+    path: number[] | null;
+  }>({ open: false, path: null });
 
   const editor = useMemo(
     () => withScreenplayBlocks(withHistory(withReact(createEditor()))),
@@ -72,9 +140,8 @@ export function PlateScreenplayEditor({
   );
 
   const [value, setValue] = useState<Descendant[]>(initialValue);
+  const { scheduleCalculation } = useScriptPagination(pageShellRef, paginationMode);
 
-  // Only apply remote/collab snapshots when the editor remounts — not on every
-  // local savePlate() reference update, which would fight Slate and flicker types.
   useEffect(() => {
     setValue(initialValue);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initialValue is tied to editorKey remount
@@ -84,15 +151,22 @@ export function PlateScreenplayEditor({
     (next: Descendant[]) => {
       setValue(next);
       onChange({ nodes: next });
+      scheduleCalculation();
     },
-    [onChange],
+    [onChange, scheduleCalculation],
   );
 
   const renderElement = useCallback(
-    (props: Parameters<typeof ScreenplayElement>[0]) => (
-      <ScreenplayElement {...props} />
-    ),
-    [],
+    (props: RenderElementProps) => {
+      if (
+        Element.isElement(props.element) &&
+        props.element.type === "mention"
+      ) {
+        return <ScreenplayMention {...props} />;
+      }
+      return <ScreenplayElement {...props} characters={characters} />;
+    },
+    [characters],
   );
 
   useEffect(() => {
@@ -110,61 +184,133 @@ export function PlateScreenplayEditor({
     }
   }, [editor, scrollToNodeIndex]);
 
-  const onKeyDown = useCallback(
+  useEffect(() => {
+    scheduleCalculation();
+  }, [paginationMode, editorKey, scheduleCalculation]);
+
+  const handleTab = useCallback(
     (event: React.KeyboardEvent) => {
-      if (event.key === "Tab") {
-        event.preventDefault();
-        if (event.shiftKey) {
-          const type = getActiveBlockType(editor);
-          const idx = BLOCK_CYCLE.indexOf(type);
-          const prev =
-            BLOCK_CYCLE[(idx - 1 + BLOCK_CYCLE.length) % BLOCK_CYCLE.length] ??
-            "action";
-          setBlockType(editor, prev);
-        } else {
-          cycleBlockType(editor);
-        }
+      event.preventDefault();
+      const entry = getActiveBlockEntry(editor);
+      if (!entry) return;
+
+      const target = resolveTabTarget(
+        entry.type,
+        event.shiftKey,
+        editor,
+        entry.path,
+      );
+
+      if (entry.type === "action" && target === null) {
+        insertBlockAfter(editor, "action", { openSelector: false });
         return;
       }
 
-      if (event.key === "Enter" && event.metaKey) {
-        event.preventDefault();
-        insertBlock(editor, "scene_heading");
-        return;
+      if (target) {
+        setBlockType(editor, target);
       }
     },
     [editor],
   );
 
-  const editorTypography =
-    scriptFormat === "asian"
-      ? "min-h-[52vh] font-screenplay text-[11pt] leading-[1.5] outline-none"
-      : "min-h-[52vh] font-screenplay text-[12pt] leading-[1.35] outline-none";
+  const onKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.key === "Tab") {
+        handleTab(event);
+        return;
+      }
+
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        insertBlock(editor, "scene_heading");
+        return;
+      }
+
+      const entry = getActiveBlockEntry(editor);
+      if (!entry) return;
+
+      if (
+        VOID_BLOCK_TYPES.has(entry.type) &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.shiftKey &&
+        !VOID_BLOCK_RESERVED_KEYS.has(event.key) &&
+        event.key.length === 1
+      ) {
+        event.preventDefault();
+        if (entry.type === "character") {
+          dispatchScreenplaySelectorOpen("character", entry.path);
+        } else if (entry.type === "scene_heading") {
+          dispatchScreenplaySelectorOpen("scene_heading", entry.path);
+        } else if (entry.type === "transition") {
+          dispatchScreenplaySelectorOpen("transition", entry.path);
+        }
+        return;
+      }
+
+      if (event.key === "@" && !event.metaKey && !event.ctrlKey) {
+        const { selection } = editor;
+        if (!selection || !Range.isCollapsed(selection)) return;
+        const before = Editor.before(editor, selection, { unit: "character", distance: 32 });
+        const beforeText = before
+          ? Editor.string(editor, { anchor: before, focus: selection.anchor })
+          : "";
+        if (isMentionTriggerAllowed(beforeText)) {
+          setMentionMenu({ open: true, path: [...entry.path] });
+        }
+      }
+
+      if (event.key === "Escape" && mentionMenu.open) {
+        event.preventDefault();
+        setMentionMenu({ open: false, path: null });
+      }
+    },
+    [editor, handleTab, mentionMenu.open],
+  );
+
+  const isSpeed = paginationMode === "speed";
+  const pageShellClass = [
+    "relative min-h-[66rem] py-8 md:py-10 lg:py-12",
+    isSpeed ? "bg-background" : "shadow-lg bg-muted",
+  ].join(" ");
 
   return (
-    <div key={editorKey} className="relative flex min-h-[60vh] flex-col">
-      <div className="min-h-0 flex-1 pt-48">
+    <ScriptFormatProvider value={scriptFormat}>
+      <div key={editorKey} className="relative flex min-h-[52vh] flex-col">
         <Slate editor={editor} initialValue={value} onChange={handleChange}>
           <ScreenplayToolbar
             blockLabels={blockLabels}
             shortcutsHint={shortcutsHint}
           />
-          <Editable
-            className={editorTypography}
-            placeholder={placeholder}
-            renderElement={renderElement}
-            spellCheck
-            onKeyDown={onKeyDown}
-            onFocus={() => {
-              try {
-                ReactEditor.focus(editor);
-              } catch {
-                /* ignore */
-              }
-            }}
-          />
+          <div ref={pageShellRef} className={pageShellClass}>
+            {!isSpeed ? <ScriptPaperTexture /> : null}
+            <div className="relative">
+              <Editable
+                className={EDITOR_SURFACE_CLASS}
+                style={{ fontFamily: SCRIPT_FONT_FAMILY }}
+                placeholder={placeholder}
+                renderElement={renderElement}
+                spellCheck
+                onKeyDown={onKeyDown}
+                onFocus={() => {
+                  try {
+                    ReactEditor.focus(editor);
+                  } catch {
+                    /* ignore */
+                  }
+                }}
+              />
+              <CharacterMentionMenu
+                characters={characters}
+                open={mentionMenu.open}
+                anchorPath={mentionMenu.path}
+                onClose={() => setMentionMenu({ open: false, path: null })}
+              />
+            </div>
+          </div>
         </Slate>
       </div>
-    </div>
+    </ScriptFormatProvider>
   );
 }

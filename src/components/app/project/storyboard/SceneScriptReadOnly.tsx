@@ -1,10 +1,15 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { createEditor, type Descendant } from "slate";
-import { Editable, Slate, withReact } from "slate-react";
+import { createEditor, Element, type Descendant } from "slate";
+import { Editable, Slate, withReact, type RenderElementProps } from "slate-react";
 
 import { ScreenplayElement } from "@/components/app/editor/screenplay/ScreenplayElement";
+import { ScreenplayMention } from "@/components/app/editor/screenplay/ScreenplayMention";
+import {
+  SCRIPT_FONT_FAMILY,
+  ScriptFormatProvider,
+} from "@/components/app/editor/screenplay/ScriptFormatContext";
 import type { ScriptFormat } from "@/lib/project-script-ui";
 
 type SceneScriptReadOnlyProps = {
@@ -13,6 +18,9 @@ type SceneScriptReadOnlyProps = {
 };
 
 const EMPTY_NODE: Descendant[] = [{ type: "action", children: [{ text: "" }] }];
+
+const READONLY_SURFACE_CLASS =
+  "relative z-10 min-h-full pb-16 pl-16 pr-12 md:pl-24 md:pr-20 lg:pl-32 lg:pr-28 outline-none [&>*:first-child]:mt-8 [&_button]:pointer-events-none [&_button]:cursor-default";
 
 /** Read-only screenplay page — matches production ScriptReadOnlyModal typography. */
 export function SceneScriptReadOnly({
@@ -26,27 +34,30 @@ export function SceneScriptReadOnly({
   );
   const editor = useMemo(() => withReact(createEditor()), [slateKey]);
 
-  const renderElement = useCallback(
-    (props: Parameters<typeof ScreenplayElement>[0]) => (
-      <ScreenplayElement {...props} />
-    ),
-    [],
-  );
-
-  const typography =
-    scriptFormat === "asian"
-      ? "relative z-10 min-h-full pb-16 pl-16 pr-12 font-screenplay text-[11pt] leading-[1.5] outline-none md:pl-24 md:pr-20 lg:pl-32 lg:pr-28 [&>*:first-child]:mt-8 [&_button]:pointer-events-none [&_button]:cursor-default"
-      : "relative z-10 min-h-full pb-16 pl-16 pr-12 font-screenplay text-[12pt] leading-[1.35] outline-none md:pl-24 md:pr-20 lg:pl-32 lg:pr-28 [&>*:first-child]:mt-8 [&_button]:pointer-events-none [&_button]:cursor-default";
+  const renderElement = useCallback((props: RenderElementProps) => {
+    if (Element.isElement(props.element) && props.element.type === "mention") {
+      return <ScreenplayMention {...props} />;
+    }
+    return <ScreenplayElement {...props} />;
+  }, []);
 
   return (
-    <Slate key={slateKey} editor={editor} initialValue={value} onChange={() => undefined}>
-      <Editable
-        className={typography}
-        readOnly
-        renderElement={renderElement}
-        spellCheck={false}
-      />
-    </Slate>
+    <ScriptFormatProvider value={scriptFormat}>
+      <Slate
+        key={slateKey}
+        editor={editor}
+        initialValue={value}
+        onChange={() => undefined}
+      >
+        <Editable
+          className={READONLY_SURFACE_CLASS}
+          style={{ fontFamily: SCRIPT_FONT_FAMILY }}
+          readOnly
+          renderElement={renderElement}
+          spellCheck={false}
+        />
+      </Slate>
+    </ScriptFormatProvider>
   );
 }
 

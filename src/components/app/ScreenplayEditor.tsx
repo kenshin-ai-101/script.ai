@@ -7,6 +7,7 @@ import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolba
 import { WritingStatsModal } from "@/components/app/project/WritingStatsModal";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { ScriptEditorCanvas } from "@/components/app/project/ScriptEditorCanvas";
+import { ScriptEditorFooter } from "@/components/app/project/ScriptEditorFooter";
 import { ScriptCoverView } from "@/components/app/project/ScriptCoverView";
 import { ScriptViewModeToggle } from "@/components/app/project/ScriptViewModeToggle";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -30,9 +31,12 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     episodeId,
     viewMode,
     setViewMode,
+    paginationMode,
     scriptFormat,
     selectedSceneNodeIndex,
     selectedSceneId,
+    syncStatus,
+    syncReady,
   } = useProjectScript();
 
   const scriptMetrics = useMemo(() => {
@@ -104,7 +108,18 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
       {viewMode === "cover" ? (
         <ScriptCoverView title={title} />
       ) : (
-        <ScriptEditorCanvas>
+        <ScriptEditorCanvas
+          footer={
+            scriptMetrics ? (
+              <ScriptEditorFooter
+                page={scriptMetrics.activePage}
+                scene={scriptMetrics.activeSceneNumber}
+                syncStatus={syncStatus}
+                syncReady={syncReady}
+              />
+            ) : null
+          }
+        >
           <PlateScreenplayEditor
             key={`${projectId}-${remoteApplyRevision}`}
             editorKey={`${projectId}-${remoteApplyRevision}`}
@@ -112,6 +127,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
             placeholder={dict.app.editorPlaceholder}
             shortcutsHint={dict.app.editor.shortcuts}
             scriptFormat={scriptFormat}
+            paginationMode={paginationMode}
             scrollToNodeIndex={selectedSceneNodeIndex}
             onChange={({ nodes }) => handleChange(nodes)}
           />

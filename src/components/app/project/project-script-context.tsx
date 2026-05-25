@@ -64,7 +64,7 @@ export function ProjectScriptProvider({
   const [viewMode, setViewModeState] = useState<ScriptViewMode>("script");
   const [scriptFormat, setScriptFormatState] = useState<ScriptFormat>("hollywood");
   const [paginationMode, setPaginationModeState] =
-    useState<PaginationMode>("normal");
+    useState<PaginationMode>("page");
   const [selectedSceneNodeIndex, setSelectedSceneNodeIndex] = useState<
     number | null
   >(null);
