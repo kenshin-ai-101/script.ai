@@ -1,17 +1,13 @@
 import type { LoroShot } from "@/lib/laper-loro";
 
-/** Production shot card id, e.g. 01-02 (scene index + shot index). */
+/** Production shot card id, e.g. 01-02 (scene column index + shot index). */
 export function formatStoryboardShotId(
   sceneIndex: number,
   shotIndex: number,
-  shot?: LoroShot,
 ): string {
   const scenePart = String(sceneIndex + 1).padStart(2, "0");
   const shotPart = String(shotIndex + 1).padStart(2, "0");
-  const computed = `${scenePart}-${shotPart}`;
-  const custom = shot?.shotNumber?.trim();
-  if (custom && /^\d{2}-\d{2}$/.test(custom)) return custom;
-  return computed;
+  return `${scenePart}-${shotPart}`;
 }
 
 /** Default shot number when creating a shot in a scene. */

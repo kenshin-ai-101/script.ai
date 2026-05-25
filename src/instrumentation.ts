@@ -1,5 +1,6 @@
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") {
+  // Only skip Edge; at startup NEXT_RUNTIME is often unset on Node workers.
+  if (process.env.NEXT_RUNTIME === "edge") {
     return;
   }
 

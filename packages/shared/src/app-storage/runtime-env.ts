@@ -1,6 +1,7 @@
 export type LaperPublicEnv = {
   loroSyncUrl: string | null;
   laperApiUrl: string | null;
+  laperChatUrl: string | null;
   appStorageMode: string | null;
 };
 
@@ -21,6 +22,7 @@ export function readRuntimePublicEnv(
   name:
     | "NEXT_PUBLIC_LORO_SYNC_URL"
     | "NEXT_PUBLIC_LAPER_API_URL"
+    | "NEXT_PUBLIC_LAPER_CHAT_URL"
     | "NEXT_PUBLIC_APP_STORAGE_MODE",
 ): string | null {
   if (typeof window === "undefined") {
@@ -34,7 +36,9 @@ export function readRuntimePublicEnv(
         ? runtime.loroSyncUrl
         : name === "NEXT_PUBLIC_LAPER_API_URL"
           ? runtime.laperApiUrl
-          : runtime.appStorageMode;
+          : name === "NEXT_PUBLIC_LAPER_CHAT_URL"
+            ? runtime.laperChatUrl
+            : runtime.appStorageMode;
     if (fromRuntime?.trim()) {
       return fromRuntime.trim();
     }

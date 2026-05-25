@@ -52,11 +52,26 @@ export class LaperApiClient {
     }
 
     const url = `${apiBaseUrl()}/api/v1/${endpoint.replace(/^\//, "")}`;
-    const res = await fetch(url, {
-      ...rest,
-      headers,
-      body: json !== undefined ? JSON.stringify(json) : rest.body,
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        ...rest,
+        headers,
+        body: json !== undefined ? JSON.stringify(json) : rest.body,
+      });
+    } catch (err) {
+      if (
+        err instanceof TypeError &&
+        /failed to fetch|networkerror|load failed/i.test(err.message)
+      ) {
+        throw new LaperApiError(
+          `Cannot reach Laper API at ${apiBaseUrl()}. Is "npm run dev" running on that host?`,
+          0,
+          0,
+        );
+      }
+      throw err;
+    }
 
     let body: ApiEnvelope<T> | null = null;
     try {

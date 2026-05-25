@@ -9,15 +9,14 @@ import {
 import type { SceneBoardItem } from "@/components/app/project/scenes/use-scene-board-data";
 import type { LoroShot } from "@/lib/laper-loro";
 
-const boardBg = {
-  backgroundColor: "#f4f6f5",
-} as const;
+const COLUMN_GAP = 16;
 
 type StoryboardBoardProps = {
   items: SceneBoardItem[];
   shotsBySceneId: Map<string, LoroShot[]>;
   selectedSceneId: string | null;
   selectedShotId: string | null;
+  addingSceneId?: string | null;
   labels: {
     autoStoryboard: string;
     addShot: string;
@@ -36,6 +35,7 @@ export function StoryboardBoard({
   shotsBySceneId,
   selectedSceneId,
   selectedShotId,
+  addingSceneId,
   labels,
   onSelectScene,
   onSelectShot,
@@ -58,16 +58,15 @@ export function StoryboardBoard({
   }, [selectedSceneId]);
 
   const trackWidth =
-    items.length * (STORYBOARD_COLUMN_WIDTH + 12) + 24;
+    items.length * (STORYBOARD_COLUMN_WIDTH + COLUMN_GAP) + COLUMN_GAP * 2;
 
   return (
     <div
       ref={scrollRef}
-      className="min-h-0 flex-1 overflow-auto"
-      style={boardBg}
+      className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden"
     >
       <div
-        className="flex min-h-full items-stretch gap-3 p-4"
+        className="flex h-full min-w-max gap-4 p-4"
         style={{ minWidth: trackWidth }}
       >
         {items.map((item) => {
@@ -83,6 +82,7 @@ export function StoryboardBoard({
               shots={sceneShots}
               selectedSceneId={selectedSceneId}
               selectedShotId={selectedShotId}
+              isAddingShot={addingSceneId === item.scene.id}
               labels={labels}
               onSelectScene={() =>
                 onSelectScene(item.scene.id, sceneNodeIndex(item.scene.id))

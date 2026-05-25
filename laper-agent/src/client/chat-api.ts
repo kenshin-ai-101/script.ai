@@ -1,4 +1,4 @@
-import { getLaperChatApiUrl } from "../config";
+import { getLaperChatApiUrl, getLaperChatBaseUrl, isLocalLaperChatUrl } from "../config";
 import {
   chatApiEnvelopeSchema,
   chatMessageSchema,
@@ -23,6 +23,22 @@ export class ChatApiError extends Error {
   }
 }
 
+function isNetworkFetchError(err: unknown): boolean {
+  if (!(err instanceof TypeError)) return false;
+  return /failed to fetch|networkerror|load failed/i.test(err.message);
+}
+
+function chatNetworkErrorMessage(): string {
+  const base = getLaperChatBaseUrl();
+  if (isLocalLaperChatUrl(base)) {
+    return (
+      `Cannot reach the screenwriting agent at ${base}. ` +
+      "Start it in another terminal: npm run dev:chat"
+    );
+  }
+  return `Cannot reach the screenwriting agent at ${base}. Check your network or VPN.`;
+}
+
 async function chatFetch<T>(
   path: string,
   init: RequestInit,
@@ -33,14 +49,22 @@ async function chatFetch<T>(
     throw new ChatApiError("Not signed in — refresh and try again.", 401, "unauthorized");
   }
 
-  const res = await fetch(getLaperChatApiUrl(path), {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...(init.headers ?? {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(getLaperChatApiUrl(path), {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(init.headers ?? {}),
+      },
+    });
+  } catch (err) {
+    if (isNetworkFetchError(err)) {
+      throw new ChatApiError(chatNetworkErrorMessage(), 0, "network_error");
+    }
+    throw err;
+  }
 
   let body: unknown = null;
   try {
@@ -140,9 +164,15 @@ export async function fetchChatUsage(): Promise<ChatUsage | null> {
   const token = await getChatAccessToken();
   if (!token) return null;
 
-  const res = await fetch(getLaperChatApiUrl("/v1/usage/me"), {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  let res: Response;
+  try {
+    res = await fetch(getLaperChatApiUrl("/v1/usage/me"), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (err) {
+    if (isNetworkFetchError(err)) return null;
+    throw err;
+  }
 
   let body: unknown = null;
   try {
@@ -162,6 +192,13 @@ export function createAuthenticatedChatFetch(): typeof fetch {
     const token = await getChatAccessToken();
     const headers = new Headers(init?.headers);
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    return fetch(input, { ...init, headers });
+    try {
+      return await fetch(input, { ...init, headers });
+    } catch (err) {
+      if (isNetworkFetchError(err)) {
+        throw new ChatApiError(chatNetworkErrorMessage(), 0, "network_error");
+      }
+      throw err;
+    }
   };
 }

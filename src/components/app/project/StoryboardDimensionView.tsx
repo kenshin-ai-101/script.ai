@@ -21,7 +21,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import type { LoroShot } from "@/lib/laper-loro";
 import { localePath } from "@/lib/paths";
 import { projectScriptPath } from "@/lib/project-routes";
-import { extractSceneScriptText } from "@/lib/scene-script-text";
+import { extractSceneScriptNodes } from "@/lib/scene-script-text";
 import { sceneStoryboardColumnTitle } from "@/lib/scene-board-labels";
 import { replaceSceneSelectedInUrl } from "@/lib/scene-selected-url";
 
@@ -48,14 +48,23 @@ export function StoryboardDimensionView() {
   const { dict } = useDictionary();
   const sb = dict.app.project.storyboard;
   const board = sb.board;
+  const studio = sb.studio;
   const modals = dict.app.modals;
+  const sketchPadLabels = dict.common.ui.sketchPad;
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [viewMode, setViewMode] = useState<StoryboardViewMode>("board");
   const [editingShotId, setEditingShotId] = useState<string | null>(null);
+  const [addingSceneId, setAddingSceneId] = useState<string | null>(null);
+  /** Bumps on in-memory storyboard writes so the board updates before persist(). */
+  const [boardRevision, setBoardRevision] = useState(0);
   const [sceneScriptSceneId, setSceneScriptSceneId] = useState<string | null>(
     null,
   );
+
+  const touchBoard = useCallback(() => {
+    setBoardRevision((revision) => revision + 1);
+  }, []);
 
   const {
     projectDoc,
@@ -64,22 +73,26 @@ export function StoryboardDimensionView() {
     selectedShotId,
     selectScene,
     selectShot,
-    deleteShot,
     persist,
     plateValue,
+    docRevision,
+    scriptFormat,
   } = useProjectScript();
 
   const { scenes, items } = useSceneBoardData({
     projectDoc,
     episodeId,
     plateValue,
+    docRevision,
     timeLabels: dict.app.project.scenes.timeOfDay,
   });
 
   const shots = useMemo(() => {
     if (!projectDoc) return [];
+    void docRevision;
+    void boardRevision;
     return projectDoc.listShots(episodeId);
-  }, [projectDoc, episodeId, plateValue]);
+  }, [projectDoc, episodeId, docRevision, boardRevision]);
 
   const shotsBySceneId = useMemo(() => {
     const map = new Map<string, LoroShot[]>();
@@ -100,28 +113,53 @@ export function StoryboardDimensionView() {
     return map;
   }, [items]);
 
-  const tableRows = useMemo(() => {
-    const rows: {
-      shot: LoroShot;
-      item: (typeof items)[number];
-      shotIndex: number;
-    }[] = [];
-    for (const item of items) {
-      const sceneShots = shotsBySceneId.get(item.scene.id) ?? [];
-      sceneShots.forEach((shot, shotIndex) => {
-        rows.push({ shot, item, shotIndex });
+  const renumberSceneShots = useCallback(
+    (sceneId: string, sceneIndex: number, ordered: LoroShot[]) => {
+      if (!projectDoc) return;
+      ordered.forEach((entry, index) => {
+        const scenePart = String(sceneIndex + 1).padStart(2, "0");
+        const shotPart = String(index + 1).padStart(2, "0");
+        projectDoc.upsertShot(episodeId, {
+          ...entry,
+          order: index,
+          shotNumber: `${scenePart}-${shotPart}`,
+        });
       });
-    }
-    return rows;
+    },
+    [projectDoc, episodeId],
+  );
+
+  const tableSections = useMemo(() => {
+    return items.map((item) => ({
+      item,
+      shots: shotsBySceneId.get(item.scene.id) ?? [],
+    }));
   }, [items, shotsBySceneId]);
 
   const editingContext = useMemo(() => {
     if (!editingShotId) return null;
-    for (const row of tableRows) {
-      if (row.shot.id === editingShotId) return row;
-    }
-    return null;
-  }, [editingShotId, tableRows]);
+    const shot = shots.find((entry) => entry.id === editingShotId);
+    if (!shot) return null;
+    const item = itemBySceneId.get(shot.sceneId);
+    if (!item) return null;
+    const sceneShots = shotsBySceneId.get(shot.sceneId) ?? [];
+    const shotIndex = sceneShots.findIndex((entry) => entry.id === editingShotId);
+    return {
+      shot,
+      item,
+      shotIndex: shotIndex >= 0 ? shotIndex : 0,
+    };
+  }, [editingShotId, shots, itemBySceneId, shotsBySceneId]);
+
+  const editingSceneShots = useMemo(() => {
+    if (!editingContext) return [];
+    return shotsBySceneId.get(editingContext.shot.sceneId) ?? [];
+  }, [editingContext, shotsBySceneId]);
+
+  const editingNavIndex = useMemo(() => {
+    if (!editingShotId) return -1;
+    return editingSceneShots.findIndex((s) => s.id === editingShotId);
+  }, [editingShotId, editingSceneShots]);
 
   const sceneScriptContext = useMemo(() => {
     if (!sceneScriptSceneId) return null;
@@ -130,7 +168,7 @@ export function StoryboardDimensionView() {
     return {
       item,
       title: sceneStoryboardColumnTitle(item.scene, item.index),
-      text: extractSceneScriptText(plateValue, sceneScriptSceneId),
+      nodes: extractSceneScriptNodes(plateValue, sceneScriptSceneId),
     };
   }, [sceneScriptSceneId, itemBySceneId, plateValue]);
 
@@ -167,16 +205,37 @@ export function StoryboardDimensionView() {
 
   const addShotForScene = useCallback(
     async (sceneId: string) => {
-      if (!projectDoc) return;
+      if (!projectDoc || addingSceneId) return;
+      const item = itemBySceneId.get(sceneId);
+      if (!item) return;
+
+      setAddingSceneId(sceneId);
       try {
-        const shot = projectDoc.addShot(episodeId, { sceneId });
-        handleOpenShot(sceneId, shot.id);
+        const newShot = projectDoc.addShot(episodeId, { sceneId });
+        const sceneShots = projectDoc
+          .listShots(episodeId)
+          .filter((entry) => entry.sceneId === sceneId)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        renumberSceneShots(sceneId, item.index, sceneShots);
+        touchBoard();
+        handleOpenShot(sceneId, newShot.id);
         await persist();
       } catch {
         /* no scene */
+      } finally {
+        setAddingSceneId(null);
       }
     },
-    [projectDoc, episodeId, persist, handleOpenShot],
+    [
+      projectDoc,
+      episodeId,
+      addingSceneId,
+      itemBySceneId,
+      renumberSceneShots,
+      touchBoard,
+      handleOpenShot,
+      persist,
+    ],
   );
 
   const handleViewSceneScript = useCallback(
@@ -207,34 +266,73 @@ export function StoryboardDimensionView() {
     episodeId,
   ]);
 
-  const handleSaveShot = useCallback(
-    async (values: ShotFormValues) => {
+  const handlePatchShot = useCallback(
+    async (values: Partial<ShotFormValues>) => {
       if (!projectDoc || !editingContext) return;
       const { shot } = editingContext;
       const duration = values.duration
         ? Number.parseFloat(values.duration)
-        : undefined;
+        : shot.duration;
       projectDoc.upsertShot(episodeId, {
         ...shot,
-        size: values.size || undefined,
-        angle: values.angle || undefined,
-        movement: values.movement || undefined,
-        lens: values.lens || undefined,
-        duration: Number.isFinite(duration) ? duration : undefined,
-        description: values.description || undefined,
-        storyboardImage: values.storyboardImage || undefined,
+        ...(values.size !== undefined ? { size: values.size || undefined } : {}),
+        ...(values.angle !== undefined ? { angle: values.angle || undefined } : {}),
+        ...(values.movement !== undefined
+          ? { movement: values.movement || undefined }
+          : {}),
+        ...(values.lens !== undefined ? { lens: values.lens || undefined } : {}),
+        ...(values.duration !== undefined
+          ? {
+              duration: Number.isFinite(duration) ? duration : undefined,
+            }
+          : {}),
+        ...(values.description !== undefined
+          ? { description: values.description || undefined }
+          : {}),
+        ...(values.storyboardImage !== undefined
+          ? { storyboardImage: values.storyboardImage || undefined }
+          : {}),
+        ...(values.sketchPathsJson !== undefined
+          ? { sketchPathsJson: values.sketchPathsJson || undefined }
+          : {}),
       });
       await persist();
-      setEditingShotId(null);
     },
     [projectDoc, episodeId, editingContext, persist],
   );
 
-  const handleDeleteShot = useCallback(async () => {
-    if (!editingShotId) return;
-    await deleteShot(editingShotId);
-    setEditingShotId(null);
-  }, [editingShotId, deleteShot]);
+  const insertShotRelative = useCallback(
+    async (before: boolean) => {
+      if (!projectDoc || !editingContext) return;
+      const { shot, item } = editingContext;
+      const sceneId = shot.sceneId;
+      const sceneShots = [...(shotsBySceneId.get(sceneId) ?? [])].sort(
+        (a, b) => (a.order ?? 0) - (b.order ?? 0),
+      );
+      const idx = sceneShots.findIndex((entry) => entry.id === shot.id);
+      if (idx < 0) return;
+      const insertAt = before ? idx : idx + 1;
+
+      const newShot = projectDoc.addShot(episodeId, { sceneId });
+      const withoutNew = sceneShots.filter((entry) => entry.id !== newShot.id);
+      const reordered = [...withoutNew];
+      reordered.splice(insertAt, 0, newShot);
+      renumberSceneShots(sceneId, item.index, reordered);
+      touchBoard();
+      await persist();
+      handleOpenShot(sceneId, newShot.id);
+    },
+    [
+      projectDoc,
+      editingContext,
+      shotsBySceneId,
+      episodeId,
+      renumberSceneShots,
+      touchBoard,
+      persist,
+      handleOpenShot,
+    ],
+  );
 
   const viewOptions = [
     { value: "board" as const, label: board.viewBoard },
@@ -290,6 +388,7 @@ export function StoryboardDimensionView() {
           shotsBySceneId={shotsBySceneId}
           selectedSceneId={selectedSceneId}
           selectedShotId={selectedShotId}
+          addingSceneId={addingSceneId}
           labels={{
             autoStoryboard: board.autoStoryboard,
             addShot: sb.add,
@@ -306,17 +405,27 @@ export function StoryboardDimensionView() {
         />
       ) : (
         <StoryboardShotTable
-          rows={tableRows}
+          sections={tableSections}
           selectedShotId={selectedShotId}
           columns={{
-            shotId: board.colShotId,
-            scene: board.colScene,
-            summary: board.colSummary,
+            thumbnail: board.colSummary,
+            shotNumber: board.colShotId,
             size: sb.size,
+            angle: sb.angle,
             movement: sb.movement,
+            lens: sb.lens,
             duration: sb.duration,
+            description: sb.description,
+            display: board.displayOptions,
+          }}
+          labels={{
+            emptyScene: sb.empty,
+            durationUnit: board.durationUnit,
+            expandScene: board.expandScene,
+            collapseScene: board.collapseScene,
           }}
           shotSizeLabels={sb.shotSize}
+          shotAngleLabels={sb.shotAngle}
           shotMovementLabels={sb.shotMovement}
           onSelectShot={handleOpenShot}
           sceneNodeIndex={(id) => sceneNodeIndex(plateValue, id)}
@@ -326,9 +435,11 @@ export function StoryboardDimensionView() {
       {sceneScriptContext ? (
         <SceneScriptSheet
           sceneTitle={sceneScriptContext.title}
-          scriptText={sceneScriptContext.text}
+          scriptNodes={sceneScriptContext.nodes}
+          scriptFormat={scriptFormat}
           labels={{
             title: board.sceneScriptTitle,
+            description: board.sceneScriptDescription,
             close: modals.close,
             empty: board.sceneScriptEmpty,
             openInScript: board.openInScript,
@@ -343,25 +454,55 @@ export function StoryboardDimensionView() {
           shot={editingContext.shot}
           sceneIndex={editingContext.item.index}
           shotIndex={editingContext.shotIndex}
+          sceneSlug={sceneStoryboardColumnTitle(
+            editingContext.item.scene,
+            editingContext.item.index,
+          )}
+          sceneShots={editingSceneShots}
           labels={{
-            title: board.shotSettingsTitle,
             close: modals.close,
-            shotNumber: sb.shotNumber,
+            untitledScene: studio.untitledScene,
+            prevShot: studio.prevShot,
+            nextShot: studio.nextShot,
+            sketchBoard: studio.sketchBoard,
+            technical: studio.technical,
+            generateStoryboard: studio.generateStoryboard,
+            scriptSnippet: studio.scriptSnippet,
+            shotParams: studio.shotParams,
+            insertBefore: studio.insertBefore,
+            insertAfter: studio.insertAfter,
+            promptPlaceholder: studio.promptPlaceholder,
             size: sb.size,
             angle: sb.angle,
             movement: sb.movement,
             lens: sb.lens,
-            duration: sb.duration,
-            description: sb.description,
-            imageUrl: sb.imageUrl,
-            save: board.saveShot,
-            delete: sb.delete,
             shotSize: sb.shotSize,
+            shotAngle: sb.shotAngle,
             shotMovement: sb.shotMovement,
+            sketchPad: sketchPadLabels,
           }}
           onClose={() => setEditingShotId(null)}
-          onSave={handleSaveShot}
-          onDelete={() => void handleDeleteShot()}
+          onPatch={handlePatchShot}
+          onPrev={() => {
+            const prev = editingSceneShots[editingNavIndex - 1];
+            if (prev) handleOpenShot(prev.sceneId, prev.id);
+          }}
+          onNext={() => {
+            const next = editingSceneShots[editingNavIndex + 1];
+            if (next) handleOpenShot(next.sceneId, next.id);
+          }}
+          onInsertBefore={() => void insertShotRelative(true)}
+          onInsertAfter={() => void insertShotRelative(false)}
+          onOpenScript={() =>
+            setSceneScriptSceneId(editingContext.shot.sceneId)
+          }
+          onSelectShotIndex={(index) => {
+            const target = editingSceneShots[index];
+            if (target) handleOpenShot(target.sceneId, target.id);
+          }}
+          onGenerateStoryboard={() => {
+            /* production AI generate — not wired locally yet */
+          }}
         />
       ) : null}
     </div>

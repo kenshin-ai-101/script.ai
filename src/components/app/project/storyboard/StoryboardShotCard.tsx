@@ -1,76 +1,129 @@
 "use client";
 
-import { Eye, LayoutGrid } from "lucide-react";
+import { Captions } from "lucide-react";
 
-import type { LoroShot } from "@/lib/laper-loro";
+import { SHOT_SIZE, type LoroShot } from "@/lib/laper-loro";
 import { formatStoryboardShotId } from "@/lib/storyboard-labels";
+
+export const STORYBOARD_SHOT_CARD_HEIGHT = 169;
+
+export const DEFAULT_STORYBOARD_SHOT_VISIBLE_COLUMNS = [
+  "label",
+  "image",
+  "size",
+  "angle",
+  "description",
+] as const;
 
 type StoryboardShotCardProps = {
   shot: LoroShot;
   sceneIndex: number;
   shotIndex: number;
   selected: boolean;
+  visibleColumns?: readonly string[];
   onSelect: () => void;
 };
+
+const shotCardClassName =
+  "relative flex w-full shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-background text-left shadow-sm transition-[background-color,box-shadow] duration-200 hover:bg-accent hover:shadow-md";
+
+const shotCardStyle = { height: STORYBOARD_SHOT_CARD_HEIGHT } as const;
+
+function ShotLabelBadge({ shotLabel }: { shotLabel: string }) {
+  return (
+    <div className="inline-flex items-center gap-1.5 self-start rounded-lg bg-accent px-2 py-1">
+      <Captions
+        className="h-3.5 w-3.5 shrink-0 text-chart-4"
+        strokeWidth={2}
+        aria-hidden
+      />
+      <span className="font-[Montserrat] text-sm font-medium text-foreground">
+        {shotLabel}
+      </span>
+    </div>
+  );
+}
 
 export function StoryboardShotCard({
   shot,
   sceneIndex,
   shotIndex,
   selected,
+  visibleColumns = DEFAULT_STORYBOARD_SHOT_VISIBLE_COLUMNS,
   onSelect,
 }: StoryboardShotCardProps) {
-  const shotId = formatStoryboardShotId(sceneIndex, shotIndex, shot);
-  const size = shot.size?.trim();
+  const shotLabel = formatStoryboardShotId(sceneIndex, shotIndex);
+  const storyboardImage = shot.storyboardImage?.trim();
+  const showImage =
+    visibleColumns.includes("image") && Boolean(storyboardImage);
+  const showSize = visibleColumns.includes("size");
+  const showAngle = visibleColumns.includes("angle");
+  const showMovement = visibleColumns.includes("movement");
+  const showLens = visibleColumns.includes("lens");
+  const showDuration = visibleColumns.includes("duration");
+  const showDescription = visibleColumns.includes("description");
+
+  const size = shot.size?.trim() || SHOT_SIZE.MS;
+  const angle = shot.angle?.trim();
+  const movement = shot.movement?.trim();
+  const lens = shot.lens?.trim();
+  const duration = shot.duration;
   const description = shot.description?.trim();
-  const hasImage = Boolean(shot.storyboardImage?.trim());
+  const showMetaRow = showMovement || showLens || showDuration;
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={[
-        "w-full rounded-lg border bg-white px-3 py-2.5 text-left transition-shadow",
-        "shadow-[0_1px_3px_rgba(0,0,0,0.06)]",
-        selected
-          ? "border-[#3b82f6] ring-2 ring-[#3b82f6]/20"
-          : "border-[#e5e7eb] hover:border-[#d1d5db] hover:shadow-[0_2px_8px_rgba(0,0,0,0.08)]",
-      ].join(" ")}
+      aria-pressed={selected}
+      className={shotCardClassName}
+      style={shotCardStyle}
     >
-      <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
-        <LayoutGrid
-          className="h-4 w-4 shrink-0 text-[#8a928f]"
-          strokeWidth={1.5}
-        />
-        <span className="shrink-0 text-sm font-medium tabular-nums text-[#171a19]">
-          {shotId}
-        </span>
-        {size || description ? (
-          <span className="flex min-w-0 items-center gap-1 truncate text-xs text-[#6b7280]">
-            {size ? <span className="shrink-0">{size}</span> : null}
-            {size && description ? (
-              <Eye
-                className="h-3.5 w-3.5 shrink-0 text-[#9ca3af]"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-            ) : null}
-            {description ? (
-              <span className="truncate">{description}</span>
-            ) : null}
-          </span>
-        ) : (
-          <span className="truncate text-xs text-[#6b7280]">—</span>
-        )}
-      </div>
-      {hasImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={shot.storyboardImage}
-          alt=""
-          className="mt-2 max-h-24 w-full rounded-md object-cover"
-        />
+      {showImage && storyboardImage ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={storyboardImage}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/20"
+            aria-hidden
+          />
+        </>
       ) : null}
+
+      <div className="relative flex h-full flex-col gap-1.5 p-4">
+        <ShotLabelBadge shotLabel={shotLabel} />
+
+        {(showSize || showAngle) && (
+          <div>
+            {showSize ? (
+              <span className="text-sm font-medium text-foreground">{size}</span>
+            ) : null}
+            {showAngle && angle ? (
+              <span className="ml-2 text-sm text-muted-foreground">{angle}</span>
+            ) : null}
+          </div>
+        )}
+
+        {showMetaRow ? (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {showMovement && movement ? <span>{movement}</span> : null}
+            {showLens && lens ? <span>{lens}mm</span> : null}
+            {showDuration && duration != null ? <span>{duration}s</span> : null}
+          </div>
+        ) : null}
+
+        {showDescription && description ? (
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <p className="line-clamp-2 text-xs text-foreground/80">
+              {description}
+            </p>
+          </div>
+        ) : null}
+      </div>
     </button>
   );
 }

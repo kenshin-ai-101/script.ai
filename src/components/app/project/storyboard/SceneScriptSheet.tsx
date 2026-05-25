@@ -1,10 +1,17 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { ScrollText, X } from "lucide-react";
+import type { Descendant } from "slate";
+import { X } from "lucide-react";
+
+import { SceneScriptReadOnly } from "@/components/app/project/storyboard/SceneScriptReadOnly";
+import type { ScriptFormat } from "@/lib/project-script-ui";
+import { MODULE_DEMO_ASSETS } from "@/lib/constants";
+import { extractPlateText } from "@/lib/laper-script";
 
 type SceneScriptSheetLabels = {
   title: string;
+  description: string;
   close: string;
   empty: string;
   openInScript: string;
@@ -12,23 +19,32 @@ type SceneScriptSheetLabels = {
 
 type SceneScriptSheetProps = {
   sceneTitle: string;
-  scriptText: string;
+  scriptNodes: Descendant[];
+  scriptFormat?: ScriptFormat;
   labels: SceneScriptSheetLabels;
   onClose: () => void;
   onOpenInScript?: () => void;
 };
 
+function hasScriptContent(nodes: Descendant[]) {
+  return nodes.some((node) => extractPlateText(node).trim().length > 0);
+}
+
+/** Production-style read-only scene script modal (ScriptReadOnlyModal). */
 export function SceneScriptSheet({
   sceneTitle,
-  scriptText,
+  scriptNodes,
+  scriptFormat = "hollywood",
   labels,
   onClose,
   onOpenInScript,
 }: SceneScriptSheetProps) {
   if (typeof document === "undefined") return null;
 
+  const hasContent = hasScriptContent(scriptNodes);
+
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/25 p-4 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-[2100] flex items-center justify-center bg-black/25 p-4 backdrop-blur-[1px]">
       <button
         type="button"
         className="absolute inset-0"
@@ -39,49 +55,69 @@ export function SceneScriptSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="scene-script-title"
-        className="relative flex max-h-[min(80vh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#e1e7e4] bg-[#fcfdfc] shadow-2xl"
+        className="relative flex h-[min(calc(100vh-2rem),900px)] w-full max-w-[56rem] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
       >
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e1e7e4] px-5 py-4">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[#89928e]">
-              <ScrollText className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em]">
-                {labels.title}
-              </p>
-            </div>
             <h2
               id="scene-script-title"
-              className="mt-1 truncate text-base font-medium text-[#111817]"
+              className="text-lg font-medium tracking-tight text-foreground"
             >
-              {sceneTitle}
+              {labels.title}
             </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {labels.description}
+            </p>
+            <p className="mt-2 truncate text-sm font-medium text-foreground/80">
+              {sceneTitle}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6b7280] hover:bg-[#f4f6f5] hover:text-[#111817]"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label={labels.close}
           >
             <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-          {scriptText.trim() ? (
-            <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed text-[#374151]">
-              {scriptText}
-            </pre>
+        <div
+          data-script-scroll
+          className="min-h-0 flex-1 overflow-y-auto bg-background"
+        >
+          {hasContent ? (
+            <div className="mx-auto w-full max-w-[51rem] px-4 py-6 lg:px-0">
+              <div className="relative min-h-[40rem] overflow-hidden rounded-2xl bg-muted py-8 shadow-lg md:py-10 lg:py-12">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-0 opacity-[0.35] mix-blend-multiply"
+                  style={{
+                    backgroundImage: `url(${MODULE_DEMO_ASSETS.paperBackground})`,
+                    backgroundRepeat: "repeat",
+                    filter: "contrast(1.2)",
+                  }}
+                />
+                <SceneScriptReadOnly
+                  nodes={scriptNodes}
+                  scriptFormat={scriptFormat}
+                />
+              </div>
+            </div>
           ) : (
-            <p className="text-sm text-[#89928e]">{labels.empty}</p>
+            <div className="flex min-h-[20rem] items-center justify-center px-6 py-12">
+              <p className="text-sm text-muted-foreground">{labels.empty}</p>
+            </div>
           )}
         </div>
 
         {onOpenInScript ? (
-          <footer className="flex shrink-0 justify-end gap-2 border-t border-[#e1e7e4] px-5 py-3">
+          <footer className="flex shrink-0 justify-end gap-2 border-t border-border px-6 py-4">
             <button
               type="button"
               onClick={onOpenInScript}
-              className="inline-flex h-9 items-center rounded-lg bg-[#111817] px-4 text-sm font-medium text-white hover:bg-[#1f2624]"
+              className="inline-flex h-9 items-center rounded-lg bg-foreground px-4 text-sm font-medium text-background hover:bg-foreground/90"
             >
               {labels.openInScript}
             </button>

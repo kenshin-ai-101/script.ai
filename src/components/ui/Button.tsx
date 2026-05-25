@@ -46,6 +46,12 @@ const SIZE_CLASS: Record<Size, string> = {
   large: "h-9 gap-2 px-4 text-base font-medium xl:h-10 xl:px-5",
 };
 
+const INNER_GAP_CLASS: Record<Size, string> = {
+  small: "gap-1.5",
+  medium: "gap-2",
+  large: "gap-2",
+};
+
 const INTERACTIVE: Variant[] = ["primary", "prismatic", "foreground"];
 
 /** laper.ai LiquidGlassEffect / PrismaticEffect — opacity + scale pulse on hover */
@@ -207,7 +213,11 @@ export function Button({
       {hasHoverFx && !isPrismatic && (
         <HoverGlow active={hovered} glow={glowColor} />
       )}
-      <span className="relative z-30 pointer-events-none">{children}</span>
+      <span
+        className={`relative z-30 pointer-events-none inline-flex items-center justify-center ${INNER_GAP_CLASS[size]}`}
+      >
+        {children}
+      </span>
     </motion.button>
   );
 }

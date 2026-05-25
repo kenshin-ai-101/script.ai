@@ -109,6 +109,15 @@ export const SHOT_MOVEMENT = {
 
 export type ShotMovement = (typeof SHOT_MOVEMENT)[keyof typeof SHOT_MOVEMENT];
 
+export const SHOT_ANGLE = {
+  EYE: "eye",
+  HIGH: "high",
+  LOW: "low",
+  DUTCH: "dutch",
+} as const;
+
+export type ShotAngle = (typeof SHOT_ANGLE)[keyof typeof SHOT_ANGLE];
+
 export type LoroShot = {
   id: string;
   sceneId: string;

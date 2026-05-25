@@ -935,13 +935,31 @@
           "autoStoryboard": "自动分镜",
           "viewSceneScript": "查看对应剧本",
           "sceneScriptTitle": "本场次剧本",
+          "sceneScriptDescription": "只读模式 · 仅当前场次的全部戏码",
           "sceneScriptEmpty": "该场次暂无剧本内容。",
           "openInScript": "在剧本中打开",
-          "shotSettingsTitle": "镜头设置",
+          "shotSettingsTitle": "编辑镜头",
           "saveShot": "保存",
           "colShotId": "镜号",
           "colScene": "场次",
-          "colSummary": "画面"
+          "colSummary": "画面",
+          "durationUnit": "s",
+          "expandScene": "展开镜头",
+          "collapseScene": "收起镜头"
+        },
+        "studio": {
+          "untitledScene": "未命名场次",
+          "prevShot": "上一个",
+          "nextShot": "下一个",
+          "sketchBoard": "画板",
+          "technical": "技术参数",
+          "generateStoryboard": "生成",
+          "scriptSnippet": "剧本片段",
+          "shotParams": "镜头参数",
+          "insertBefore": "在此前插入镜头",
+          "insertAfter": "在此后插入镜头",
+          "promptPlaceholder": "描述这一镜头的构图、氛围与意图…",
+          "scriptEmpty": "该场次暂无剧本内容。"
         },
         "needScenes": "请先在剧本中添加场次标题，再创建分镜镜头。",
         "sceneLabel": "场次",
@@ -956,14 +974,20 @@
         "imageUrl": "分镜图 URL",
         "empty": "暂无镜头。",
         "shotSize": {
-          "EWS": "大远景",
-          "WS": "远景",
-          "LS": "全景",
-          "FS": "全身",
-          "MS": "中景",
-          "MCU": "中近景",
-          "CU": "近景",
-          "ECU": "大特写"
+          "EWS": "大远景 (EWS)",
+          "WS": "远景 (WS)",
+          "LS": "全景 (LS)",
+          "FS": "全身 (FS)",
+          "MS": "中景 (MS)",
+          "MCU": "中近景 (MCU)",
+          "CU": "近景 (CU)",
+          "ECU": "大特写 (ECU)"
+        },
+        "shotAngle": {
+          "eye": "平视",
+          "high": "俯拍",
+          "low": "仰拍",
+          "dutch": "荷兰角"
         },
         "shotMovement": {
           "static": "固定",
@@ -1231,6 +1255,15 @@
     }
   },
   "common": {
-    "backHome": "返回首页"
+    "backHome": "返回首页",
+    "ui": {
+      "sketchPad": {
+        "pen": "画笔",
+        "eraser": "橡皮",
+        "clear": "清空",
+        "undo": "撤销",
+        "redo": "重做"
+      }
+    }
   }
 }

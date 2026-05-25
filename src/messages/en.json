@@ -935,13 +935,31 @@
           "autoStoryboard": "Auto storyboard",
           "viewSceneScript": "View scene script",
           "sceneScriptTitle": "Current scene script",
+          "sceneScriptDescription": "Read-only · full script for this scene",
           "sceneScriptEmpty": "No script content for this scene yet.",
           "openInScript": "Open in script",
-          "shotSettingsTitle": "Shot settings",
+          "shotSettingsTitle": "Edit Shot",
           "saveShot": "Save",
           "colShotId": "Shot",
           "colScene": "Scene",
-          "colSummary": "Frame"
+          "colSummary": "Frame",
+          "durationUnit": "s",
+          "expandScene": "Expand shots",
+          "collapseScene": "Collapse shots"
+        },
+        "studio": {
+          "untitledScene": "Untitled Scene",
+          "prevShot": "Previous",
+          "nextShot": "Next",
+          "sketchBoard": "Sketch",
+          "technical": "Technical",
+          "generateStoryboard": "Generate",
+          "scriptSnippet": "Script",
+          "shotParams": "Shot Parameters",
+          "insertBefore": "Insert shot before",
+          "insertAfter": "Insert shot after",
+          "promptPlaceholder": "Describe this shot's framing, mood and intent…",
+          "scriptEmpty": "No script content for this scene yet."
         },
         "needScenes": "Add scene headings in the script before creating shots.",
         "sceneLabel": "Scene",
@@ -956,14 +974,20 @@
         "imageUrl": "Frame image URL",
         "empty": "No shots yet.",
         "shotSize": {
-          "EWS": "Extreme wide",
-          "WS": "Wide",
-          "LS": "Long",
-          "FS": "Full",
-          "MS": "Medium",
-          "MCU": "Medium close-up",
-          "CU": "Close-up",
-          "ECU": "Extreme close-up"
+          "EWS": "Extreme Wide Shot (EWS)",
+          "WS": "Wide Shot (WS)",
+          "LS": "Long Shot (LS)",
+          "FS": "Full Shot (FS)",
+          "MS": "Medium Shot (MS)",
+          "MCU": "Medium Close-Up (MCU)",
+          "CU": "Close-Up (CU)",
+          "ECU": "Extreme Close-Up (ECU)"
+        },
+        "shotAngle": {
+          "eye": "Eye Level",
+          "high": "High Angle",
+          "low": "Low Angle",
+          "dutch": "Dutch Angle"
         },
         "shotMovement": {
           "static": "Static",
@@ -1231,6 +1255,15 @@
     }
   },
   "common": {
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "ui": {
+      "sketchPad": {
+        "pen": "Pen",
+        "eraser": "Eraser",
+        "clear": "Clear",
+        "undo": "Undo",
+        "redo": "Redo"
+      }
+    }
   }
 }

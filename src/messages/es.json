@@ -933,13 +933,31 @@
           "autoStoryboard": "Storyboard automático",
           "viewSceneScript": "Ver guion de la escena",
           "sceneScriptTitle": "Guion de la escena",
+          "sceneScriptDescription": "Solo lectura · guion completo de esta escena",
           "sceneScriptEmpty": "Esta escena aún no tiene contenido de guion.",
           "openInScript": "Abrir en guion",
-          "shotSettingsTitle": "Ajustes del plano",
+          "shotSettingsTitle": "Editar plano",
           "saveShot": "Guardar",
           "colShotId": "Plano",
           "colScene": "Escena",
-          "colSummary": "Cuadro"
+          "colSummary": "Cuadro",
+          "durationUnit": "s",
+          "expandScene": "Expandir planos",
+          "collapseScene": "Contraer planos"
+        },
+        "studio": {
+          "untitledScene": "Escena sin título",
+          "prevShot": "Anterior",
+          "nextShot": "Siguiente",
+          "sketchBoard": "Storyboard sketch",
+          "technical": "Técnico",
+          "generateStoryboard": "Generar",
+          "scriptSnippet": "Guion",
+          "shotParams": "Parámetros del plano",
+          "insertBefore": "Insertar plano antes",
+          "insertAfter": "Insertar plano después",
+          "promptPlaceholder": "Describe el encuadre, el ambiente y la intención de este plano…",
+          "scriptEmpty": "Esta escena aún no tiene contenido de guion."
         },
         "needScenes": "Añade encabezados de escena en el guion antes de crear planos.",
         "sceneLabel": "Escena",
@@ -954,14 +972,20 @@
         "imageUrl": "URL de imagen",
         "empty": "Sin planos todavía.",
         "shotSize": {
-          "EWS": "Gran general",
-          "WS": "General",
-          "LS": "Largo",
-          "FS": "Entero",
-          "MS": "Medio",
-          "MCU": "Primerísimo primer plano",
-          "CU": "Primer plano",
-          "ECU": "Detalle"
+          "EWS": "Plano general extremo (EWS)",
+          "WS": "Plano general (WS)",
+          "LS": "Plano largo (LS)",
+          "FS": "Plano entero (FS)",
+          "MS": "Plano medio (MS)",
+          "MCU": "Primer plano medio (MCU)",
+          "CU": "Primer plano (CU)",
+          "ECU": "Primerísimo primer plano (ECU)"
+        },
+        "shotAngle": {
+          "eye": "Nivel de ojos",
+          "high": "Picado",
+          "low": "Contrapicado",
+          "dutch": "Ángulo holandés"
         },
         "shotMovement": {
           "static": "Estático",
@@ -1229,6 +1253,15 @@
     }
   },
   "common": {
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "ui": {
+      "sketchPad": {
+        "pen": "Lápiz",
+        "eraser": "Borrador",
+        "clear": "Limpiar",
+        "undo": "Deshacer",
+        "redo": "Rehacer"
+      }
+    }
   }
 }
