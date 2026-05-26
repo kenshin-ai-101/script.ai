@@ -10,31 +10,58 @@ export type ScopeMode =
   | "full";
 
 export type ReadScriptInput = {
-  scope: {
+  scope?: {
     mode: ScopeMode;
     scene_number?: number;
+    scene_id?: string;
     node_index?: number;
     from_index?: number;
     to_index?: number;
+    line?: number;
+    start_line?: number;
+    end_line?: number;
   };
+  mode?: ScopeMode;
+  scene_number?: number;
+  scene_id?: string;
+  node_index?: number;
+  from_index?: number;
+  to_index?: number;
+  line?: number;
+  start_line?: number;
+  end_line?: number;
 };
 
 export type GrepScriptInput = {
   pattern: string;
   scope?: { mode?: ScopeMode };
   max_matches?: number;
+  max_results?: number;
 };
 
 export type ReadEntitiesInput = {
   entity_type:
     | "characters"
     | "locations"
+    | "location_groups"
+    | "character_relations"
     | "props"
     | "beats"
     | "scenes"
     | "shots"
     | "outline"
     | "project_meta";
+  scope?: unknown;
+};
+
+export type FindNodeInput = {
+  selector: {
+    by: "cursor" | "line" | "scene_number" | "character_name" | "type";
+    line?: number;
+    scene_number?: number;
+    character_name?: string;
+    type?: string;
+  };
 };
 
 export type ToolScriptNode = {
@@ -113,28 +140,94 @@ export type ProjectMetaPatch = {
 };
 
 export type EditEntityInput = {
-  entity_type: "character" | "location" | "beat" | "project_meta";
-  op: "create" | "update" | "delete";
+  entity_type:
+    | "character"
+    | "characters"
+    | "location"
+    | "locations"
+    | "location_group"
+    | "location_groups"
+    | "character_relation"
+    | "character_relations"
+    | "prop"
+    | "props"
+    | "scene"
+    | "scenes"
+    | "beat"
+    | "beats"
+    | "shot"
+    | "shots"
+    | "project_meta";
+  op:
+    | "create"
+    | "update"
+    | "delete"
+    | "create_character"
+    | "create_location"
+    | "create_location_group"
+    | "create_character_relation"
+    | "create_prop"
+    | "create_scene"
+    | "create_beat"
+    | "create_shot"
+    | "update_character"
+    | "update_location"
+    | "update_location_group"
+    | "update_character_relation"
+    | "update_prop"
+    | "update_scene"
+    | "update_beat"
+    | "update_shot"
+    | "update_project_meta"
+    | "delete_character"
+    | "delete_location"
+    | "delete_location_group"
+    | "delete_character_relation"
+    | "delete_prop"
+    | "delete_scene"
+    | "delete_beat"
+    | "delete_shot";
   id?: string;
   fields?: Record<string, unknown>;
 };
 
 export type EditEntitiesInput =
-  | { op: "update_project_meta"; patch: ProjectMetaPatch }
-  | { op: "upsert_characters"; characters: EntityCharacterInput[] }
-  | { op: "upsert_locations"; locations: EntityLocationInput[] }
-  | { op: "upsert_beats"; beats: EntityBeatInput[] }
-  | { op: "set_beats_order"; beat_ids: string[] }
-  | {
-      op: "replan_beat_timing";
-      total_minutes: number;
-      strategy?: "equal" | "proportional";
-    }
-  | {
-      op: "delete_entity";
-      entity_type: "character" | "location" | "beat";
-      id: string;
-    };
+  {
+    op:
+      | "update_project_meta"
+      | "upsert_characters"
+      | "create_characters"
+      | "update_characters"
+      | "replace_characters"
+      | "upsert_locations"
+      | "create_locations"
+      | "update_locations"
+      | "replace_locations"
+      | "upsert_beats"
+      | "create_beats"
+      | "update_beats"
+      | "replace_beats"
+      | "upsert_beat"
+      | "create_beat"
+      | "update_beat"
+      | "set_beats_order"
+      | "replan_beat_timing"
+      | "delete_entity";
+    patch?: ProjectMetaPatch;
+    characters?: EntityCharacterInput[];
+    locations?: EntityLocationInput[];
+    beats?: (EntityBeatInput & { start_time?: number; end_time?: number })[];
+    beat?: EntityBeatInput & { start_time?: number; end_time?: number };
+    items?: unknown[];
+    entities?: unknown[];
+    data?: unknown[] | Record<string, unknown>;
+    beat_ids?: string[];
+    ids?: string[];
+    total_minutes?: number;
+    strategy?: "equal" | "proportional";
+    entity_type?: "character" | "location" | "beat" | "characters" | "locations" | "beats";
+    id?: string;
+  };
 
 export type EditScriptInput =
   | {

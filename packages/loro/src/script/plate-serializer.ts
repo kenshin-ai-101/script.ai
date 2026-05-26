@@ -57,6 +57,13 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
     typeof attrs.sceneId === "string"
       ? attrs.sceneId
       : undefined;
+  const locationId =
+    type === "scene_heading" &&
+    attrs &&
+    typeof attrs === "object" &&
+    typeof attrs.locationId === "string"
+      ? attrs.locationId
+      : undefined;
 
   const characterId =
     type === "character" &&
@@ -66,10 +73,11 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
       ? attrs.characterId
       : undefined;
 
-  if (sceneId || characterId) {
+  if (sceneId || locationId || characterId) {
     return {
       type,
       ...(sceneId ? { sceneId } : {}),
+      ...(locationId ? { locationId } : {}),
       ...(characterId ? { characterId } : {}),
       children,
     } as Descendant;
@@ -113,6 +121,7 @@ function descendantToPlate(node: Descendant): PlateNode {
     type: string;
     children: Descendant[];
     sceneId?: string;
+    locationId?: string;
     characterId?: string;
     key?: string;
     value?: string;
@@ -134,6 +143,9 @@ function descendantToPlate(node: Descendant): PlateNode {
   const attributes: Record<string, unknown> = {};
   if (element.type === "scene_heading" && element.sceneId) {
     attributes.sceneId = element.sceneId;
+  }
+  if (element.type === "scene_heading" && element.locationId) {
+    attributes.locationId = element.locationId;
   }
   if (element.type === "character" && element.characterId) {
     attributes.characterId = element.characterId;

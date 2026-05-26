@@ -81,10 +81,18 @@ function applyNodeAttrs(
   }
   const next = { ...node } as Descendant & Record<string, unknown>;
   for (const [key, value] of Object.entries(attrs)) {
+    const attrKey =
+      key === "character_id"
+        ? "characterId"
+        : key === "location_id"
+          ? "locationId"
+          : key === "scene_id"
+            ? "sceneId"
+            : key;
     if (value === null) {
-      delete next[key];
+      delete next[attrKey];
     } else {
-      next[key] = value;
+      next[attrKey] = value;
     }
   }
   return next as Descendant;

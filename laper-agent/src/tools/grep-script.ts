@@ -19,7 +19,7 @@ export function executeGrepScript(
     return { ok: false, summary: `Invalid regex: ${pattern}` };
   }
 
-  const max = input.max_matches ?? 20;
+  const max = Math.min(input.max_matches ?? input.max_results ?? 50, 200);
   const matches: { node_id: string; index: number; excerpt: string }[] = [];
 
   ctx.plateNodes.forEach((node, index) => {

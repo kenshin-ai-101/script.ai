@@ -17,6 +17,8 @@ export type ScreenplayElement = {
   children: Array<ScreenplayText | ScreenplayMention>;
   /** Loro scene entity id (production plate `attributes.sceneId`). */
   sceneId?: string;
+  /** Loro location entity id on scene heading blocks. */
+  locationId?: string;
   /** Loro character id on void `character` blocks. */
   characterId?: string;
 };

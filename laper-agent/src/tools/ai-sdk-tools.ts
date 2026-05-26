@@ -5,10 +5,27 @@ import { z } from "zod";
 const scopeSchema = z.object({
   mode: z.enum(["outline", "scene", "range", "node", "cursor", "full"]),
   scene_number: z.number().int().positive().optional(),
+  scene_id: z.string().min(1).optional(),
   node_index: z.number().int().nonnegative().optional(),
   from_index: z.number().int().nonnegative().optional(),
   to_index: z.number().int().nonnegative().optional(),
+  line: z.number().int().positive().optional(),
+  start_line: z.number().int().positive().optional(),
+  end_line: z.number().int().positive().optional(),
 });
+
+const readScriptSchema = z.object({
+  scope: scopeSchema.optional(),
+  mode: scopeSchema.shape.mode.optional(),
+  scene_number: scopeSchema.shape.scene_number.optional(),
+  scene_id: scopeSchema.shape.scene_id.optional(),
+  node_index: scopeSchema.shape.node_index.optional(),
+  from_index: scopeSchema.shape.from_index.optional(),
+  to_index: scopeSchema.shape.to_index.optional(),
+  line: scopeSchema.shape.line.optional(),
+  start_line: scopeSchema.shape.start_line.optional(),
+  end_line: scopeSchema.shape.end_line.optional(),
+}).passthrough();
 
 const toolScriptNodeSchema = z.discriminatedUnion("nodetype", [
   z.object({
@@ -108,11 +125,58 @@ const editScriptSchema = z.object({
 });
 
 const editEntitySchema = z.object({
-  entity_type: z.enum(["character", "location", "beat", "project_meta"]),
-  op: z.enum(["create", "update", "delete"]),
+  entity_type: z.enum([
+    "character",
+    "characters",
+    "location",
+    "locations",
+    "location_group",
+    "location_groups",
+    "character_relation",
+    "character_relations",
+    "prop",
+    "props",
+    "scene",
+    "scenes",
+    "beat",
+    "beats",
+    "shot",
+    "shots",
+    "project_meta",
+  ]),
+  op: z.enum([
+    "create",
+    "update",
+    "delete",
+    "create_character",
+    "create_location",
+    "create_location_group",
+    "create_character_relation",
+    "create_prop",
+    "create_scene",
+    "create_beat",
+    "create_shot",
+    "update_character",
+    "update_location",
+    "update_location_group",
+    "update_character_relation",
+    "update_prop",
+    "update_scene",
+    "update_beat",
+    "update_shot",
+    "update_project_meta",
+    "delete_character",
+    "delete_location",
+    "delete_location_group",
+    "delete_character_relation",
+    "delete_prop",
+    "delete_scene",
+    "delete_beat",
+    "delete_shot",
+  ]),
   id: z.string().optional(),
   fields: z.record(z.unknown()).optional(),
-});
+}).passthrough();
 
 /** Tool schemas for the chat API (execution happens on the client via onToolCall). */
 export function createScreenplayToolDefinitions() {
@@ -120,30 +184,47 @@ export function createScreenplayToolDefinitions() {
     read_script: tool({
       description:
         "Read screenplay. outline = scene list (heading, node_id, scene_id, char_count); full = all nodes; also scene | range | node | cursor.",
-      inputSchema: z.object({ scope: scopeSchema }),
+      inputSchema: readScriptSchema,
     }),
     grep_script: tool({
       description: "Search the screenplay for a regex pattern.",
       inputSchema: z.object({
         pattern: z.string(),
         scope: z.object({ mode: scopeSchema.shape.mode.optional() }).optional(),
-        max_matches: z.number().int().positive().max(50).optional(),
+        max_matches: z.number().int().positive().max(200).optional(),
+        max_results: z.number().int().positive().max(200).optional(),
+      }),
+    }),
+    find_node: tool({
+      description:
+        "Find screenplay nodes by cursor, line, scene_number, character_name, or type. Returns node_id + brief for precise edits.",
+      inputSchema: z.object({
+        selector: z.object({
+          by: z.enum(["cursor", "line", "scene_number", "character_name", "type"]),
+          line: z.number().int().positive().optional(),
+          scene_number: z.number().int().positive().optional(),
+          character_name: z.string().min(1).optional(),
+          type: z.string().min(1).optional(),
+        }),
       }),
     }),
     read_entities: tool({
       description:
-        "List project data. project_meta = title, type, duration, episode; or characters, locations, props, beats, scenes, shots, outline (story text).",
+        "List project data. project_meta = title, type, duration, episode; or characters, locations, location_groups, character_relations, props, beats, scenes, shots, outline (story text).",
       inputSchema: z.object({
         entity_type: z.enum([
           "project_meta",
           "characters",
           "locations",
+          "location_groups",
+          "character_relations",
           "props",
           "beats",
           "scenes",
           "shots",
           "outline",
         ]),
+        scope: z.unknown().optional(),
       }),
     }),
     edit_script: tool({
@@ -153,19 +234,31 @@ export function createScreenplayToolDefinitions() {
     }),
     edit_entity: tool({
       description:
-        "Create/update/delete one project entity. entity_type: character/location/beat/project_meta. Use fields for schema fields; returns created id for script references.",
+        "Create/update/delete one project entity: character, location, location_group, character_relation, prop, scene, beat, shot, project_meta.",
       inputSchema: editEntitySchema,
     }),
     edit_entities: tool({
       description:
-        "Write Loro project data (shows in app panels). Set op then the matching fields: update_project_meta+patch | upsert_characters+characters | upsert_locations+locations | upsert_beats+beats | set_beats_order+beat_ids | replan_beat_timing+total_minutes | delete_entity+entity_type+id.",
+        "Write Loro project data (shows in app panels). Set op then the matching fields: update_project_meta+patch | upsert/create/replace_characters+characters | upsert/create/replace_locations+locations | upsert/create/replace_beats+beats | set_beats_order+beat_ids | replan_beat_timing+total_minutes | delete_entity+entity_type+id. Beat times are normalized after writes so adjacent beats do not overlap.",
       // Single object schema (DeepSeek rejects z.discriminatedUnion JSON Schema).
       inputSchema: z.object({
         op: z.enum([
           "update_project_meta",
           "upsert_characters",
+          "create_characters",
+          "update_characters",
+          "replace_characters",
           "upsert_locations",
+          "create_locations",
+          "update_locations",
+          "replace_locations",
           "upsert_beats",
+          "create_beats",
+          "update_beats",
+          "replace_beats",
+          "upsert_beat",
+          "create_beat",
+          "update_beat",
           "set_beats_order",
           "replan_beat_timing",
           "delete_entity",
@@ -213,13 +306,30 @@ export function createScreenplayToolDefinitions() {
               name: z.string().optional(),
               description: z.string().optional(),
               startTime: z.number().nonnegative().optional(),
+              start_time: z.number().nonnegative().optional(),
               endTime: z.number().nonnegative().optional(),
+              end_time: z.number().nonnegative().optional(),
               color: z.string().optional(),
             }),
           )
           .max(60)
           .optional(),
+        beat: z
+          .object({
+            id: z.string().optional(),
+            name: z.string().optional(),
+            description: z.string().optional(),
+            startTime: z.number().nonnegative().optional(),
+            start_time: z.number().nonnegative().optional(),
+            endTime: z.number().nonnegative().optional(),
+            end_time: z.number().nonnegative().optional(),
+            color: z.string().optional(),
+          })
+          .optional(),
+        items: z.array(z.unknown()).max(60).optional(),
+        entities: z.array(z.unknown()).max(60).optional(),
         beat_ids: z.array(z.string()).max(60).optional(),
+        ids: z.array(z.string()).max(60).optional(),
         total_minutes: z.number().positive().max(600).optional(),
         strategy: z.enum(["equal", "proportional"]).optional(),
         entity_type: z.enum(["character", "location", "beat"]).optional(),

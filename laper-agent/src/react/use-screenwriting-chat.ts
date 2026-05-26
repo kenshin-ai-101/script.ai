@@ -85,7 +85,7 @@ export function useScreenwritingChat(options: {
     toolName: string;
     input: unknown;
     output: unknown;
-  }) => void;
+  }) => void | Promise<void>;
   /** Bump to reload messages for the active session (switch / new chat). */
   historyKey?: number;
 }) {
@@ -133,16 +133,32 @@ export function useScreenwritingChat(options: {
         toolCall.toolName,
         toolCall.input,
       );
-      addToolOutputRef.current?.({
-        tool: toolCall.toolName,
-        toolCallId: toolCall.toolCallId,
-        output: toolOutputForModel(result),
-      });
-      onToolCallFinished?.({
-        toolName: toolCall.toolName,
-        input: toolCall.input,
-        output: result,
-      });
+      const addToolOutput = addToolOutputRef.current;
+      if (addToolOutput) {
+        if (result.ok) {
+          void addToolOutput({
+            tool: toolCall.toolName,
+            toolCallId: toolCall.toolCallId,
+            output: toolOutputForModel(result),
+          }).catch(() => {});
+        } else {
+          void addToolOutput({
+            state: "output-error",
+            tool: toolCall.toolName,
+            toolCallId: toolCall.toolCallId,
+            errorText: result.summary,
+          }).catch(() => {});
+        }
+      }
+      try {
+        await onToolCallFinished?.({
+          toolName: toolCall.toolName,
+          input: toolCall.input,
+          output: result,
+        });
+      } catch {
+        // UI navigation after a tool should never break the model's next step.
+      }
     },
   });
 

@@ -165,9 +165,27 @@ export function ScreenwritingAgentChatBody() {
 
   const handleToolCallFinished = useMemo(
     () =>
-      ({ toolName, input }: { toolName: string; input: unknown }) => {
+      ({
+        toolName,
+        input,
+        output,
+      }: {
+        toolName: string;
+        input: unknown;
+        output: unknown;
+      }) => {
+        const resultOk =
+          !output ||
+          typeof output !== "object" ||
+          (output as { ok?: unknown }).ok !== false;
+        if (!resultOk) return;
+
+        const scheduleNavigate = (dimension: ProjectDimensionId) => {
+          window.setTimeout(() => navigateToDimension(dimension), 0);
+        };
+
         if (toolName === "edit_script") {
-          navigateToDimension("script");
+          scheduleNavigate("script");
           return;
         }
 
@@ -183,20 +201,84 @@ export function ScreenwritingAgentChatBody() {
           entity_type?: string;
           op?: string;
         };
+        const entityType = record.entity_type;
+        const op = record.op;
 
         if (
-          record.entity_type === "character" ||
-          record.op === "upsert_characters"
+          entityType === "character" ||
+          entityType === "characters" ||
+          op === "upsert_characters" ||
+          op === "create_characters" ||
+          op === "update_characters" ||
+          op === "replace_characters" ||
+          op === "create_character" ||
+          op === "update_character"
         ) {
-          navigateToDimension("characters");
+          scheduleNavigate("characters");
           return;
         }
 
         if (
-          record.entity_type === "location" ||
-          record.op === "upsert_locations"
+          entityType === "location" ||
+          entityType === "locations" ||
+          entityType === "location_group" ||
+          entityType === "location_groups" ||
+          op === "upsert_locations" ||
+          op === "create_locations" ||
+          op === "update_locations" ||
+          op === "replace_locations" ||
+          op === "create_location" ||
+          op === "update_location" ||
+          op === "create_location_group" ||
+          op === "update_location_group"
         ) {
-          navigateToDimension("locations");
+          scheduleNavigate("locations");
+          return;
+        }
+
+        if (
+          entityType === "beat" ||
+          entityType === "beats" ||
+          op === "upsert_beats" ||
+          op === "create_beats" ||
+          op === "update_beats" ||
+          op === "replace_beats" ||
+          op === "upsert_beat" ||
+          op === "create_beat" ||
+          op === "update_beat" ||
+          op === "set_beats_order" ||
+          op === "replan_beat_timing"
+        ) {
+          scheduleNavigate("beats");
+          return;
+        }
+
+        if (
+          entityType === "shot" ||
+          entityType === "shots" ||
+          op === "create_shot" ||
+          op === "update_shot"
+        ) {
+          scheduleNavigate("storyboard");
+          return;
+        }
+
+        if (
+          entityType === "scene" ||
+          entityType === "scenes" ||
+          op === "update_scene"
+        ) {
+          scheduleNavigate("scenes");
+          return;
+        }
+
+        if (
+          entityType === "prop" ||
+          entityType === "props" ||
+          op === "create_prop" ||
+          op === "update_prop"
+        ) {
+          scheduleNavigate("props");
         }
       },
     [navigateToDimension],

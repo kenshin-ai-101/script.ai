@@ -4,12 +4,30 @@
   "description": "中文/多语好莱坞剧本编辑助理 · 6 客户端胖工具 + server-side 配额查询",
   "provider": "deepseek",
   "modelId": "deepseek-chat",
+  "modelVersion": "v2",
+  "defaultOptions": {},
+  "defaultGenerateOptionsLegacy": {},
+  "defaultStreamOptionsLegacy": {},
+  "tools": {
+    "get_chat_quota": {
+      "id": "get_chat_quota",
+      "description": "查询当前用户本月 AI 对话用量配额 · 用户问\"还能聊几次/还剩多少配额\"时必调此工具拿实时数据, 严禁凭印象答数字",
+      "inputSchema": "{\"json\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false,\"description\":\"查询当前用户本月 AI 对话用量 · 无参 (userId 走 RequestContext)\",\"$schema\":\"https://json-schema.org/draft/2019-09/schema#\"}}",
+      "outputSchema": "{\"json\":{\"type\":\"object\",\"properties\":{\"tier\":{\"type\":\"string\",\"enum\":[\"junior\",\"senior\",\"master\"]},\"count\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"本月已用次数\"},\"limit\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"本月上限\"},\"remaining\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"剩余次数 = limit - count\"},\"allowed\":{\"type\":\"boolean\",\"description\":\"是否还能继续聊 (remaining > 0)\"}},\"required\":[\"tier\",\"count\",\"limit\",\"remaining\",\"allowed\"],\"additionalProperties\":false,\"$schema\":\"https://json-schema.org/draft/2019-09/schema#\"}}",
+      "requireApproval": false
+    }
+  },
   "workspaceTools": [
     "read_file",
     "list_files",
     "file_stat",
     "grep_workspace"
   ],
+  "browserTools": [],
+  "inputProcessors": [],
+  "outputProcessors": [],
+  "source": "code",
+  "hasDraft": false,
   "syncedFrom": "https://chat.laper.ai/api/agents",
-  "syncedAt": "2026-05-23T07:40:46.083Z"
+  "syncedAt": "2026-05-25T14:44:34.127Z"
 }

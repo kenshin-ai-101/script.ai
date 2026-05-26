@@ -30,6 +30,12 @@ export function executeReadEntities(
     case "locations":
       list = doc.listLocations();
       break;
+    case "location_groups":
+      list = doc.listLocationGroups();
+      break;
+    case "character_relations":
+      list = doc.listCharacterRelations();
+      break;
     case "props":
       list = doc.listProps();
       break;
@@ -43,14 +49,7 @@ export function executeReadEntities(
       list = doc.listShots(episodeId);
       break;
     case "outline": {
-      const ep = doc.getEpisodeMap(episodeId);
-      const outline = ep.get("story_outline");
-      const text =
-        outline != null &&
-        typeof outline === "object" &&
-        "toString" in outline
-          ? String((outline as { toString: () => string }).toString())
-          : "";
+      const text = doc.getStoryOutline(episodeId);
       return {
         ok: true,
         summary: "Story outline",

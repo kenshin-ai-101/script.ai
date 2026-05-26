@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useScreenwritingAgent } from "@laper/agent/react";
 
 import { useProjectScript } from "@/components/app/project/project-script-context";
-import { isLoroWebSyncEnabled } from "@/lib/app-storage";
 import {
   CREATE_PROJECT_COPILOT_QUERY,
   consumeCreateProjectCopilotPrompt,
@@ -29,8 +28,7 @@ export function CreateProjectCopilotKickoff({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { setOpen, setPendingInitialUserMessage } = useScreenwritingAgent();
-  const { loading, projectDoc, plateValue, syncReady, syncStatus } =
-    useProjectScript();
+  const { loading, projectDoc, plateValue } = useProjectScript();
   const startedRef = useRef(false);
 
   useEffect(() => {
@@ -41,14 +39,8 @@ export function CreateProjectCopilotKickoff({
     if (!hasLegacyQuery && !pending) return;
 
     const localDataReady = !loading && !!projectDoc && plateValue != null;
-    const syncComplete =
-      !isLoroWebSyncEnabled() ||
-      syncReady ||
-      syncStatus === "SYNCED" ||
-      syncStatus === "IDLE" ||
-      syncStatus === "local";
 
-    if (!localDataReady || !syncComplete) return;
+    if (!localDataReady) return;
 
     const payload = consumeCreateProjectStartKick(projectId);
     const prompt =
@@ -79,8 +71,6 @@ export function CreateProjectCopilotKickoff({
     searchParams,
     setOpen,
     setPendingInitialUserMessage,
-    syncReady,
-    syncStatus,
   ]);
 
   return null;

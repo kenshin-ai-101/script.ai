@@ -74,6 +74,8 @@ export type TimeOfDay = (typeof TIME_OF_DAY)[keyof typeof TIME_OF_DAY];
 export type LoroScene = {
   id: string;
   name: string;
+  /** Zero-based order in the screenplay/storyline. */
+  order?: number;
   locationId?: string;
   locationType?: LocationType;
   timeOfDay?: TimeOfDay;

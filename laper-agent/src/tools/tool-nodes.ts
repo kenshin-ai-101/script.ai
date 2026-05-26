@@ -14,8 +14,10 @@ function sceneHeadingText(node: ToolScriptNode): string {
 
 function wrapParenthetical(content: string): string {
   const t = content.trim();
-  if (t.startsWith("(") && t.endsWith(")")) return t;
-  return `(${t})`;
+  return t
+    .replace(/^[（(]+/, "")
+    .replace(/[）)]+$/, "")
+    .trim();
 }
 
 /** Convert agent tool node payload to Slate descendants (production Zs). */
@@ -27,6 +29,7 @@ export function toolNodeToDescendant(node: ToolScriptNode): Descendant {
         ...(node.scene_id && isSceneId(node.scene_id)
           ? { sceneId: node.scene_id }
           : {}),
+        ...(node.location_id ? { locationId: node.location_id } : {}),
         children: [{ text: sceneHeadingText(node) }],
       } as Descendant;
     case "action":
@@ -37,6 +40,7 @@ export function toolNodeToDescendant(node: ToolScriptNode): Descendant {
     case "character":
       return {
         type: "character",
+        ...(node.character_id ? { characterId: node.character_id } : {}),
         children: [{ text: (node.character_name ?? "").trim().toUpperCase() }],
       } as Descendant;
     case "dialogue":
@@ -115,6 +119,13 @@ export function patchSceneHeadingFromAttrs(
   return {
     type: "scene_heading",
     ...(("sceneId" in node ? { sceneId: (node as { sceneId?: string }).sceneId } : {}) as object),
+    ...(("locationId" in node
+      ? { locationId: (node as { locationId?: string }).locationId }
+      : {}) as object),
+    ...(typeof attrs.scene_id === "string" ? { sceneId: attrs.scene_id } : {}),
+    ...(typeof attrs.sceneId === "string" ? { sceneId: attrs.sceneId } : {}),
+    ...(typeof attrs.location_id === "string" ? { locationId: attrs.location_id } : {}),
+    ...(typeof attrs.locationId === "string" ? { locationId: attrs.locationId } : {}),
     children: [{ text: `${intExt}. ${location} - ${tod}` }],
   } as Descendant;
 }

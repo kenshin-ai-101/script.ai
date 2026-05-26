@@ -12,6 +12,7 @@ export type {
   EditEntitiesInput,
   EditEntityInput,
   EditScriptInput,
+  FindNodeInput,
   ToolScriptNode,
 } from "./types";
 export {

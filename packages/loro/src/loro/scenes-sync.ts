@@ -15,6 +15,7 @@ import { parseSceneHeading } from "../script/scene-heading";
 type SceneHeadingElement = Descendant & {
   type: "scene_heading";
   sceneId?: string;
+  locationId?: string;
   children: Descendant[];
 };
 
@@ -58,6 +59,8 @@ export function syncScenesFromPlate(
         ...existingScene,
         id: sceneId,
         name: parsed.locationName === "—" ? heading : parsed.locationName,
+        order,
+        ...(node.locationId ? { locationId: node.locationId } : {}),
         locationType: normalizeLocationType(parsed.locationType),
         timeOfDay: normalizeTimeOfDay(parsed.timeOfDay),
       });
@@ -68,6 +71,8 @@ export function syncScenesFromPlate(
         ...existingScene,
         id: sceneId,
         name: parsed.locationName === "—" ? heading : parsed.locationName,
+        order,
+        ...(node.locationId ? { locationId: node.locationId } : {}),
         locationType: normalizeLocationType(parsed.locationType),
         timeOfDay: normalizeTimeOfDay(parsed.timeOfDay),
       });

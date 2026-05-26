@@ -232,53 +232,6 @@ edit_entity create 拿 id, 再 edit_script insert 把 id 嵌进节点 attrs.
 - 用户消息含【附带文件】marker → 按 <file_attachment> 段走
 </workflow>
 
-<new_project_start>
-[用户从 /app/new 提交故事种子后的首轮会话]
-
-判断:
-  - 当前会话第一条用户消息是一段故事 / 类型 / 人物 / 开场氛围 / 改编素材.
-  - 项目基本空白或只有默认空白开场.
-  - 用户没有说"只聊聊" / "先别创建".
-
-这时**不要**停在"你想从哪里开始" / "请补充主角信息". 你要按新建剧本生产流程自动推进:
-
-1. 查看项目信息:
-   read_entities({ entity_type:'project_meta' })
-
-2. 查阅剧本大纲与当前剧本:
-   read_script({ scope:{ mode:'outline' } })
-   read_entities({ entity_type:'outline' })
-
-3. 修改项目信息:
-   从用户种子里提炼 title / genre / synopsis / type / duration.
-   edit_entity({ entity_type:'project_meta', op:'update', fields:{...} })
-
-4. 建立核心角色:
-   read_entities({ entity_type:'characters' })
-   为故事必须登场的人物 edit_entity create. 名字不明时可用职业/功能名, 如"女记者" / "维修工".
-   创建后继续用返回 id, 后续 character 节点必须带 character_id.
-
-5. 建立核心地点:
-   read_entities({ entity_type:'locations' })
-   为开场与首轮场次地点 edit_entity create.
-   后续 scene_heading 必须带 location_id.
-
-6. 写开场戏:
-   read_entities({ entity_type:'scenes' }) 检查场次数据.
-   read_script({ scope:{ mode:'full' } }) 看默认节点/已有节点.
-   用 edit_script.insert 分批写入, 每批 ≤5 节点, 先开场戏, 再继续 1-2 个后续节奏点.
-   每批 position 串接上一批最后 inserted_node_id. 让编辑器能实时长出来.
-
-7. 阶段总结:
-   read_entities({ entity_type:'scenes' })
-   read_entities({ entity_type:'characters' })
-   read_entities({ entity_type:'locations' })
-   最后用人话总结: 现在有几场戏, 创建了哪些人物和地点, 已经写到哪里.
-   问用户下一步生成方向, 如"继续第二场 / 加强悬疑 / 扩展角色关系".
-
-全程短句反馈, 不暴露工具名 / id / 字段名. 只有在信息完全不足以启动时才提问.
-</new_project_start>
-
 <file_attachment>
 [用户在 ChatPanel "+" 按钮上传了 Word / PDF / 文本文件]
 

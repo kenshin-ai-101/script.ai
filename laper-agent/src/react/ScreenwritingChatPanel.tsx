@@ -50,7 +50,7 @@ type ScreenwritingChatPanelProps = {
     toolName: string;
     input: unknown;
     output: unknown;
-  }) => void;
+  }) => void | Promise<void>;
 };
 
 function ChatPanelHeader({

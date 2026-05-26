@@ -13,8 +13,9 @@ import {
   plateToSlateValue,
   slateValueToPlateRoot,
 } from "../script/plate-serializer";
-import { plainTextToPlateRoot } from "../script/plate-text";
+import { extractPlateText, plainTextToPlateRoot } from "../script/plate-text";
 import { createLoroId } from "./ids";
+import { parseSceneHeading } from "../script/scene-heading";
 import {
   LORO_EPISODE,
   LORO_META,
@@ -283,25 +284,43 @@ export class LoroProjectDoc {
     const scenes = asMap(episode.get(LORO_EPISODE.SCENES));
     if (!scenes) return [];
     const json = scenes.toJSON() as Record<string, unknown>;
+    const plateOrder = sceneOrderFromPlate(this.getPlateValue(episodeId));
     return Object.keys(json)
-      .map((id) => {
+      .map((id, index) => {
         const raw = scenes.get(id);
         const map = asMap(raw);
         if (!map) return null;
-        return readMapEntity<LoroScene>(map, [
-          "id",
-          "name",
-          "locationId",
-          "locationType",
-          "timeOfDay",
-          "description",
-          "artRequirements",
-          "stillImage",
-          "x",
-          "y",
-        ]);
+        return {
+          scene: readMapEntity<LoroScene>(map, [
+            "id",
+            "name",
+            "order",
+            "locationId",
+            "locationType",
+            "timeOfDay",
+            "description",
+            "artRequirements",
+            "stillImage",
+            "x",
+            "y",
+          ]),
+          index,
+        };
       })
-      .filter((s): s is LoroScene => s != null && Boolean(s.id));
+      .filter((entry): entry is { scene: LoroScene; index: number } =>
+        entry != null && Boolean(entry.scene.id),
+      )
+      .sort(
+        (a, b) =>
+          (plateOrder.get(a.scene.id) ??
+            a.scene.order ??
+            Number.MAX_SAFE_INTEGER) -
+            (plateOrder.get(b.scene.id) ??
+              b.scene.order ??
+              Number.MAX_SAFE_INTEGER) ||
+          a.index - b.index,
+      )
+      .map(({ scene }) => scene);
   }
 
   upsertScene(episodeId: string, scene: LoroScene) {
@@ -388,6 +407,10 @@ export class LoroProjectDoc {
     let entry = asMap(beats.get(beat.id));
     if (!entry) entry = beats.setContainer(beat.id, new LoroMap());
     writeMapEntity(entry, { ...beat, id: beat.id });
+    const order = asList(episode.get(LORO_EPISODE.BEATS_ORDER));
+    if (order && !orderContains(order, beat.id)) {
+      order.push(beat.id);
+    }
   }
 
   deleteBeat(episodeId: string, beatId: string) {
@@ -585,11 +608,47 @@ export class LoroProjectDoc {
     return null;
   }
 
+  private scriptCharacters(): LoroCharacter[] {
+    const byId = new Map<string, LoroCharacter>();
+    for (const episode of this.listEpisodes()) {
+      for (const node of this.getPlateValue(episode.id)) {
+        if (!node || typeof node !== "object" || !("type" in node)) continue;
+        if ((node as { type?: unknown }).type !== "character") continue;
+        const id = (node as { characterId?: unknown }).characterId;
+        if (typeof id !== "string" || !id.trim() || byId.has(id)) continue;
+        const name = extractPlateText(node).trim();
+        byId.set(id, { id, name: name || id });
+      }
+    }
+    return [...byId.values()];
+  }
+
+  private scriptLocations(): LoroLocation[] {
+    const byId = new Map<string, LoroLocation>();
+    for (const episode of this.listEpisodes()) {
+      for (const node of this.getPlateValue(episode.id)) {
+        if (!node || typeof node !== "object" || !("type" in node)) continue;
+        if ((node as { type?: unknown }).type !== "scene_heading") continue;
+        const id = (node as { locationId?: unknown }).locationId;
+        if (typeof id !== "string" || !id.trim() || byId.has(id)) continue;
+        const heading = extractPlateText(node).trim();
+        const parsed = parseSceneHeading(heading);
+        byId.set(id, {
+          id,
+          name: parsed.locationName === "—" ? heading || id : parsed.locationName,
+          scoutStatus: "pending",
+        });
+      }
+    }
+    return [...byId.values()];
+  }
+
   listCharacters(): LoroCharacter[] {
-    return listEntities<LoroCharacter>(
+    const characters = listEntities<LoroCharacter>(
       this.entityMap(LORO_PROJECT.CHARACTERS),
       ["id", "name", "gender", "occupation", "age", "bio", "color", "imageNote"],
     );
+    return mergeMissingById(characters, this.scriptCharacters());
   }
 
   addCharacter(input?: Partial<LoroCharacter>) {
@@ -647,7 +706,7 @@ export class LoroProjectDoc {
   }
 
   listLocations(): LoroLocation[] {
-    return listEntities<LoroLocation>(
+    const locations = listEntities<LoroLocation>(
       this.entityMap(LORO_PROJECT.LOCATIONS),
       [
         "id",
@@ -671,14 +730,15 @@ export class LoroProjectDoc {
         "y",
       ],
     );
+    return mergeMissingById(locations, this.scriptLocations());
   }
 
   addLocation(input?: Partial<LoroLocation>) {
     const location: LoroLocation = {
+      ...input,
       id: input?.id ?? createLoroId("loc"),
       name: input?.name ?? "New location",
       scoutStatus: input?.scoutStatus ?? "pending",
-      ...input,
     };
     this.upsertLocation(location);
     return location;
@@ -701,11 +761,11 @@ export class LoroProjectDoc {
 
   addLocationGroup(input?: Partial<LoroLocationGroup>) {
     const group: LoroLocationGroup = {
+      description: input?.description,
+      ...input,
       id: input?.id ?? createLoroId("locgrp"),
       name: input?.name ?? "New group",
       color: input?.color ?? "#526c4b",
-      description: input?.description,
-      ...input,
     };
     this.upsertLocationGroup(group);
     return group;
@@ -852,6 +912,35 @@ function listEntities<T extends { id: string }>(
       return readMapEntity<T>(entry, fields);
     })
     .filter((e): e is T => e != null && Boolean(e.id));
+}
+
+function mergeMissingById<T extends { id: string; name?: string }>(
+  stored: T[],
+  fallback: T[],
+): T[] {
+  const byId = new Map(stored.map((item) => [item.id, item]));
+  for (const item of fallback) {
+    const existing = byId.get(item.id);
+    if (!existing) {
+      byId.set(item.id, item);
+    } else if (!existing.name?.trim() && item.name?.trim()) {
+      byId.set(item.id, { ...existing, name: item.name });
+    }
+  }
+  return [...byId.values()];
+}
+
+function sceneOrderFromPlate(nodes: Descendant[]): Map<string, number> {
+  const order = new Map<string, number>();
+  for (const node of nodes) {
+    if (!node || typeof node !== "object" || !("type" in node)) continue;
+    if ((node as { type?: unknown }).type !== "scene_heading") continue;
+    const sceneId = (node as { sceneId?: unknown }).sceneId;
+    if (typeof sceneId === "string" && sceneId.trim() && !order.has(sceneId)) {
+      order.set(sceneId, order.size);
+    }
+  }
+  return order;
 }
 
 function upsertEntity(
