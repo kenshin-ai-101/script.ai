@@ -13,7 +13,7 @@ import {
   plateToSlateValue,
   slateValueToPlateRoot,
 } from "../script/plate-serializer";
-import { extractPlateText, plainTextToPlateRoot } from "../script/plate-text";
+import { extractPlateText, createDefaultPlateRoot } from "../script/plate-text";
 import { createLoroId } from "./ids";
 import { parseSceneHeading } from "../script/scene-heading";
 import {
@@ -52,6 +52,7 @@ function asText(value: unknown): LoroText | null {
 }
 
 function setLoroTextContent(text: LoroText, content: string) {
+  if (text.toString() === content) return;
   const len = text.length;
   if (len > 0) text.delete(0, len);
   if (content.length > 0) text.insert(0, content);
@@ -74,8 +75,27 @@ function writeMapEntity(map: LoroMap, entity: Record<string, unknown>) {
   for (const [key, value] of Object.entries(entity)) {
     if (value === undefined || value === null) continue;
     if (typeof value === "object") continue;
+    if (map.get(key) === value) continue;
     map.set(key, value as string | number | boolean);
   }
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(sortJson(value));
+}
+
+function sortJson(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(sortJson);
+  }
+  if (!value || typeof value !== "object") {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, child]) => [key, sortJson(child)]),
+  );
 }
 
 function ensureEpisodeContainers(episode: LoroMap) {
@@ -186,6 +206,7 @@ export class LoroProjectDoc {
   }
 
   setActiveEpisodeId(episodeId: string) {
+    if (this.getActiveEpisodeId() === episodeId) return;
     this.getMetaMap().set(LORO_META.ACTIVE_EPISODE_ID, episodeId);
   }
 
@@ -256,12 +277,12 @@ export class LoroProjectDoc {
     const episode = this.getEpisodeMap(episodeId);
     const plate = readPlateJsonFromEpisode(episode);
     if (plate) return plateToSlateValue(plate);
-    return plateToSlateValue(plainTextToPlateRoot(""));
+    return plateToSlateValue(createDefaultPlateRoot());
   }
 
   getPlateRoot(episodeId: string) {
     const episode = this.getEpisodeMap(episodeId);
-    return readPlateJsonFromEpisode(episode) ?? plainTextToPlateRoot("");
+    return readPlateJsonFromEpisode(episode) ?? createDefaultPlateRoot();
   }
 
   setPlateValue(episodeId: string, nodes: Descendant[]) {
@@ -270,6 +291,10 @@ export class LoroProjectDoc {
 
   setPlateRoot(episodeId: string, plate: unknown) {
     const episode = this.getEpisodeMap(episodeId);
+    const current = readPlateJsonFromEpisode(episode);
+    if (current && stableJson(current) === stableJson(plate)) {
+      return;
+    }
     writePlateRootToEpisode(episode, plate);
     this.getMetaMap().set(LORO_META.UPDATED_AT, new Date().toISOString());
   }
@@ -646,7 +671,19 @@ export class LoroProjectDoc {
   listCharacters(): LoroCharacter[] {
     const characters = listEntities<LoroCharacter>(
       this.entityMap(LORO_PROJECT.CHARACTERS),
-      ["id", "name", "gender", "occupation", "age", "bio", "color", "imageNote"],
+      [
+        "id",
+        "name",
+        "gender",
+        "occupation",
+        "age",
+        "bio",
+        "color",
+        "avatar",
+        "imageNote",
+        "x",
+        "y",
+      ],
     );
     return mergeMissingById(characters, this.scriptCharacters());
   }
@@ -660,7 +697,10 @@ export class LoroProjectDoc {
       age: input?.age,
       bio: input?.bio,
       color: input?.color,
+      avatar: input?.avatar,
       imageNote: input?.imageNote,
+      x: input?.x,
+      y: input?.y,
     };
     this.upsertCharacter(character);
     return character;

@@ -92,8 +92,12 @@ export function ProjectListView({ mode }: { mode: ProjectListMode }) {
   }, [shell.userFallback]);
 
   const handleCreate = useCallback(() => {
-    void beginCreateProject((projectId, options) => {
-      router.push(pathAfterCreateProject(locale, projectId, options));
+    void beginCreateProject((projectId) => {
+      router.push(
+        pathAfterCreateProject(locale, projectId, {
+          showCreateSuccessToast: true,
+        }),
+      );
     });
   }, [locale, router]);
 

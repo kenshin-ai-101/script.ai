@@ -58,8 +58,11 @@ export async function createAppProject(input?: {
   title?: string;
   content?: string;
   plateRoot?: unknown;
+  skipQuotaCheck?: boolean;
 }): Promise<AppProject> {
-  await assertCanCreateProject();
+  if (!input?.skipQuotaCheck) {
+    await assertCanCreateProject();
+  }
   const userId = await requireUserId();
   if (isRemoteProjectsEnabled()) {
     return createRemoteProject(userId, input);

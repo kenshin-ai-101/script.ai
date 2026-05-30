@@ -284,6 +284,10 @@ export function createScreenplayToolDefinitions() {
               age: z.string().optional(),
               bio: z.string().optional(),
               color: z.string().optional(),
+              avatar: z.string().optional(),
+              imageNote: z.string().optional(),
+              x: z.number().optional(),
+              y: z.number().optional(),
             }),
           )
           .max(40)

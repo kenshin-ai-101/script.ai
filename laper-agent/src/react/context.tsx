@@ -2,12 +2,13 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
+
+import { useAiPanelOpen } from "./ai-panel-store";
 
 export type ScreenwritingAgentLabels = {
   title: string;
@@ -24,6 +25,8 @@ export type ScreenwritingAgentLabels = {
   error: string;
   send: string;
   stop: string;
+  attachFiles: string;
+  quotaExceeded: string;
   sessionTitle: string;
   sessionUntitled: string;
   sessionUnitMsg: string;
@@ -46,6 +49,8 @@ export type ScreenwritingAgentLabels = {
   toolEditProjectMeta: string;
   toolEditCharacters: string;
   toolEditLocations: string;
+  toolEditBeats: string;
+  toolEditScenes: string;
   toolReadEntitiesCharacters: string;
   toolReadEntitiesLocations: string;
 };
@@ -65,6 +70,9 @@ const defaultLabels: ScreenwritingAgentLabels = {
   error: "Could not reach the chat service.",
   send: "Send",
   stop: "Stop",
+  attachFiles: "Files",
+  quotaExceeded:
+    "Monthly chat limit reached. Upgrade your plan or wait until next month.",
   sessionTitle: "Conversations",
   sessionUntitled: "Untitled",
   sessionUnitMsg: "messages",
@@ -86,6 +94,8 @@ const defaultLabels: ScreenwritingAgentLabels = {
   toolEditProjectMeta: "Updated project info",
   toolEditCharacters: "Created characters",
   toolEditLocations: "Created locations",
+  toolEditBeats: "Updated beats",
+  toolEditScenes: "Created scenes",
   toolReadEntitiesCharacters: "Reviewed characters",
   toolReadEntitiesLocations: "Reviewed locations",
 };
@@ -113,7 +123,7 @@ export function ScreenwritingAgentProvider({
   labels?: Partial<ScreenwritingAgentLabels>;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, toggleOpen } = useAiPanelOpen();
   const [pendingInitialUserMessage, setPendingInitialUserMessage] = useState<
     string | null
   >(null);
@@ -121,10 +131,6 @@ export function ScreenwritingAgentProvider({
     () => ({ ...defaultLabels, ...labelsProp }),
     [labelsProp],
   );
-
-  const toggleOpen = useCallback(() => {
-    setOpen((v) => !v);
-  }, []);
 
   const value = useMemo(
     () => ({
@@ -139,6 +145,7 @@ export function ScreenwritingAgentProvider({
     [
       projectId,
       open,
+      setOpen,
       toggleOpen,
       labels,
       pendingInitialUserMessage,

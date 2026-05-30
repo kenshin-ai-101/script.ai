@@ -22,7 +22,7 @@ async function handle(request: Request, pathSegments: string[]) {
     }
   }
 
-  return dispatchLaperApi(path, auth.client, auth.user, body);
+  return dispatchLaperApi(path, auth.client, auth.user, body, request.method);
 }
 
 type RouteContext = { params: Promise<{ path: string[] }> };

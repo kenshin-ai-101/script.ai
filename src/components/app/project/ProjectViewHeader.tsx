@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { House, PanelLeft, Share2 } from "lucide-react";
 
-import { openSettingsHash } from "@/hooks/use-app-hash";
+import { ProjectShareModal } from "@/components/app/project/collab/ProjectShareModal";
+import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { localePath } from "@/lib/paths";
 
@@ -19,6 +21,8 @@ export function ProjectViewHeader({
 }: ProjectViewHeaderProps) {
   const { dict, locale } = useDictionary();
   const p = dict.app.project;
+  const { projectId } = useProjectScript();
+  const [shareOpen, setShareOpen] = useState(false);
 
   return (
     <header className="relative flex shrink-0 items-center justify-between py-2 pl-3 pr-4">
@@ -52,12 +56,19 @@ export function ProjectViewHeader({
       </div>
       <button
         type="button"
-        onClick={() => openSettingsHash("referrals")}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-sidebar-accent"
+        onClick={() => projectId && setShareOpen(true)}
+        disabled={!projectId}
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-sidebar-accent disabled:opacity-50"
       >
         <Share2 className="h-4 w-4" strokeWidth={1.75} />
-        {p.header.share}
+        {dict.collab.shareButton}
       </button>
+      {shareOpen && projectId ? (
+        <ProjectShareModal
+          projectId={projectId}
+          onClose={() => setShareOpen(false)}
+        />
+      ) : null}
     </header>
   );
 }

@@ -33,6 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${montserrat.variable} ${courierPrime.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans">{children}</body>

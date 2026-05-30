@@ -8,6 +8,7 @@ import { WritingStatsModal } from "@/components/app/project/WritingStatsModal";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { ScriptEditorCanvas } from "@/components/app/project/ScriptEditorCanvas";
 import { ScriptEditorFooter } from "@/components/app/project/ScriptEditorFooter";
+import { StoryOutlineView } from "@/components/app/project/beats/StoryOutlineView";
 import { ScriptCoverView } from "@/components/app/project/ScriptCoverView";
 import { ScriptViewModeToggle } from "@/components/app/project/ScriptViewModeToggle";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -37,6 +38,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     selectedSceneId,
     syncStatus,
     syncReady,
+    persist,
   } = useProjectScript();
 
   const scriptMetrics = useMemo(() => {
@@ -64,6 +66,40 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
       savePlate(nodes);
     },
     [savePlate],
+  );
+
+  const storyOutline = useMemo(() => {
+    if (!projectDoc) return "";
+    return projectDoc.getStoryOutline(episodeId);
+  }, [projectDoc, episodeId, remoteApplyRevision]);
+
+  const outlineTitle = useMemo(() => {
+    if (!projectDoc) return title;
+    const cover = projectDoc.getCoverMeta();
+    const episode = projectDoc
+      .listEpisodes()
+      .find((entry) => entry.id === episodeId);
+    return (
+      cover.projectTitle?.trim() ||
+      episode?.title?.trim() ||
+      title ||
+      p.beats.unnamed
+    );
+  }, [projectDoc, episodeId, title, p.beats.unnamed, remoteApplyRevision]);
+
+  const outlineDate = useMemo(() => {
+    if (!projectDoc) return "";
+    return projectDoc.getCoverMeta().coverDate ?? "";
+  }, [projectDoc, remoteApplyRevision]);
+
+  const saveStoryOutline = useCallback(
+    async (text: string) => {
+      if (!projectDoc) return;
+      if (projectDoc.getStoryOutline(episodeId) === text) return;
+      projectDoc.setStoryOutline(episodeId, text);
+      await persist();
+    },
+    [projectDoc, episodeId, persist],
   );
 
   if (!hydrated || loading) {
@@ -94,10 +130,9 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
             <button
               type="button"
               onClick={() => setStatsOpen(true)}
-              disabled={!scriptMetrics}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-sidebar-accent disabled:opacity-40"
-              title={p.writingProgress}
-              aria-label={p.writingProgress}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-sidebar-accent"
+              title={p.stats.writingTitle}
+              aria-label={p.stats.writingTitle}
             >
               <BarChart3 className="h-4 w-4" strokeWidth={1.75} />
             </button>
@@ -107,6 +142,14 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
 
       {viewMode === "cover" ? (
         <ScriptCoverView title={title} />
+      ) : viewMode === "outline" ? (
+        <StoryOutlineView
+          title={outlineTitle}
+          dateLabel={outlineDate}
+          value={storyOutline}
+          placeholder={p.beats.board.storyOutlinePlaceholder}
+          onChange={(text) => void saveStoryOutline(text)}
+        />
       ) : (
         <ScriptEditorCanvas
           footer={
@@ -125,7 +168,6 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
             editorKey={`${projectId}-${remoteApplyRevision}`}
             initialValue={plateValue}
             placeholder={dict.app.editorPlaceholder}
-            shortcutsHint={dict.app.editor.shortcuts}
             scriptFormat={scriptFormat}
             paginationMode={paginationMode}
             scrollToNodeIndex={selectedSceneNodeIndex}
@@ -134,13 +176,10 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
         </ScriptEditorCanvas>
       )}
 
-      {scriptMetrics ? (
-        <WritingStatsModal
-          open={statsOpen}
-          onClose={() => setStatsOpen(false)}
-          metrics={scriptMetrics}
-        />
-      ) : null}
+      <WritingStatsModal
+        open={statsOpen}
+        onClose={() => setStatsOpen(false)}
+      />
     </div>
   );
 }

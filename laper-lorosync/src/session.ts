@@ -6,7 +6,6 @@ import { LoroDoc, type VersionVector } from "loro-crdt";
 import { getLoroSnapshot, putLoroSnapshot } from "@laper/loro/idb";
 import { LoroProjectDoc } from "@laper/loro/loro/project-doc";
 import { syncScenesFromPlate } from "@laper/loro/loro/scenes-sync";
-import { extractPlateText } from "@laper/loro/script/plate-text";
 import { DEFAULT_PROJECT_EPISODE_ID } from "@laper/shared/project-routes";
 import { isLoroWebSyncEnabled } from "@laper/shared/app-storage";
 
@@ -32,6 +31,15 @@ let tabListenerInstalled = false;
 
 function sessionKey(userId: string, projectId: string) {
   return `${userId}:${projectId}`;
+}
+
+function sameVersion(a: VersionVector, b: VersionVector) {
+  const left = versionToJson(a);
+  const right = versionToJson(b);
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) return false;
+  return leftKeys.every((key) => left[key] === right[key]);
 }
 
 function ensureTabListener() {
@@ -63,13 +71,6 @@ async function loadDoc(userId: string, projectId: string) {
   return doc;
 }
 
-function episodeHasScriptContent(
-  projectDoc: LoroProjectDoc,
-  episodeId: string,
-): boolean {
-  return extractPlateText(projectDoc.getPlateRoot(episodeId)).trim().length > 0;
-}
-
 async function persistDoc(userId: string, projectId: string, doc: LoroDoc) {
   const snapshot = doc.export({ mode: "snapshot" });
   await putLoroSnapshot({
@@ -87,6 +88,7 @@ export class LoroProjectSession {
   private ws: LoroWsClient | null = null;
   private wsStatus: LoroScriptSyncStatus = "local";
   private lastSentVV: VersionVector | null = null;
+  private lastSnapshotSentAt = 0;
   private refCount = 1;
   private _projectDoc: LoroProjectDoc;
   episodeId: string;
@@ -132,35 +134,10 @@ export class LoroProjectSession {
     sessions.set(key, session);
     try {
       await session.connectWs();
-      await session.bootstrapRemote();
     } catch (err) {
-      console.warn("[loro] Remote bootstrap failed; using local doc", err);
+      console.warn("[loro] Remote sync failed; using local doc", err);
     }
     return session;
-  }
-
-  /** Wait for lorosync to hydrate an empty local snapshot (remote projects). */
-  async bootstrapRemote(timeoutMs = 18_000): Promise<void> {
-    if (!isLoroWebSyncEnabled()) return;
-    if (episodeHasScriptContent(this._projectDoc, this.episodeId)) return;
-
-    await new Promise<void>((resolve) => {
-      const finish = () => {
-        clearTimeout(timer);
-        this.listeners.delete(onChange);
-        resolve();
-      };
-
-      const onChange = () => {
-        if (episodeHasScriptContent(this._projectDoc, this.episodeId)) {
-          finish();
-        }
-      };
-
-      const timer = setTimeout(finish, timeoutMs);
-      this.listeners.add(onChange);
-      onChange();
-    });
   }
 
   setEpisodeId(episodeId: string) {
@@ -228,8 +205,11 @@ export class LoroProjectSession {
           this.wsStatus = state as LoroScriptSyncStatus;
           this.notify();
         },
-        onError: () => {
-          this.wsStatus = "error";
+        onError: (message) => {
+          this.wsStatus =
+            message === "permission_denied" || message === "permission_revoked"
+              ? "error"
+              : "DISCONNECTED";
           this.notify();
         },
         onUpdate: (bytes) => {
@@ -301,16 +281,18 @@ export class LoroProjectSession {
   }
 
   private pushWsUpdate() {
-    if (!this.ws) return;
+    if (!this.ws) return false;
     const from = this.lastSentVV ?? this.doc.version();
+    const to = this.doc.version();
+    if (sameVersion(from, to)) return false;
     const update = this.doc.export({
       mode: "update",
       from: this.lastSentVV ?? undefined,
     });
-    if (!update.length) return;
-    const to = this.doc.version();
+    if (!update.length) return false;
     this.ws.sendUpdate(update, versionToJson(from), versionToJson(to));
     this.lastSentVV = to;
+    return true;
   }
 
   async flush() {
@@ -325,10 +307,14 @@ export class LoroProjectSession {
 
     if (this.ws?.isReady()) {
       try {
-        this.pushWsUpdate();
-        const snapshot = this.doc.export({ mode: "snapshot" });
-        if (snapshot.length > 0) {
+        const pushedUpdate = this.pushWsUpdate();
+        const now = Date.now();
+        const shouldSendSnapshot =
+          pushedUpdate && now - this.lastSnapshotSentAt > 30_000;
+        if (shouldSendSnapshot) {
+          const snapshot = this.doc.export({ mode: "snapshot" });
           this.ws.sendSnapshot(snapshot);
+          this.lastSnapshotSentAt = now;
           if (process.env.NODE_ENV !== "production") {
             console.info(
               "[lorosync] pushed snapshot",

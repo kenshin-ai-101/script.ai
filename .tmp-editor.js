@@ -1,0 +1,1 @@
+import{j as r}from"./mdx-alternatives-en-celtx-DeSbAe0w.js";import{ai as e,__tla as n}from"./index-bhaSoVWv.js";let t,c=Promise.all([(()=>{try{return n}catch{}})()]).then(async()=>{t=function({children:a,fallback:l=null}){return e()?r.jsx(r.Fragment,{children:l}):r.jsx(r.Fragment,{children:a})}});export{t as E,c as __tla};

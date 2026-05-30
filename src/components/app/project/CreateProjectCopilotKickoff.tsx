@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { useScreenwritingAgent } from "@laper/agent/react";
@@ -9,7 +9,6 @@ import { useProjectScript } from "@/components/app/project/project-script-contex
 import {
   CREATE_PROJECT_COPILOT_QUERY,
   consumeCreateProjectCopilotPrompt,
-  consumeCreateProjectStartKick,
   peekCreateProjectStartKick,
 } from "@/lib/create-project-copilot-kickoff";
 
@@ -18,8 +17,8 @@ type CreateProjectCopilotKickoffProps = {
 };
 
 /**
- * After「新建」with a story prompt: open Laper AI and queue the first user message.
- * Matches production: create project → script editor → copilot panel → POST /v1/chat.
+ * After create-with-prompt: queue the first user message; auto-expand Laper AI only
+ * when the kick payload requests it (e.g. /app/new, not Projects → New Script).
  */
 export function CreateProjectCopilotKickoff({
   projectId,
@@ -28,44 +27,48 @@ export function CreateProjectCopilotKickoff({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { setOpen, setPendingInitialUserMessage } = useScreenwritingAgent();
-  const { loading, projectDoc, plateValue } = useProjectScript();
-  const startedRef = useRef(false);
+  const { loading, projectDoc } = useProjectScript();
 
   useEffect(() => {
-    if (startedRef.current) return;
     const hasLegacyQuery =
       searchParams.get(CREATE_PROJECT_COPILOT_QUERY) === "1";
     const pending = peekCreateProjectStartKick(projectId);
     if (!hasLegacyQuery && !pending) return;
 
-    const localDataReady = !loading && !!projectDoc && plateValue != null;
-
+    const localDataReady = !loading && !!projectDoc;
     if (!localDataReady) return;
 
-    const payload = consumeCreateProjectStartKick(projectId);
     const prompt =
-      payload?.text ?? consumeCreateProjectCopilotPrompt(projectId);
+      pending?.text?.trim() ??
+      (hasLegacyQuery ? consumeCreateProjectCopilotPrompt(projectId) : null);
+    const shouldAutoOpen = pending?.autoOpen === true || hasLegacyQuery;
     if (!prompt?.trim()) {
+      if (hasLegacyQuery) {
+        const next = new URLSearchParams(searchParams.toString());
+        next.delete(CREATE_PROJECT_COPILOT_QUERY);
+        const qs = next.toString();
+        router.replace(qs ? `${pathname}?${qs}` : pathname);
+      }
+      return;
+    }
+
+    // Keep sessionStorage until the chat panel sends the first message so remounts
+    // can re-apply pending prompt (and optional auto-open).
+    setPendingInitialUserMessage(prompt.trim());
+    if (shouldAutoOpen) {
+      setOpen(true);
+    }
+
+    if (hasLegacyQuery) {
       const next = new URLSearchParams(searchParams.toString());
       next.delete(CREATE_PROJECT_COPILOT_QUERY);
       const qs = next.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname);
-      return;
     }
-
-    startedRef.current = true;
-    setPendingInitialUserMessage(prompt.trim());
-    setOpen(true);
-
-    const next = new URLSearchParams(searchParams.toString());
-    next.delete(CREATE_PROJECT_COPILOT_QUERY);
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname);
   }, [
     projectId,
     loading,
     pathname,
-    plateValue,
     projectDoc,
     router,
     searchParams,

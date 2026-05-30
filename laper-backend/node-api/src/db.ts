@@ -1,5 +1,7 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
+import { MONTHLY_AI_CREDITS } from "./credits-config";
+
 export type DbProject = {
   id: string;
   user_id: string;
@@ -53,7 +55,7 @@ export async function ensureUserProfile(client: SupabaseClient, user: User) {
   const code = user.id.replace(/-/g, "").slice(0, 8).toUpperCase();
   await client.from("laper_user_profiles").insert({
     user_id: user.id,
-    credit_balance: 100,
+    credit_balance: MONTHLY_AI_CREDITS,
     referral_code: code,
   });
 }

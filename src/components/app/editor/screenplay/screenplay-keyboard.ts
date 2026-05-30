@@ -2,6 +2,9 @@ import { Editor, Element, Node, Path, Transforms } from "slate";
 
 import type { ScreenplayElementType } from "@/types/slate-screenplay";
 
+/** Block types that skip Tab / Enter smart-break (onboarding tips). */
+export const TIPS_BLOCK_TYPE = "tips" as const;
+
 /** Production `screenplay-break` map (_i). */
 export const SMART_BREAK_MAP: Partial<
   Record<ScreenplayElementType, ScreenplayElementType>
@@ -83,6 +86,13 @@ export function getLastTypeBeforeActionTab() {
   return lastTypeBeforeActionTab;
 }
 
+/** Read and clear Sn (production Tab-on-empty-action uses Sn only once). */
+export function consumeLastTypeBeforeActionTab() {
+  const value = lastTypeBeforeActionTab;
+  lastTypeBeforeActionTab = null;
+  return value;
+}
+
 export function getActiveBlockEntry(editor: Editor) {
   const { selection } = editor;
   if (!selection) return null;
@@ -94,7 +104,7 @@ export function getActiveBlockEntry(editor: Editor) {
   const [node, path] = match;
   if (!Element.isElement(node) || !("type" in node)) return null;
   return {
-    type: node.type as ScreenplayElementType,
+    type: node.type as ScreenplayElementType | typeof TIPS_BLOCK_TYPE,
     path,
     node,
   };
@@ -133,9 +143,8 @@ export function resolveTabTarget(
     if (text.length > 0) {
       return null; // signal: insert new action block
     }
-    const prev =
-      getLastTypeBeforeActionTab() ?? previousBlockType(editor, path);
-    const fromCharacter = prev === "character";
+    const remembered = consumeLastTypeBeforeActionTab();
+    const fromCharacter = remembered === "character";
     if (shiftKey) {
       return fromCharacter ? "character" : "scene_heading";
     }
@@ -164,5 +173,5 @@ export function shouldOpenSelectorAfterType(
 }
 
 export function isMentionTriggerAllowed(beforeCursor: string) {
-  return beforeCursor.length === 0 || /[\s"']$/.test(beforeCursor);
+  return beforeCursor !== "@";
 }

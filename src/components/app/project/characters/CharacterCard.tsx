@@ -30,6 +30,8 @@ type CharacterCardProps = {
   };
   onSelect: () => void;
   onEdit: () => void;
+  onGenerate: () => void;
+  generating?: boolean;
 };
 
 function StatBadge({
@@ -54,6 +56,8 @@ export function CharacterCard({
   labels,
   onSelect,
   onEdit,
+  onGenerate,
+  generating = false,
 }: CharacterCardProps) {
   const displayName = character.name?.trim() || labels.unnamed;
   const color = normalizeCharacterColor(character.color);
@@ -123,12 +127,17 @@ export function CharacterCard({
       <div className="flex gap-2 px-3 pb-3">
         <button
           type="button"
+          disabled={generating}
           onClick={(event) => {
             event.stopPropagation();
+            onGenerate();
           }}
-          className="inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-border bg-background px-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent"
+          className="inline-flex h-7 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-border bg-background px-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent disabled:cursor-wait disabled:opacity-60"
         >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden />
+          <Sparkles
+            className={["h-3.5 w-3.5", generating ? "animate-spin" : ""].join(" ")}
+            aria-hidden
+          />
           {labels.generate}
         </button>
         <button

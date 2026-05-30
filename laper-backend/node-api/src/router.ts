@@ -2,6 +2,7 @@ import type { User } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import * as ai from "./handlers/ai";
+import * as collab from "./handlers/collab";
 import * as community from "./handlers/community";
 import * as projects from "./handlers/projects";
 import * as subscription from "./handlers/subscription";
@@ -14,6 +15,15 @@ type Handler = (
   user: User,
   body: Record<string, unknown>,
 ) => Promise<Response>;
+
+const PROJECT_ID =
+  "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+function matchProjectRoute(path: string, suffix: string): string | null {
+  const re = new RegExp(`^projects/(${PROJECT_ID})${suffix}$`, "i");
+  const match = path.match(re);
+  return match?.[1] ?? null;
+}
 
 const routes: Record<string, Handler> = {
   "projects/list": (c, u, b) => projects.projectsList(c, u.id, b),
@@ -52,6 +62,8 @@ const routes: Record<string, Handler> = {
   "ai/design/list": (c, u, b) => ai.designList(c, u.id, b),
   "ai/design/retry": (c, u, b) => ai.designRetry(c, u.id, b),
   "ai/design/delete": (c, u, b) => ai.designDelete(c, u.id, b),
+  "ai/character-portrait/generate": (c, u, b) =>
+    ai.characterPortraitGenerate(c, u.id, b),
   "ai/gen-tasks/create": (c, u, b) => ai.genTasksCreate(c, u.id, b),
   "ai/gen-tasks/list": (c, u, b) => ai.genTasksList(c, u.id, b),
   "ai/gen-tasks/retry": (c, u, b) => ai.genTasksRetry(c, u.id, b),
@@ -63,7 +75,106 @@ export async function dispatchLaperApi(
   client: SupabaseClient,
   user: User,
   body: Record<string, unknown>,
+  method: string = "POST",
 ): Promise<Response> {
+  const projectIdCollab = matchProjectRoute(path, "/collab");
+  if (projectIdCollab && method === "GET") {
+    try {
+      return await collab.collabGetState(client, user, projectIdCollab);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Internal server error";
+      console.error(`[laper-api] ${path}`, err);
+      return apiFail(message, 500, 500);
+    }
+  }
+
+  const accessModeProjectId = matchProjectRoute(path, "/collab/access-mode");
+  if (accessModeProjectId) {
+    try {
+      return await collab.collabSetAccessMode(
+        client,
+        user.id,
+        accessModeProjectId,
+        body,
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Internal server error";
+      console.error(`[laper-api] ${path}`, err);
+      return apiFail(message, 500, 500);
+    }
+  }
+
+  const viewerExportProjectId = matchProjectRoute(path, "/collab/viewer-export");
+  if (viewerExportProjectId) {
+    try {
+      return await collab.collabSetViewerCanExport(
+        client,
+        user.id,
+        viewerExportProjectId,
+        body,
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Internal server error";
+      console.error(`[laper-api] ${path}`, err);
+      return apiFail(message, 500, 500);
+    }
+  }
+
+  const memberUpdateProjectId = matchProjectRoute(
+    path,
+    "/collab/members/update",
+  );
+  if (memberUpdateProjectId) {
+    try {
+      return await collab.collabUpdateMemberRole(
+        client,
+        user.id,
+        memberUpdateProjectId,
+        body,
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Internal server error";
+      console.error(`[laper-api] ${path}`, err);
+      return apiFail(message, 500, 500);
+    }
+  }
+
+  const memberRemoveProjectId = matchProjectRoute(
+    path,
+    "/collab/members/remove",
+  );
+  if (memberRemoveProjectId) {
+    try {
+      return await collab.collabRemoveMember(
+        client,
+        user.id,
+        memberRemoveProjectId,
+        body,
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Internal server error";
+      console.error(`[laper-api] ${path}`, err);
+      return apiFail(message, 500, 500);
+    }
+  }
+
+  const joinProjectId = matchProjectRoute(path, "/join");
+  if (joinProjectId) {
+    try {
+      return await collab.collabJoinProject(client, user, joinProjectId);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Internal server error";
+      console.error(`[laper-api] ${path}`, err);
+      return apiFail(message, 500, 500);
+    }
+  }
+
   const handler = routes[path];
   if (!handler) {
     return apiFail(`Unknown endpoint: ${path}`, 404);

@@ -20,8 +20,8 @@ import {
 } from "@/components/app/editor/screenplay/ScriptFormatContext";
 import { ScriptPaperTexture } from "@/components/app/editor/screenplay/ScriptPaperTexture";
 import { CharacterMentionMenu } from "@/components/app/editor/screenplay/CharacterMentionMenu";
+import { ScreenplayTipsBlock } from "@/components/app/editor/screenplay/ScreenplayTipsBlock";
 import {
-  insertBlock,
   insertBlockAfter,
   setBlockType,
 } from "@/components/app/editor/screenplay/block-utils";
@@ -35,13 +35,16 @@ import {
   VOID_BREAK_MAP,
   getActiveBlockEntry,
   isMentionTriggerAllowed,
+  rememberTypeBeforeActionTab,
   resolveTabTarget,
+  TIPS_BLOCK_TYPE,
 } from "@/components/app/editor/screenplay/screenplay-keyboard";
 import { ScreenplayMention } from "@/components/app/editor/screenplay/ScreenplayMention";
 import { useScriptPagination } from "@/hooks/use-script-pagination";
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import type { PaginationMode, ScriptFormat } from "@/lib/project-script-ui";
 import { useDictionary } from "@/i18n/dictionary-context";
+import type { LoroCharacter, LoroLocation } from "@/lib/laper-loro";
 import type { ScreenplayElementType } from "@/types/slate-screenplay";
 
 type PlateScreenplayEditorProps = {
@@ -50,7 +53,6 @@ type PlateScreenplayEditorProps = {
   onChange: (payload: { nodes: Descendant[] }) => void;
   placeholder?: string;
   formatLabel?: string;
-  shortcutsHint?: string;
   /** Slate node index of scene heading to scroll into view (production scene list). */
   scrollToNodeIndex?: number | null;
   scriptFormat?: ScriptFormat;
@@ -70,7 +72,8 @@ function withScreenplayBlocks(editor: ReturnType<typeof withReact>) {
   editor.isVoid = (element) => {
     return (
       (Element.isElement(element) &&
-        VOID_BLOCK_TYPES.has(element.type as ScreenplayElementType)) ||
+        (element.type === "tips" ||
+          VOID_BLOCK_TYPES.has(element.type as ScreenplayElementType))) ||
       isVoid(element)
     );
   };
@@ -84,9 +87,20 @@ function withScreenplayBlocks(editor: ReturnType<typeof withReact>) {
 
     const { type } = entry;
 
+    if (type === TIPS_BLOCK_TYPE) {
+      const nextPath = [...entry.path];
+      nextPath[0] += 1;
+      if (nextPath[0] < editor.children.length) {
+        const point = Editor.start(editor, nextPath);
+        Transforms.select(editor, point);
+      }
+      return;
+    }
+
     if (VOID_BLOCK_TYPES.has(type)) {
       const nextType = VOID_BREAK_MAP[type];
       if (nextType) {
+        rememberTypeBeforeActionTab(type as ScreenplayElementType);
         insertBlockAfter(editor, nextType);
       } else {
         insertBreak();
@@ -96,6 +110,7 @@ function withScreenplayBlocks(editor: ReturnType<typeof withReact>) {
 
     const nextType = SMART_BREAK_MAP[type];
     if (nextType) {
+      rememberTypeBeforeActionTab(type as ScreenplayElementType);
       insertBlockAfter(editor, nextType);
       return;
     }
@@ -109,12 +124,29 @@ function withScreenplayBlocks(editor: ReturnType<typeof withReact>) {
 const EDITOR_SURFACE_CLASS =
   "relative z-10 min-h-full pb-[40em] pl-16 pr-12 md:pl-24 md:pr-20 lg:pl-32 lg:pr-28 caret-primary selection:bg-primary/30 outline-none [&>*:first-child]:mt-8";
 
+const DEFAULT_TIP_TYPES = ["tab", "enter", "mention"] as const;
+
+function normalizeOnboardingTips(nodes: Descendant[]) {
+  return nodes.map((node, index) => {
+    if (
+      index >= DEFAULT_TIP_TYPES.length ||
+      !Element.isElement(node) ||
+      node.type !== TIPS_BLOCK_TYPE
+    ) {
+      return node;
+    }
+    return {
+      ...node,
+      tipType: DEFAULT_TIP_TYPES[index],
+    } as Descendant;
+  });
+}
+
 export function PlateScreenplayEditor({
   editorKey,
   initialValue,
   onChange,
   placeholder,
-  shortcutsHint,
   scrollToNodeIndex = null,
   scriptFormat = "hollywood",
   paginationMode = "page",
@@ -125,6 +157,18 @@ export function PlateScreenplayEditor({
   const pageShellRef = useRef<HTMLDivElement>(null);
   const characters = useMemo(
     () => projectDoc?.listCharacters() ?? [],
+    [projectDoc],
+  );
+  const locations = useMemo(
+    () => projectDoc?.listLocations() ?? [],
+    [projectDoc],
+  );
+
+  const createLocation = useCallback(
+    (name: string): LoroLocation | null => {
+      if (!projectDoc) return null;
+      return projectDoc.addLocation({ name });
+    },
     [projectDoc],
   );
 
@@ -139,11 +183,13 @@ export function PlateScreenplayEditor({
     [editorKey],
   );
 
-  const [value, setValue] = useState<Descendant[]>(initialValue);
+  const [value, setValue] = useState<Descendant[]>(() =>
+    normalizeOnboardingTips(initialValue),
+  );
   const { scheduleCalculation } = useScriptPagination(pageShellRef, paginationMode);
 
   useEffect(() => {
-    setValue(initialValue);
+    setValue(normalizeOnboardingTips(initialValue));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- initialValue is tied to editorKey remount
   }, [editorKey]);
 
@@ -158,15 +204,22 @@ export function PlateScreenplayEditor({
 
   const renderElement = useCallback(
     (props: RenderElementProps) => {
-      if (
-        Element.isElement(props.element) &&
-        props.element.type === "mention"
-      ) {
+      if (Element.isElement(props.element) && props.element.type === "mention") {
         return <ScreenplayMention {...props} />;
       }
-      return <ScreenplayElement {...props} characters={characters} />;
+      if (Element.isElement(props.element) && props.element.type === "tips") {
+        return <ScreenplayTipsBlock {...props} />;
+      }
+      return (
+        <ScreenplayElement
+          {...props}
+          characters={characters}
+          locations={locations}
+          onCreateLocation={createLocation}
+        />
+      );
     },
-    [characters],
+    [characters, createLocation, locations],
   );
 
   useEffect(() => {
@@ -195,7 +248,7 @@ export function PlateScreenplayEditor({
       if (!entry) return;
 
       const target = resolveTabTarget(
-        entry.type,
+        entry.type as ScreenplayElementType,
         event.shiftKey,
         editor,
         entry.path,
@@ -216,18 +269,36 @@ export function PlateScreenplayEditor({
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
       if (event.key === "Tab") {
+        const entry = getActiveBlockEntry(editor);
+        if (entry?.type === TIPS_BLOCK_TYPE) {
+          event.preventDefault();
+          const nextPath = [...entry.path];
+          nextPath[0] += 1;
+          if (nextPath[0] < editor.children.length) {
+            const point = Editor.start(editor, nextPath);
+            Transforms.select(editor, point);
+          }
+          return;
+        }
         handleTab(event);
-        return;
-      }
-
-      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        insertBlock(editor, "scene_heading");
         return;
       }
 
       const entry = getActiveBlockEntry(editor);
       if (!entry) return;
+
+      if (entry.type === TIPS_BLOCK_TYPE) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const nextPath = [...entry.path];
+          nextPath[0] += 1;
+          if (nextPath[0] < editor.children.length) {
+            const point = Editor.start(editor, nextPath);
+            Transforms.select(editor, point);
+          }
+        }
+        return;
+      }
 
       if (
         VOID_BLOCK_TYPES.has(entry.type) &&
@@ -252,11 +323,19 @@ export function PlateScreenplayEditor({
       if (event.key === "@" && !event.metaKey && !event.ctrlKey) {
         const { selection } = editor;
         if (!selection || !Range.isCollapsed(selection)) return;
-        const before = Editor.before(editor, selection, { unit: "character", distance: 32 });
+        if (VOID_BLOCK_TYPES.has(entry.type)) {
+          return;
+        }
+        const before = Editor.before(editor, selection, {
+          unit: "character",
+          distance: 1,
+        });
         const beforeText = before
           ? Editor.string(editor, { anchor: before, focus: selection.anchor })
           : "";
         if (isMentionTriggerAllowed(beforeText)) {
+          event.preventDefault();
+          Transforms.insertText(editor, "@");
           setMentionMenu({ open: true, path: [...entry.path] });
         }
       }
@@ -279,10 +358,7 @@ export function PlateScreenplayEditor({
     <ScriptFormatProvider value={scriptFormat}>
       <div key={editorKey} className="relative flex min-h-[52vh] flex-col">
         <Slate editor={editor} initialValue={value} onChange={handleChange}>
-          <ScreenplayToolbar
-            blockLabels={blockLabels}
-            shortcutsHint={shortcutsHint}
-          />
+          <ScreenplayToolbar blockLabels={blockLabels} />
           <div ref={pageShellRef} className={pageShellClass}>
             {!isSpeed ? <ScriptPaperTexture /> : null}
             <div className="relative">

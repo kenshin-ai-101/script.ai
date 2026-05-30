@@ -285,7 +285,10 @@ export async function executeEditEntity(
       age: stringField(fields, "age"),
       bio: stringField(fields, "bio", "description"),
       color: stringField(fields, "color"),
+      avatar: stringField(fields, "avatar", "avatar_url", "image", "image_url"),
       imageNote: stringField(fields, "imageNote", "image_note"),
+      x: numberField(fields, "x"),
+      y: numberField(fields, "y"),
     };
     const saved =
       op === "update" && input.id

@@ -7,5 +7,9 @@ export {
 } from "./screenplay-blocks";
 export { plateToSlateValue, slateValueToPlateRoot } from "./plate-serializer";
 export { slatePlateFingerprint } from "./plate-fingerprint";
-export { extractPlateText, plainTextToPlateRoot } from "./plate-text";
+export {
+  createDefaultPlateRoot,
+  extractPlateText,
+  plainTextToPlateRoot,
+} from "./plate-text";
 export { parseSceneHeading, type ParsedSceneHeading } from "./scene-heading";

@@ -57,6 +57,7 @@ export const LOCATION_TYPE = {
   INT: "INT",
   EXT: "EXT",
   INT_EXT: "INT_EXT",
+  EXT_INT: "EXT_INT",
 } as const;
 
 export type LocationType = (typeof LOCATION_TYPE)[keyof typeof LOCATION_TYPE];
@@ -67,6 +68,10 @@ export const TIME_OF_DAY = {
   NOON: "NOON",
   DUSK: "DUSK",
   DAWN: "DAWN",
+  CONTINUOUS: "CONTINUOUS",
+  LATER: "LATER",
+  MOMENTS_LATER: "MOMENTS LATER",
+  SAME: "SAME",
 } as const;
 
 export type TimeOfDay = (typeof TIME_OF_DAY)[keyof typeof TIME_OF_DAY];
@@ -169,7 +174,11 @@ export type LoroCharacter = {
   age?: string;
   bio?: string;
   color?: string;
+  /** Generated or uploaded character portrait URL/data URL. */
+  avatar?: string;
   imageNote?: string;
+  x?: number;
+  y?: number;
 };
 
 /** Directed edge between two characters (stored under `characterRelationsData`). */

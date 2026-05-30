@@ -67,7 +67,8 @@ npm run dev        # Next on :3000
 - `GET /api/agents` — Mastra agent catalog (like production landing page)
 - `POST /v1/sessions`, `GET /v1/sessions`, … — same contract as `@laper/agent` client
 - `POST /v1/chat` — streaming copilot (client-side screenplay tools)
-- `GET /v1/usage/me` — monthly usage snapshot
+- `POST /v1/sessions/:id/files` — upload files into the session workspace (`read_file`, `grep_workspace`, …)
+- `GET /v1/usage/me` — monthly usage snapshot (`count`, `limit`, `remaining`, `allowed`)
 
 ## Supabase tables (optional)
 

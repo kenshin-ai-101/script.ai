@@ -10,9 +10,9 @@ export type EditorMentionCopy = {
 
 /** Fallback when locale JSON is stale or `app.editor.mention` is absent. */
 export const EDITOR_MENTION_FALLBACK: EditorMentionCopy = {
-  cardHint: "Type @ to mention a character for easier reading and stats",
+  cardHint: "a character to render their card in the script",
   searchPlaceholder: "Search characters…",
-  empty: "No matching characters",
+  empty: "No characters found",
   pickCharacter: "Pick character",
   convertToAction: "Convert to action",
 };

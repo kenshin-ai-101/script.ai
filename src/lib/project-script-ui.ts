@@ -1,4 +1,4 @@
-export type ScriptViewMode = "script" | "cover";
+export type ScriptViewMode = "script" | "outline" | "cover";
 export type ScriptFormat = "hollywood" | "asian";
 export type PaginationMode = "normal" | "page" | "speed";
 
@@ -10,7 +10,8 @@ const PAGINATION_KEY = (projectId: string) =>
 export function loadScriptViewMode(projectId: string): ScriptViewMode {
   if (typeof window === "undefined") return "script";
   const raw = window.localStorage.getItem(VIEW_KEY(projectId));
-  return raw === "cover" ? "cover" : "script";
+  if (raw === "cover" || raw === "outline") return raw;
+  return "script";
 }
 
 export function saveScriptViewMode(projectId: string, mode: ScriptViewMode) {
@@ -39,7 +40,7 @@ export function savePaginationMode(projectId: string, mode: PaginationMode) {
 }
 
 export type ParsedSceneHeading = {
-  locationType: "INT" | "EXT" | "INT_EXT";
+  locationType: "INT" | "EXT" | "INT_EXT" | "EXT_INT";
   locationName: string;
   timeOfDay: string;
 };
@@ -48,7 +49,7 @@ export type ParsedSceneHeading = {
 export function parseSceneHeading(heading: string): ParsedSceneHeading {
   const raw = heading.trim();
   const match = raw.match(
-    /^(INT\.?\s*\/\s*EXT\.?|I\/E|INT\.?|EXT\.?)\s+(.+?)(?:\s*[-–—]\s*([A-Za-z]+))?$/i,
+    /^(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E|INT\.?|EXT\.?)\s+(.+?)(?:\s*[-–—]\s*([A-Za-z\s]+))?$/i,
   );
 
   if (!match) {
@@ -61,7 +62,9 @@ export function parseSceneHeading(heading: string): ParsedSceneHeading {
 
   const typeToken = match[1].toUpperCase().replace(/\s/g, "");
   let locationType: ParsedSceneHeading["locationType"] = "INT";
-  if (typeToken.includes("INT") && typeToken.includes("EXT")) {
+  if (/^EXT.*INT/.test(typeToken) || typeToken === "EXT/INT") {
+    locationType = "EXT_INT";
+  } else if (typeToken.includes("INT") && typeToken.includes("EXT")) {
     locationType = "INT_EXT";
   } else if (typeToken.startsWith("EXT")) {
     locationType = "EXT";
@@ -77,6 +80,7 @@ export function parseSceneHeading(heading: string): ParsedSceneHeading {
 function locationTypeToken(type: ParsedSceneHeading["locationType"]) {
   if (type === "EXT") return "EXT";
   if (type === "INT_EXT") return "INT./EXT.";
+  if (type === "EXT_INT") return "EXT./INT.";
   return "INT";
 }
 

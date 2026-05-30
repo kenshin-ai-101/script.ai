@@ -9,6 +9,12 @@ const routes = [
   "projects/update",
   "projects/delete",
   "projects/record-open",
+  "GET projects/{id}/collab",
+  "POST projects/{id}/collab/access-mode",
+  "POST projects/{id}/collab/viewer-export",
+  "POST projects/{id}/collab/members/update",
+  "POST projects/{id}/collab/members/remove",
+  "POST projects/{id}/join",
   "subscription/status",
   "subscription/list",
   "trash/list",
@@ -30,6 +36,11 @@ const routes = [
   "ai/design/list",
   "ai/design/retry",
   "ai/design/delete",
+  "ai/character-portrait/generate",
+  "ai/gen-tasks/create",
+  "ai/gen-tasks/list",
+  "ai/gen-tasks/retry",
+  "ai/gen-tasks/delete",
 ];
 
 console.log(`Built-in Laper API: ${routes.length} POST routes under /api/v1/`);

@@ -12,6 +12,8 @@ import {
 
 import { useProjectScript } from "@/components/app/project/project-script-context";
 import { useDictionary } from "@/i18n/dictionary-context";
+import { notifyChatUsageChanged } from "@/lib/chat-usage-events";
+import { consumeCreateProjectStartKick } from "@/lib/create-project-copilot-kickoff";
 import { syncScenesFromPlate } from "@/lib/laper-loro";
 import { localePath } from "@/lib/paths";
 import { projectDimensionPath } from "@/lib/project-routes";
@@ -56,8 +58,12 @@ function agentLabelsFromDict(dict: {
         agentToolEditProjectMeta: string;
         agentToolEditCharacters: string;
         agentToolEditLocations: string;
+        agentToolEditBeats: string;
+        agentToolEditScenes: string;
         agentToolReadEntitiesCharacters: string;
         agentToolReadEntitiesLocations: string;
+        agentAttachFiles: string;
+        agentQuotaExceeded: string;
       };
     };
   };
@@ -99,8 +105,12 @@ function agentLabelsFromDict(dict: {
     toolEditProjectMeta: tp.agentToolEditProjectMeta,
     toolEditCharacters: tp.agentToolEditCharacters,
     toolEditLocations: tp.agentToolEditLocations,
+    toolEditBeats: tp.agentToolEditBeats,
+    toolEditScenes: tp.agentToolEditScenes,
     toolReadEntitiesCharacters: tp.agentToolReadEntitiesCharacters,
     toolReadEntitiesLocations: tp.agentToolReadEntitiesLocations,
+    attachFiles: tp.agentAttachFiles,
+    quotaExceeded: tp.agentQuotaExceeded,
   };
 }
 
@@ -290,6 +300,10 @@ export function ScreenwritingAgentChatBody() {
     <ScreenwritingChatPanel
       toolContext={toolContext}
       onToolCallFinished={handleToolCallFinished}
+      onChatUsageChanged={notifyChatUsageChanged}
+      onInitialUserMessageSent={() => {
+        consumeCreateProjectStartKick(projectId);
+      }}
     />
   );
 }

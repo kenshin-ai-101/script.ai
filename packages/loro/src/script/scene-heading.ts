@@ -1,5 +1,5 @@
 export type ParsedSceneHeading = {
-  locationType: "INT" | "EXT" | "INT_EXT";
+  locationType: "INT" | "EXT" | "INT_EXT" | "EXT_INT";
   locationName: string;
   timeOfDay: string;
 };
@@ -8,7 +8,7 @@ export type ParsedSceneHeading = {
 export function parseSceneHeading(heading: string): ParsedSceneHeading {
   const raw = heading.trim();
   const match = raw.match(
-    /^(INT\.?\s*\/\s*EXT\.?|I\/E|INT\.?|EXT\.?)\s+(.+?)(?:\s*[-–—]\s*([A-Za-z]+))?$/i,
+    /^(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E|INT\.?|EXT\.?)\s+(.+?)(?:\s*[-–—]\s*([A-Za-z\s]+))?$/i,
   );
 
   if (!match) {
@@ -21,7 +21,9 @@ export function parseSceneHeading(heading: string): ParsedSceneHeading {
 
   const typeToken = match[1].toUpperCase().replace(/\s/g, "");
   let locationType: ParsedSceneHeading["locationType"] = "INT";
-  if (typeToken.includes("INT") && typeToken.includes("EXT")) {
+  if (/^EXT.*INT/.test(typeToken) || typeToken === "EXT/INT") {
+    locationType = "EXT_INT";
+  } else if (typeToken.includes("INT") && typeToken.includes("EXT")) {
     locationType = "INT_EXT";
   } else if (typeToken.startsWith("EXT")) {
     locationType = "EXT";

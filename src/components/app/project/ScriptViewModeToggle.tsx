@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, FileText } from "lucide-react";
+import { BookOpen, FileText, List } from "lucide-react";
 
 import { useDictionary } from "@/i18n/dictionary-context";
 import type { ScriptViewMode } from "@/lib/project-script-ui";
@@ -10,7 +10,7 @@ type ScriptViewModeToggleProps = {
   onChange: (value: ScriptViewMode) => void;
 };
 
-/** Production center toolbar: Script / Cover with icons. */
+/** Production center toolbar: Script / Outline / Cover with icons. */
 export function ScriptViewModeToggle({
   value,
   onChange,
@@ -21,6 +21,7 @@ export function ScriptViewModeToggle({
   const options: { value: ScriptViewMode; label: string; icon: typeof FileText }[] =
     [
       { value: "script", label: p.viewModes.script, icon: FileText },
+      { value: "outline", label: p.viewModes.outline, icon: List },
       { value: "cover", label: p.viewModes.cover, icon: BookOpen },
     ];
 

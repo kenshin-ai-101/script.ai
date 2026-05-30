@@ -2,10 +2,11 @@
 
 import { fetchProjectQuota } from "@/lib/projects/project-quota";
 import { Dl } from "@/lib/modals/dl";
+import type { AfterCreateProjectOptions } from "@/lib/navigate-after-create-project";
 
 export type CreateProjectSuccess = (
   projectId: string,
-  options?: { initialPrompt?: string },
+  options?: AfterCreateProjectOptions,
 ) => void;
 
 /** Production: quota check first, then name modal; over limit opens subscription. */
@@ -16,7 +17,7 @@ export async function beginCreateProject(onSuccess: CreateProjectSuccess) {
       Dl.open("subscription", { reason: "project_limit" });
       return;
     }
-    Dl.open("new-project", { onSuccess });
+    Dl.open("new-project", { onSuccess, quotaPrechecked: true });
   } catch {
     Dl.open("new-project", { onSuccess });
   }

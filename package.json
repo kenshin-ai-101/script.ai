@@ -20,6 +20,8 @@
     "check:supabase": "node scripts/check-supabase-env.mjs",
     "check:app-storage": "node scripts/check-app-storage.mjs",
     "check:api-routes": "node scripts/list-api-routes.mjs",
+    "sync:prompts": "npm run sync:instructions -w laper-chat",
+    "sync:character-prompt": "npm run sync:character-prompt -w @laper/backend-api",
     "dev:lorosync": "npm run dev -w @laper/lorosync",
     "dev:agent": "npm run dev -w laper-chat",
     "dev:chat": "npm run dev -w laper-chat"

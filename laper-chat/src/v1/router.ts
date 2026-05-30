@@ -6,6 +6,7 @@ import { v1AuthMiddleware } from "./auth.js";
 import { createChatApp, createUsageApp } from "./chat.js";
 import { err } from "./envelope.js";
 import { createSessionsApp } from "./sessions.js";
+import { createWorkspaceFilesApp } from "./workspace-files.js";
 
 export function createV1App() {
   const app = new Hono<{ Variables: V1Variables }>();
@@ -30,6 +31,7 @@ export function createV1App() {
   app.use("*", v1AuthMiddleware);
 
   app.route("/", createSessionsApp());
+  app.route("/", createWorkspaceFilesApp());
   app.route("/", createChatApp());
   app.route("/", createUsageApp());
 

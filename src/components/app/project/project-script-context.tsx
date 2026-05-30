@@ -27,6 +27,7 @@ import {
 
 type ProjectScriptContextValue = ReturnType<typeof useLoroScriptSession> & {
   projectDoc: LoroProjectDoc | null;
+  projectId: string;
   episodeId: string;
   viewMode: ScriptViewMode;
   setViewMode: (mode: ScriptViewMode) => void;
@@ -152,6 +153,7 @@ export function ProjectScriptProvider({
     () => ({
       ...session,
       projectDoc,
+      projectId,
       episodeId,
       viewMode,
       setViewMode,
@@ -170,6 +172,7 @@ export function ProjectScriptProvider({
     [
       session,
       projectDoc,
+      projectId,
       episodeId,
       viewMode,
       setViewMode,

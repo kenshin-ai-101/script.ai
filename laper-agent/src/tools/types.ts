@@ -111,6 +111,10 @@ export type EntityCharacterInput = {
   age?: string;
   bio?: string;
   color?: string;
+  avatar?: string;
+  imageNote?: string;
+  x?: number;
+  y?: number;
 };
 
 export type EntityLocationInput = {

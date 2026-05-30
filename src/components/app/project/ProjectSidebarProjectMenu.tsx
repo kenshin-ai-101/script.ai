@@ -25,9 +25,14 @@ import {
 } from "lucide-react";
 
 import { useProjectScript } from "@/components/app/project/project-script-context";
+import { useChatUsage } from "@/hooks/use-chat-usage";
+import { useMonthlyTokenUsage } from "@/hooks/use-monthly-token-usage";
+import {
+  formatTokenCount,
+  formatTokenLimit,
+} from "@/lib/monthly-token-usage";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
-import { getCreditBalance, isLaperApiEnabled } from "@/lib/laper-api";
 import { LORO_META } from "@/lib/laper-loro";
 import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
 import {
@@ -36,7 +41,6 @@ import {
   type LoroHistoryVersion,
 } from "@/lib/laper-lorosync";
 import {
-  bindLaperApiSession,
   trashAppProject,
   updateAppProjectSettings,
   type ProjectVisibility,
@@ -450,7 +454,6 @@ function DialogHeader({
 type ProjectSettingsTab = "project" | "format" | "usage";
 
 const PROJECT_DURATION_OPTIONS = Array.from({ length: 13 }, (_, index) => 80 + index * 10);
-const MONTHLY_TOKEN_LIMIT = 4_000_000;
 
 function ProjectSettingsDialog({
   busy,
@@ -871,11 +874,13 @@ function SettingsPopoverButton({
 }
 
 function ProjectSettingsUsageTab({ onUpgrade }: { onUpgrade: () => void }) {
-  const { tokenUsed, pending } = useSettingsTokenUsage();
-  const ratio = Math.min(1, tokenUsed / MONTHLY_TOKEN_LIMIT);
-  const cachedInput = Math.min(tokenUsed, 2_740_000);
-  const uncachedInput = Math.min(Math.max(tokenUsed - cachedInput, 0), 65_800);
-  const output = Math.max(0, tokenUsed - cachedInput - uncachedInput);
+  const { usage } = useChatUsage();
+  const {
+    tokenUsed,
+    limit: tokenLimit,
+    ratio: tokenRatio,
+    pending: tokenPending,
+  } = useMonthlyTokenUsage();
 
   return (
     <div className="space-y-5 pr-11">
@@ -889,12 +894,14 @@ function ProjectSettingsUsageTab({ onUpgrade }: { onUpgrade: () => void }) {
       <SettingsCard title="套餐">
         <UsageRow
           title="当前套餐"
-          description="Junior"
-          value="4.00M tokens / 月"
+          description="按 Asia/Shanghai 自然月刷新"
+          value={`${formatSettingsTier(usage.tier)} · ${formatSettingsRoundCount(
+            usage.limit,
+          )} 次 / 月`}
         />
         <UsageRow
           title="升级套餐"
-          description="解锁更高 token 配额与高级功能"
+          description="解锁更高 AI 对话次数与高级功能"
           value={
             <button
               type="button"
@@ -911,55 +918,25 @@ function ProjectSettingsUsageTab({ onUpgrade }: { onUpgrade: () => void }) {
         <div className="px-6 py-6">
           <p className="text-base font-semibold">总用量</p>
           <p className="mt-1 text-sm font-medium text-muted-foreground">
-            {pending ? "实时刷新中..." : `已用 ${Math.round(ratio * 100)}%`}
+            {tokenPending
+              ? "实时刷新中..."
+              : `已用 ${Math.round(tokenRatio * 100)}%`}
           </p>
           <div className="mt-4 flex items-end justify-between gap-5">
             <strong className="text-3xl font-semibold tracking-[0]">
-              {formatSettingsTokenCount(tokenUsed)}
+              {formatTokenCount(tokenUsed)}
             </strong>
             <span className="text-base font-medium text-muted-foreground">
-              / 4.00M
+              / {formatTokenLimit(tokenLimit)}
             </span>
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-[#14543d]"
-              style={{ width: `${ratio * 100}%` }}
+              style={{ width: `${tokenRatio * 100}%` }}
             />
           </div>
         </div>
-        <UsageRow
-          title="输入 (缓存命中)"
-          description={
-            <>
-              命中 DeepSeek prompt cache · 单价仅
-              <br />
-              1/50
-            </>
-          }
-          value={formatSettingsTokenCount(cachedInput)}
-        />
-        <UsageRow
-          title="输入 (未命中)"
-          description="首次发送 · 标准计费"
-          value={formatSettingsTokenCount(uncachedInput)}
-        />
-        <UsageRow title="输出" value={formatSettingsTokenCount(output)} />
-        <UsageRow
-          title="本月估算成本"
-          value={`¥${((tokenUsed / 1_000_000) * 0.06).toFixed(2)}`}
-        />
-        <UsageRow
-          title="积分抵扣"
-          description={
-            <>
-              当月超额消耗的积分 · 跟用量同步刷新
-              <br />
-              (Asia/Shanghai 自然月)
-            </>
-          }
-          value="0"
-        />
       </SettingsCard>
     </div>
   );
@@ -991,37 +968,13 @@ function UsageRow({
   );
 }
 
-function useSettingsTokenUsage() {
-  const hydrated = useHydrated();
-  const apiEnabled = isLaperApiEnabled();
-  const [tokenUsed, setTokenUsed] = useState(0);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    if (!apiEnabled) return;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        await bindLaperApiSession();
-        const balance = await getCreditBalance();
-        if (!cancelled && typeof balance.balance === "number") {
-          setTokenUsed(Math.max(0, MONTHLY_TOKEN_LIMIT - balance.balance));
-        }
-      } catch {
-        /* Settings can still render while account usage is unavailable. */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [apiEnabled, hydrated]);
-
-  return { tokenUsed, pending: !hydrated };
+function formatSettingsTier(tier: string) {
+  if (tier === "master") return "Master";
+  if (tier === "junior") return "Junior";
+  return "Senior";
 }
 
-function formatSettingsTokenCount(value: number) {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
+function formatSettingsRoundCount(value: number) {
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
   return String(Math.round(value));
 }

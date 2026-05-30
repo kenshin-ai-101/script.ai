@@ -9,6 +9,7 @@ import {
 } from "@laper/agent/chat/sanitize-ui-messages";
 import { buildDeepSeekMessages } from "@laper/agent/server/deepseek-messages";
 
+import { recordChatTokenUsage } from "../db/credits.js";
 import { appendMessageIfNew, getSession, type StoredMessage } from "../db/store.js";
 import { getUsageForUser, incrementUsage } from "../db/usage.js";
 import { loadScriptAgentInstructions } from "../mastra/agents/load-script-agent-instructions.js";
@@ -96,7 +97,14 @@ export function createChatApp() {
         messages: modelMessages,
         tools,
         stopWhen: stepCountIs(20),
-        onFinish: async ({ text, response }) => {
+        onFinish: async ({ text, response, totalUsage }) => {
+          try {
+            await recordChatTokenUsage(userId, totalUsage);
+          } catch (e) {
+            const message = e instanceof Error ? e.message : "token usage record failed";
+            console.error("[laper-chat] recordChatTokenUsage:", message);
+          }
+
           const assistant = response.messages.find((m) => m.role === "assistant");
           const raw =
             assistant && typeof assistant.content !== "string"
@@ -142,12 +150,15 @@ export function createUsageApp() {
     const count = await getUsageForUser(userId);
     const limits = { junior: 15, senior: 1_000, master: 4_000 } as const;
     const limit = limits[tier];
+    const remaining = Math.max(0, limit - count);
     return c.json(
       ok({
         period: "month",
         tier,
         count,
         limit,
+        remaining,
+        allowed: remaining > 0,
         model: process.env.DEEPSEEK_MODEL ?? "deepseek-chat",
       }),
     );

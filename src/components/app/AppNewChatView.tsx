@@ -210,7 +210,10 @@ export function AppNewChatView() {
           title: titleFromPrompt(prompt, dict.app.list.newScript),
         });
         router.push(
-          pathAfterCreateProject(locale, project.id, { initialPrompt: prompt }),
+          pathAfterCreateProject(locale, project.id, {
+            initialPrompt: prompt,
+            autoOpenCopilot: true,
+          }),
         );
         return true;
       } catch (err) {

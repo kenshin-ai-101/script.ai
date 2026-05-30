@@ -43,10 +43,11 @@ export function ProjectWritingToolPanel({
   const { dict } = useDictionary();
   const p = dict.app.project;
   const tp = p.toolPanel;
-  const collabTitle = dict.app.project.collab.title;
+  const collabTitle = dict.collab.title;
   const [tab, setTab] = useState<ToolTab>("info");
 
   const {
+    projectId,
     projectDoc,
     episodeId,
     plateValue,
@@ -192,7 +193,7 @@ export function ProjectWritingToolPanel({
               </div>
             </div>
           ) : (
-            <ProjectWritingCollabPanel />
+            <ProjectWritingCollabPanel projectId={projectId} />
           )}
         </div>
       </div>

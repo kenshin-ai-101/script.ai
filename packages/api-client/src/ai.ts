@@ -23,3 +23,29 @@ export async function retryDesignTask(id: string) {
 export async function deleteDesignTask(id: string) {
   return laperApi.post<unknown>("ai/design/delete", { id });
 }
+
+export type CharacterPortraitResult = {
+  project_id: string;
+  character_id: string;
+  result_url: string;
+  prompt?: string;
+};
+
+export async function generateCharacterPortrait(body: {
+  project_id: string;
+  character_id: string;
+  payload: {
+    projectTitle?: string;
+    name?: string;
+    gender?: string;
+    age?: string;
+    occupation?: string;
+    bio?: string;
+    imageNote?: string;
+  };
+}) {
+  return laperApi.post<CharacterPortraitResult>(
+    "ai/character-portrait/generate",
+    body,
+  );
+}

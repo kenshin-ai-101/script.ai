@@ -48,6 +48,7 @@ export function ModalHost() {
     return (
       <NewProjectModal
         onSuccess={state.props.onSuccess}
+        quotaPrechecked={state.props.quotaPrechecked}
         onClose={() => Dl.close()}
       />
     );

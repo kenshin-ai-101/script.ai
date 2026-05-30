@@ -15,7 +15,7 @@ import {
 import { CharacterBlockMenu } from "@/components/app/editor/screenplay/CharacterBlockMenu";
 import { SceneHeadingControls } from "@/components/app/editor/screenplay/SceneHeadingControls";
 import { useScriptFormat } from "@/components/app/editor/screenplay/ScriptFormatContext";
-import type { LoroCharacter } from "@/lib/laper-loro";
+import type { LoroCharacter, LoroLocation } from "@/lib/laper-loro";
 import type { ScreenplayElement as ScreenplayElementNode } from "@/types/slate-screenplay";
 import type { ScreenplayElementType } from "@/types/slate-screenplay";
 
@@ -61,6 +61,8 @@ function Block({
 
 type ScreenplayElementProps = RenderElementProps & {
   characters?: LoroCharacter[];
+  locations?: LoroLocation[];
+  onCreateLocation?: (name: string) => LoroLocation | null;
 };
 
 /** Format-aware screenplay block renderer — aligned with production mention-kit. */
@@ -69,6 +71,8 @@ export function ScreenplayElement({
   children,
   element,
   characters = [],
+  locations = [],
+  onCreateLocation,
 }: ScreenplayElementProps) {
   const block = element as ScreenplayElementNode;
   const scriptFormat = useScriptFormat();
@@ -88,8 +92,12 @@ export function ScreenplayElement({
             isAsian ? "text-left" : "text-left uppercase",
           )}
         >
-          <SceneHeadingControls element={block} />
-          {children}
+          <SceneHeadingControls
+            element={block}
+            locations={locations}
+            onCreateLocation={onCreateLocation ?? (() => null)}
+          />
+          <span className="hidden">{children}</span>
         </Block>
       );
 

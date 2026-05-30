@@ -13,6 +13,20 @@ export function extractPlateText(node: unknown): string {
   return "";
 }
 
+/** Default empty script (production `Rr` template with keyboard tips). */
+export function createDefaultPlateRoot() {
+  return {
+    type: "root",
+    children: [
+      { type: "tips", tipType: "tab", children: [{ text: "" }] },
+      { type: "tips", tipType: "enter", children: [{ text: "" }] },
+      { type: "tips", tipType: "mention", children: [{ text: "" }] },
+      { type: "scene_heading", children: [{ text: "" }] },
+      { type: "action", children: [{ text: "" }] },
+    ],
+  };
+}
+
 /** Minimal Plate root for plain-text screenplay in `plateScript` (production block types). */
 export function plainTextToPlateRoot(text: string) {
   const lines = text.split("\n");

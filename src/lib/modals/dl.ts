@@ -2,6 +2,8 @@
 
 /** Production-style dialog launcher (`Dl.open`). */
 
+import type { AfterCreateProjectOptions } from "@/lib/navigate-after-create-project";
+
 export type ModalId = "fdx-import" | "settings" | "new-project" | "subscription";
 
 export type SettingsTab = "account" | "gift" | "referrals" | "credits";
@@ -10,10 +12,8 @@ export type ModalPayload = {
   "fdx-import": Record<string, never>;
   settings: { tab?: SettingsTab };
   "new-project": {
-    onSuccess: (
-      projectId: string,
-      options?: { initialPrompt?: string },
-    ) => void;
+    onSuccess: (projectId: string, options?: AfterCreateProjectOptions) => void;
+    quotaPrechecked?: boolean;
   };
   subscription: { reason?: "project_limit" | "invite_limit" | "upgrade" };
 };

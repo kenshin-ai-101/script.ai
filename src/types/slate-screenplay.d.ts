@@ -12,6 +12,13 @@ export type ScreenplayMention = {
   children: [{ text: "" }];
 };
 
+/** Onboarding keyboard hint row (production `L.TIPS` void block). */
+export type ScreenplayTips = {
+  type: "tips";
+  tipType?: "tab" | "enter" | "mention";
+  children: [{ text: "" }];
+};
+
 export type ScreenplayElement = {
   type: ScreenplayElementType;
   children: Array<ScreenplayText | ScreenplayMention>;
@@ -19,6 +26,10 @@ export type ScreenplayElement = {
   sceneId?: string;
   /** Loro location entity id on scene heading blocks. */
   locationId?: string;
+  /** Production `ho` token, e.g. `INT.` / `EXT./INT.` */
+  locationType?: string;
+  /** Production `nr` value, e.g. `DAY` / `MOMENTS LATER` */
+  timeOfDay?: string;
   /** Loro character id on void `character` blocks. */
   characterId?: string;
 };
@@ -30,7 +41,7 @@ export type ScreenplayEditor = BaseEditor & ReactEditor;
 declare module "slate" {
   interface CustomTypes {
     Editor: ScreenplayEditor;
-    Element: ScreenplayElement | ScreenplayMention;
+    Element: ScreenplayElement | ScreenplayMention | ScreenplayTips;
     Text: ScreenplayText;
   }
 }

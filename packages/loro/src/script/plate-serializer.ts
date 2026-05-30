@@ -1,6 +1,6 @@
 import type { Descendant } from "slate";
 
-import { extractPlateText, plainTextToPlateRoot } from "./plate-text";
+import { extractPlateText, createDefaultPlateRoot, plainTextToPlateRoot } from "./plate-text";
 
 type PlateNode = {
   type?: string;
@@ -8,6 +8,7 @@ type PlateNode = {
   text?: string;
   key?: string;
   value?: string;
+  tipType?: string;
   attributes?: Record<string, unknown>;
   attrs?: Record<string, unknown>;
 };
@@ -26,6 +27,20 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
       type: "mention",
       key,
       value,
+      children: [{ text: "" }],
+    } as Descendant;
+  }
+
+  if (node.type === "tips") {
+    const tipType =
+      typeof node.attributes?.tipType === "string"
+        ? node.attributes.tipType
+        : typeof (node as { tipType?: string }).tipType === "string"
+          ? (node as { tipType: string }).tipType
+          : "tab";
+    return {
+      type: "tips",
+      tipType,
       children: [{ text: "" }],
     } as Descendant;
   }
@@ -64,6 +79,20 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
     typeof attrs.locationId === "string"
       ? attrs.locationId
       : undefined;
+  const locationType =
+    type === "scene_heading" &&
+    attrs &&
+    typeof attrs === "object" &&
+    typeof attrs.locationType === "string"
+      ? attrs.locationType
+      : undefined;
+  const timeOfDay =
+    type === "scene_heading" &&
+    attrs &&
+    typeof attrs === "object" &&
+    typeof attrs.timeOfDay === "string"
+      ? attrs.timeOfDay
+      : undefined;
 
   const characterId =
     type === "character" &&
@@ -73,11 +102,13 @@ function plateNodeToDescendant(node: PlateNode): Descendant {
       ? attrs.characterId
       : undefined;
 
-  if (sceneId || locationId || characterId) {
+  if (sceneId || locationId || locationType || timeOfDay || characterId) {
     return {
       type,
       ...(sceneId ? { sceneId } : {}),
       ...(locationId ? { locationId } : {}),
+      ...(locationType ? { locationType } : {}),
+      ...(timeOfDay ? { timeOfDay } : {}),
       ...(characterId ? { characterId } : {}),
       children,
     } as Descendant;
@@ -102,7 +133,7 @@ function plateRootChildren(plate: unknown): PlateNode[] | null {
 }
 
 function emptySlateValue(): Descendant[] {
-  return plateToSlateValue(plainTextToPlateRoot(""));
+  return plateToSlateValue(createDefaultPlateRoot());
 }
 
 export function plateToSlateValue(plate: unknown): Descendant[] {
@@ -122,6 +153,8 @@ function descendantToPlate(node: Descendant): PlateNode {
     children: Descendant[];
     sceneId?: string;
     locationId?: string;
+    locationType?: string;
+    timeOfDay?: string;
     characterId?: string;
     key?: string;
     value?: string;
@@ -136,6 +169,14 @@ function descendantToPlate(node: Descendant): PlateNode {
     };
   }
 
+  if (element.type === "tips") {
+    return {
+      type: "tips",
+      tipType: (element as { tipType?: string }).tipType ?? "tab",
+      children: [{ text: "" }],
+    };
+  }
+
   const plate: PlateNode = {
     type: element.type,
     children: (element.children ?? [{ text: "" }]).map(descendantToPlate),
@@ -146,6 +187,12 @@ function descendantToPlate(node: Descendant): PlateNode {
   }
   if (element.type === "scene_heading" && element.locationId) {
     attributes.locationId = element.locationId;
+  }
+  if (element.type === "scene_heading" && element.locationType) {
+    attributes.locationType = element.locationType;
+  }
+  if (element.type === "scene_heading" && element.timeOfDay) {
+    attributes.timeOfDay = element.timeOfDay;
   }
   if (element.type === "character" && element.characterId) {
     attributes.characterId = element.characterId;

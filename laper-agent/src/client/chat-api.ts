@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { getLaperChatApiUrl, getLaperChatBaseUrl, isLocalLaperChatUrl } from "../config";
 import {
   chatApiEnvelopeSchema,
@@ -39,6 +41,23 @@ function chatNetworkErrorMessage(): string {
   return `Cannot reach the screenwriting agent at ${base}. Check your network or VPN.`;
 }
 
+function parseChatErrorBody(body: unknown, status: number): ChatApiError {
+  const record = body as { message?: string; code?: string } | null;
+  return new ChatApiError(
+    record?.message ?? `Chat API HTTP ${status}`,
+    status,
+    record?.code,
+  );
+}
+
+function parseChatOkBody<T>(body: unknown, status: number, parser: (data: unknown) => T): T {
+  const envelope = chatApiEnvelopeSchema.safeParse(body);
+  if (!envelope.success || envelope.data.code !== "ok") {
+    throw parseChatErrorBody(body, status);
+  }
+  return parser(envelope.data.data);
+}
+
 async function chatFetch<T>(
   path: string,
   init: RequestInit,
@@ -74,25 +93,80 @@ async function chatFetch<T>(
   }
 
   if (!res.ok) {
-    const record = body as { message?: string; code?: string } | null;
-    throw new ChatApiError(
-      record?.message ?? `Chat API HTTP ${res.status}`,
-      res.status,
-      record?.code,
-    );
+    throw parseChatErrorBody(body, res.status);
   }
 
-  const envelope = chatApiEnvelopeSchema.safeParse(body);
-  if (!envelope.success || envelope.data.code !== "ok") {
-    const record = body as { message?: string; code?: string } | null;
-    throw new ChatApiError(
-      record?.message ?? "Chat API returned an error",
-      res.status,
-      record?.code,
-    );
+  return parseChatOkBody(body, res.status, parser);
+}
+
+export type ChatWorkspaceUploadedFile = {
+  name: string;
+  path: string;
+  size: number;
+};
+
+export async function uploadChatWorkspaceFiles(
+  sessionId: string,
+  files: File[],
+): Promise<ChatWorkspaceUploadedFile[]> {
+  if (files.length === 0) return [];
+  const form = new FormData();
+  for (const file of files) {
+    form.append("files", file, file.name);
+  }
+  const data = await chatFetchMultipart(
+    `/v1/sessions/${sessionId}/files`,
+    form,
+    (payload) => {
+      const list = (payload as { files?: unknown })?.files ?? payload;
+      return z.array(
+        z.object({
+          name: z.string(),
+          path: z.string(),
+          size: z.number(),
+        }),
+      ).parse(list) as ChatWorkspaceUploadedFile[];
+    },
+  );
+  return data;
+}
+
+async function chatFetchMultipart<T>(
+  path: string,
+  form: FormData,
+  parser: (data: unknown) => T,
+): Promise<T> {
+  const token = await getChatAccessToken();
+  if (!token) {
+    throw new ChatApiError("Not signed in — refresh and try again.", 401, "unauthorized");
   }
 
-  return parser(envelope.data.data);
+  let res: Response;
+  try {
+    res = await fetch(getLaperChatApiUrl(path), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+  } catch (err) {
+    if (isNetworkFetchError(err)) {
+      throw new ChatApiError(chatNetworkErrorMessage(), 0, "network_error");
+    }
+    throw err;
+  }
+
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+
+  if (!res.ok) {
+    throw parseChatErrorBody(body, res.status);
+  }
+
+  return parseChatOkBody(body, res.status, parser);
 }
 
 export async function createChatSession(projectId: string): Promise<ChatSession> {
@@ -192,13 +266,44 @@ export function createAuthenticatedChatFetch(): typeof fetch {
     const token = await getChatAccessToken();
     const headers = new Headers(init?.headers);
     if (token) headers.set("Authorization", `Bearer ${token}`);
+    let res: Response;
     try {
-      return await fetch(input, { ...init, headers });
+      res = await fetch(input, { ...init, headers });
     } catch (err) {
       if (isNetworkFetchError(err)) {
         throw new ChatApiError(chatNetworkErrorMessage(), 0, "network_error");
       }
       throw err;
     }
+
+    if (res.ok) return res;
+
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      return res;
+    }
+
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      return res;
+    }
+
+    throw parseChatErrorBody(body, res.status);
   };
+}
+
+export function formatChatApiError(
+  err: unknown,
+  quotaExceededMessage: string,
+): string {
+  if (err instanceof ChatApiError) {
+    if (err.code === "quota_exceeded" || err.status === 429) {
+      return quotaExceededMessage;
+    }
+    return err.message;
+  }
+  if (err instanceof Error) return err.message;
+  return String(err);
 }

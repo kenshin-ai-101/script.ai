@@ -14,7 +14,9 @@ import {
   ChatApiError,
   createAuthenticatedChatFetch,
   createChatSession,
+  formatChatApiError,
   listSessionMessages,
+  uploadChatWorkspaceFiles,
 } from "../client";
 import {
   executeScreenplayToolCall,
@@ -88,6 +90,8 @@ export function useScreenwritingChat(options: {
   }) => void | Promise<void>;
   /** Bump to reload messages for the active session (switch / new chat). */
   historyKey?: number;
+  quotaExceededMessage?: string;
+  onUsageChanged?: () => void;
 }) {
   const {
     projectId,
@@ -96,6 +100,8 @@ export function useScreenwritingChat(options: {
     toolContext,
     onToolCallFinished,
     historyKey = 0,
+    quotaExceededMessage = "Monthly chat limit reached. Upgrade your plan to continue.",
+    onUsageChanged,
   } = options;
   const [bootError, setBootError] = useState<string | null>(null);
   const [booting, setBooting] = useState(false);
@@ -127,6 +133,9 @@ export function useScreenwritingChat(options: {
     id: sessionId ? `laper-session-${sessionId}` : undefined,
     transport,
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    onFinish: () => {
+      onUsageChanged?.();
+    },
     async onToolCall({ toolCall }) {
       const result = await executeScreenplayToolCall(
         toolContextRef.current,
@@ -212,21 +221,31 @@ export function useScreenwritingChat(options: {
   }, [enabled, sessionId, historyKey]);
 
   const sendUserMessage = useCallback(
-    (text: string) => {
+    async (text: string, files: File[] = []) => {
       const trimmed = text.trim();
-      if (!trimmed) return;
+      const hasFiles = files.length > 0;
+      if (!trimmed && !hasFiles) return;
       if (!sessionId) {
         setBootError("Chat session is not ready yet. Wait a moment or start a new chat.");
         return;
       }
       setBootError(null);
-      void chat.sendMessage({ text: trimmed }).catch((err: unknown) => {
-        setBootError(
-          err instanceof Error ? err.message : "Failed to send message",
-        );
-      });
+      try {
+        let message = trimmed;
+        if (hasFiles) {
+          const uploaded = await uploadChatWorkspaceFiles(sessionId, files);
+          const names = uploaded.map((f) => f.name).join("、");
+          const uploadLine = names
+            ? `我已上传文件：${names}。请先 list_files / read_file 阅读后再回答。`
+            : "我已上传附件，请先阅读 workspace 中的文件后再回答。";
+          message = [message, uploadLine].filter(Boolean).join("\n\n");
+        }
+        await chat.sendMessage({ text: message });
+      } catch (err: unknown) {
+        setBootError(formatChatApiError(err, quotaExceededMessage));
+      }
     },
-    [chat, sessionId],
+    [chat, quotaExceededMessage, sessionId],
   );
 
   const ensureSession = useCallback(async () => {

@@ -6,4 +6,5 @@ export * from "./user";
 export * from "./ai";
 export * from "./gen-tasks";
 export * from "./subscription";
+export * from "./collab";
 export type { ApiEnvelope, LaperProject, PaginatedProjects } from "./types";

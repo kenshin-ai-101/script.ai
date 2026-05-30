@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppUserFooter } from "@/components/app/AppUserFooter";
+import { CreateProjectOverlayProvider } from "@/components/app/project/create-project-overlay-context";
 import { ModalHost } from "@/components/modals/ModalHost";
 import { useAppHash } from "@/hooks/use-app-hash";
 import { useDictionary } from "@/i18n/dictionary-context";
@@ -95,6 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const createLabel = expanded ? shell.createScript : shell.newProject;
 
   return (
+    <CreateProjectOverlayProvider>
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-sidebar">
       <ModalHost />
       <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
@@ -125,6 +127,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 width={88}
                 height={20}
                 className="h-5 w-auto"
+                style={{ width: "auto", height: "auto" }}
                 unoptimized
               />
             </Link>
@@ -175,9 +178,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => {
-                    void beginCreateProject((projectId, options) => {
+                    void beginCreateProject((projectId) => {
                       router.push(
-                        pathAfterCreateProject(locale, projectId, options),
+                        pathAfterCreateProject(locale, projectId, {
+                          showCreateSuccessToast: true,
+                        }),
                       );
                     });
                   }}
@@ -219,5 +224,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
     </div>
+    </CreateProjectOverlayProvider>
   );
 }

@@ -57,6 +57,11 @@ export type ChatMessage = z.infer<typeof chatMessageSchema>;
 
 export const chatUsageSchema = z.object({
   period: z.string().optional(),
+  tier: z.enum(["junior", "senior", "master"]).optional(),
+  count: z.number().int().nonnegative().optional(),
+  limit: z.number().int().nonnegative().optional(),
+  remaining: z.number().int().nonnegative().optional(),
+  allowed: z.boolean().optional(),
   total_tokens: z.number().optional(),
   input_tokens: z.number().optional(),
   output_tokens: z.number().optional(),

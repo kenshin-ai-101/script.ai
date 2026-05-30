@@ -12,10 +12,14 @@ import {
 } from "./schema";
 import { parseSceneHeading } from "../script/scene-heading";
 
+const DEFAULT_SCENE_LOCATION_NAME = "location";
+
 type SceneHeadingElement = Descendant & {
   type: "scene_heading";
   sceneId?: string;
   locationId?: string;
+  locationType?: string;
+  timeOfDay?: string;
   children: Descendant[];
 };
 
@@ -24,15 +28,20 @@ function isSceneHeading(node: Descendant): node is SceneHeadingElement {
 }
 
 function normalizeLocationType(raw: string): LocationType {
-  const t = raw.toUpperCase();
-  if (t.includes("INT") && t.includes("EXT")) return LOCATION_TYPE.INT_EXT;
+  const t = raw.toUpperCase().replace(/\./g, "").replace(/\s/g, "");
+  if (t.includes("EXT") && t.includes("INT")) {
+    if (t.startsWith("EXT")) return LOCATION_TYPE.EXT_INT;
+    return LOCATION_TYPE.INT_EXT;
+  }
   if (t.startsWith("EXT")) return LOCATION_TYPE.EXT;
   return LOCATION_TYPE.INT;
 }
 
 function normalizeTimeOfDay(raw: string): TimeOfDay {
-  const key = raw.toUpperCase() as TimeOfDay;
-  if (key in TIME_OF_DAY) return key;
+  const normalized = raw.toUpperCase().replace(/_/g, " ");
+  if (Object.values(TIME_OF_DAY).includes(normalized as TimeOfDay)) {
+    return normalized as TimeOfDay;
+  }
   return TIME_OF_DAY.DAY;
 }
 
@@ -44,25 +53,45 @@ export function syncScenesFromPlate(
 ): Descendant[] {
   const existing = doc.listScenes(episodeId);
   const existingById = new Map(existing.map((s) => [s.id, s]));
+  const existingByOrder = [...existing].sort(
+    (a, b) => (a.order ?? 0) - (b.order ?? 0),
+  );
   const usedIds = new Set<string>();
   let order = 0;
 
   const nextNodes = nodes.map((node) => {
     if (!isSceneHeading(node)) return node;
-    const heading = extractPlateText(node).trim() || `Scene ${order + 1}`;
+    const heading = extractPlateText(node).trim();
     const parsed = parseSceneHeading(heading);
+    const sceneName =
+      parsed.locationName === "—"
+        ? DEFAULT_SCENE_LOCATION_NAME
+        : parsed.locationName;
+    const locationType = node.locationType
+      ? normalizeLocationType(node.locationType)
+      : normalizeLocationType(parsed.locationType);
+    const timeOfDay = node.timeOfDay
+      ? normalizeTimeOfDay(node.timeOfDay)
+      : normalizeTimeOfDay(parsed.timeOfDay);
     let sceneId = node.sceneId;
-    const existingScene = sceneId ? existingById.get(sceneId) : undefined;
+    let existingScene = sceneId ? existingById.get(sceneId) : undefined;
+    if (!existingScene) {
+      const reusable = existingByOrder[order];
+      if (reusable && !usedIds.has(reusable.id)) {
+        sceneId = reusable.id;
+        existingScene = reusable;
+      }
+    }
     if (sceneId && isSceneId(sceneId) && !usedIds.has(sceneId)) {
       usedIds.add(sceneId);
       doc.upsertScene(episodeId, {
         ...existingScene,
         id: sceneId,
-        name: parsed.locationName === "—" ? heading : parsed.locationName,
+        name: sceneName,
         order,
         ...(node.locationId ? { locationId: node.locationId } : {}),
-        locationType: normalizeLocationType(parsed.locationType),
-        timeOfDay: normalizeTimeOfDay(parsed.timeOfDay),
+        locationType,
+        timeOfDay,
       });
     } else {
       sceneId = createSceneId([...existingById.keys(), ...usedIds]);
@@ -70,11 +99,11 @@ export function syncScenesFromPlate(
       doc.upsertScene(episodeId, {
         ...existingScene,
         id: sceneId,
-        name: parsed.locationName === "—" ? heading : parsed.locationName,
+        name: sceneName,
         order,
         ...(node.locationId ? { locationId: node.locationId } : {}),
-        locationType: normalizeLocationType(parsed.locationType),
-        timeOfDay: normalizeTimeOfDay(parsed.timeOfDay),
+        locationType,
+        timeOfDay,
       });
     }
     order += 1;
@@ -117,7 +146,9 @@ export function sceneHeadingText(scene: LoroScene, fallbackIndex: number) {
       ? "EXT."
       : type === LOCATION_TYPE.INT_EXT
         ? "INT./EXT."
-        : "INT.";
+        : type === LOCATION_TYPE.EXT_INT
+          ? "EXT./INT."
+          : "INT.";
   const tod = scene.timeOfDay ?? TIME_OF_DAY.DAY;
   const name = scene.name?.trim() || `Scene ${fallbackIndex + 1}`;
   return `${prefix} ${name} - ${tod}`;

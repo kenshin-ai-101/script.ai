@@ -8,6 +8,7 @@ import {
   type LoroScriptSyncStatus,
 } from "@/lib/laper-lorosync";
 import {
+  createDefaultPlateRoot,
   extractPlateText,
   plateToSlateValue,
   plainTextToPlateRoot,
@@ -18,7 +19,7 @@ import { getLocalProject } from "@/lib/projects/local-projects";
 import { DEFAULT_PROJECT_EPISODE_ID } from "@/lib/project-routes";
 import { resolveScriptUserId } from "@/lib/projects/session";
 
-const EMPTY: Descendant[] = plateToSlateValue(plainTextToPlateRoot(""));
+const EMPTY: Descendant[] = plateToSlateValue(createDefaultPlateRoot());
 
 async function seedLocalPreviewIfEmpty(
   userId: string,
@@ -198,10 +199,10 @@ export function useLoroScriptSession(
   const savePlate = useCallback((nodes: Descendant[]) => {
     const fingerprint = slatePlateFingerprint(nodes);
     const contentChanged = fingerprint !== plateFingerprintRef.current;
+    if (!contentChanged) return;
+
     plateFingerprintRef.current = fingerprint;
-    if (contentChanged) {
-      setPlateValue(nodes);
-    }
+    setPlateValue(nodes);
 
     const session = sessionRef.current;
     if (!session) return;

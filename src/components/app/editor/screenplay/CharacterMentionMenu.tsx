@@ -5,6 +5,7 @@ import { Editor, Range, Transforms } from "slate";
 import { ReactEditor, useSlate } from "slate-react";
 
 import { getEditorMentionCopy } from "@/components/app/editor/screenplay/editor-mention-copy";
+import { ScreenplayKeyboardKey } from "@/components/app/editor/screenplay/ScreenplayKeyboardKey";
 import type { LoroCharacter } from "@/lib/laper-loro";
 import { useDictionary } from "@/i18n/dictionary-context";
 
@@ -20,12 +21,14 @@ export function CharacterMentionMenu({
   characters,
   open,
   onClose,
-  anchorPath,
 }: CharacterMentionMenuProps) {
   const editor = useSlate();
   const { dict } = useDictionary();
   const hints = getEditorMentionCopy(dict);
   const [query, setQuery] = useState("");
+  const [position, setPosition] = useState<{ top: number; left: number } | null>(
+    null,
+  );
   const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
@@ -34,22 +37,7 @@ export function CharacterMentionMenu({
     return characters.filter((c) => c.name.toLowerCase().includes(q));
   }, [characters, query]);
 
-  useEffect(() => {
-    if (!open) {
-      setQuery("");
-      return;
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  const pick = (character: LoroCharacter) => {
+  function pick(character: LoroCharacter) {
     const { selection } = editor;
     if (!selection || !Range.isCollapsed(selection)) {
       onClose();
@@ -78,29 +66,71 @@ export function CharacterMentionMenu({
 
     onClose();
     ReactEditor.focus(editor);
-  };
+  }
 
-  if (!open || !anchorPath) return null;
+  useEffect(() => {
+    if (!open) {
+      setQuery("");
+      setPosition(null);
+      return;
+    }
+
+    const { selection } = editor;
+    if (!selection) return;
+
+    try {
+      const domRange = ReactEditor.toDOMRange(editor, selection);
+      const rect = domRange.getBoundingClientRect();
+      setPosition({
+        top: rect.bottom + window.scrollY + 6,
+        left: Math.min(rect.left + window.scrollX, window.innerWidth - 272),
+      });
+    } catch {
+      setPosition(null);
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === "Enter") {
+        const first = filtered[0];
+        if (!first) return;
+        e.preventDefault();
+        pick(first);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editor, filtered, open, onClose]);
+
+  if (!open || !position) return null;
 
   return (
     <div
       ref={listRef}
       role="listbox"
-      className="absolute left-8 top-full z-50 mt-1 w-64 max-h-56 overflow-auto rounded-lg border border-border bg-popover p-1 shadow-md"
+      className="fixed z-[100] w-64 max-h-56 overflow-auto rounded-xl border border-border bg-popover p-1 shadow-md"
+      style={{ top: position.top, left: position.left }}
       contentEditable={false}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <p className="px-2 py-1 text-[10px] text-muted-foreground">{hints.cardHint}</p>
+      <div className="flex items-center gap-1.5 border-b border-border/30 px-2.5 py-1.5 text-muted-foreground/60">
+        <ScreenplayKeyboardKey>@</ScreenplayKeyboardKey>
+        <span className="text-[11px]">{hints.cardHint}</span>
+      </div>
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={hints.searchPlaceholder}
-        className="mb-1 w-full rounded-md border border-border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-primary"
+        className="mb-1 w-full border-0 bg-transparent px-2.5 py-2 text-xs outline-none placeholder:text-muted-foreground focus-visible:ring-0"
         autoFocus
       />
       {filtered.length === 0 ? (
-        <p className="px-2 py-2 text-xs text-muted-foreground">{hints.empty}</p>
+        <p className="px-2.5 py-2 text-xs text-muted-foreground">{hints.empty}</p>
       ) : (
         filtered.map((c) => (
           <button

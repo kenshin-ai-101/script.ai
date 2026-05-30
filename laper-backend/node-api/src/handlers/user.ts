@@ -1,7 +1,41 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
+import {
+  currentMonthStartIsoShanghai,
+  LEGACY_WALLET_BALANCE_THRESHOLD,
+  MONTHLY_AI_CREDITS,
+  DAILY_AI_CREDITS,
+} from "../credits-config";
 import { ensureUserProfile, paginate, referralUrl } from "../db";
 import { apiFail, apiOk } from "../response";
+
+async function sumMonthlyCreditsUsed(
+  client: SupabaseClient,
+  userId: string,
+): Promise<number> {
+  const monthStart = currentMonthStartIsoShanghai();
+  const { data, error } = await client
+    .from("laper_credit_ledger")
+    .select("amount")
+    .eq("user_id", userId)
+    .gte("created_at", monthStart)
+    .lt("amount", 0);
+  if (error) throw error;
+  return (data ?? []).reduce(
+    (sum, row) => sum + Math.abs(Number(row.amount) || 0),
+    0,
+  );
+}
+
+function monthlyUsedFromBalance(balance: number, monthlyCredits: number): number {
+  if (
+    balance <= LEGACY_WALLET_BALANCE_THRESHOLD ||
+    balance > monthlyCredits
+  ) {
+    return 0;
+  }
+  return Math.max(0, monthlyCredits - balance);
+}
 
 export async function creditsBalance(client: SupabaseClient, user: User) {
   await ensureUserProfile(client, user);
@@ -11,9 +45,20 @@ export async function creditsBalance(client: SupabaseClient, user: User) {
     .eq("user_id", user.id)
     .single();
   if (error) throw error;
+  const balance = data.credit_balance ?? 0;
+  const monthly_credits = MONTHLY_AI_CREDITS;
+  const ledgerUsed = await sumMonthlyCreditsUsed(client, user.id);
+  const fromBalance = monthlyUsedFromBalance(balance, monthly_credits);
+  const monthly_used = Math.min(
+    monthly_credits,
+    Math.max(ledgerUsed, fromBalance),
+  );
   return apiOk({
-    balance: data.credit_balance ?? 0,
-    daily_refresh: 10,
+    balance,
+    daily_credits: DAILY_AI_CREDITS,
+    daily_refresh: DAILY_AI_CREDITS,
+    monthly_credits,
+    monthly_used,
     monthly_bonus: 0,
   });
 }

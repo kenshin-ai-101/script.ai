@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { ProjectPanelCard } from "@/components/app/project/ProjectPanelCard";
 import { CreateProjectCopilotKickoff } from "@/components/app/project/CreateProjectCopilotKickoff";
+import { CreateProjectLoadingStatus } from "@/components/app/project/CreateProjectLoadingStatus";
 import { ScreenwritingAgentRoot } from "@/components/app/project/ScreenwritingAgentBridge";
 import { ProjectScriptProvider } from "@/components/app/project/project-script-context";
 import { ProjectSidebar } from "@/components/app/project/ProjectSidebar";
@@ -116,6 +117,9 @@ function ProjectWorkspaceShell({
       </div>
 
       <LaperAiFloatingFab />
+      <Suspense fallback={null}>
+        <CreateProjectLoadingStatus projectId={projectId} />
+      </Suspense>
     </div>
   );
 }

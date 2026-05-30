@@ -6,6 +6,8 @@ const START_KICK_PREFIX = "laper:start-kick:";
 
 export type CreateProjectStartKick = {
   text: string;
+  /** When true, Laper AI panel auto-expands after navigation (e.g. /app/new). */
+  autoOpen?: boolean;
   files?: Array<{
     name: string;
     size: number;
@@ -47,6 +49,7 @@ export function stashCreateProjectStartKick(
       startKickStorageKey(projectId),
       JSON.stringify({
         text,
+        autoOpen: payload.autoOpen === true,
         files: payload.files?.map((file) => ({
           name: file.name,
           size: file.size,
@@ -73,7 +76,9 @@ export function peekCreateProjectStartKick(
     }
     const parsed = JSON.parse(raw) as Partial<CreateProjectStartKick>;
     const text = parsed.text?.trim();
-    return text ? { text, files: parsed.files } : null;
+    return text
+      ? { text, autoOpen: parsed.autoOpen === true, files: parsed.files }
+      : null;
   } catch {
     return null;
   }

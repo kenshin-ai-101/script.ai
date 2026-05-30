@@ -4,12 +4,7 @@ import { LORO_EPISODE } from "./schema";
 
 type PlateNode = Record<string, unknown>;
 
-function asMap(value: unknown): LoroMapType | null {
-  if (value && typeof value === "object" && "set" in value) {
-    return value as LoroMapType;
-  }
-  return null;
-}
+const DIRECT_SCALAR_NODE_KEYS = ["key", "value", "tipType"] as const;
 
 /** Read Plate root JSON from production `plateScript` container or legacy `plateScriptJson`. */
 export function readPlateJsonFromEpisode(episode: LoroMapType): unknown {
@@ -38,6 +33,17 @@ function writePlateNode(target: LoroMapType, node: PlateNode) {
 
   if (typeof node.type === "string") {
     target.set("type", node.type);
+  }
+
+  for (const key of DIRECT_SCALAR_NODE_KEYS) {
+    const value = node[key];
+    if (
+      typeof value === "string" ||
+      typeof value === "number" ||
+      typeof value === "boolean"
+    ) {
+      target.set(key, value);
+    }
   }
 
   const attributes = node.attributes ?? node.attrs;

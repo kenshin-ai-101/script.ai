@@ -21,7 +21,12 @@ import {
   pickNextCharacterColor,
 } from "@/lib/character-entity";
 import { computeCharacterAppearances } from "@/lib/character-stats";
+import {
+  generateCharacterPortrait,
+  isLaperApiEnabled,
+} from "@/lib/laper-api";
 import type { LoroCharacter } from "@/lib/laper-loro";
+import { bindLaperApiSession } from "@/lib/projects";
 
 type CharacterViewMode = "canvas" | "network" | "casting";
 
@@ -31,11 +36,14 @@ export function CharactersDimensionView() {
   const p = dict.app.project;
   const labels = p.characters;
   const board = labels.board;
-  const { projectDoc, episodeId, persist, docRevision } = useProjectScript();
+  const { projectDoc, projectId, episodeId, persist, docRevision } = useProjectScript();
   const [viewMode, setViewMode] = useState<CharacterViewMode>("canvas");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [generatingIds, setGeneratingIds] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   const characters = useMemo((): LoroCharacter[] => {
     void docRevision;
@@ -174,6 +182,47 @@ export function CharactersDimensionView() {
     await persist();
   };
 
+  const generatePortrait = async (character: LoroCharacter) => {
+    if (generatingIds.has(character.id)) return;
+    if (!isLaperApiEnabled()) {
+      window.alert(board.portraitApiRequired);
+      return;
+    }
+    setGeneratingIds((prev) => new Set(prev).add(character.id));
+    try {
+      await bindLaperApiSession();
+      const cover = doc.getCoverMeta();
+      const result = await generateCharacterPortrait({
+        project_id: projectId,
+        character_id: character.id,
+        payload: {
+          projectTitle: cover.projectTitle,
+          name: character.name,
+          gender: character.gender,
+          age: character.age,
+          occupation: character.occupation,
+          bio: character.bio,
+          imageNote: character.imageNote,
+        },
+      });
+      doc.upsertCharacter({
+        ...character,
+        avatar: result.result_url,
+      });
+      await persist();
+    } catch (err) {
+      window.alert(
+        err instanceof Error ? err.message : "角色形象生成失败",
+      );
+    } finally {
+      setGeneratingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(character.id);
+        return next;
+      });
+    }
+  };
+
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <ProjectPanelToolbar
@@ -252,6 +301,8 @@ export function CharactersDimensionView() {
                   labels={cardLabels}
                   onSelect={() => setSelectedId(character.id)}
                   onEdit={() => setEditingId(character.id)}
+                  onGenerate={() => void generatePortrait(character)}
+                  generating={generatingIds.has(character.id)}
                 />
               ))}
             </div>

@@ -19,5 +19,7 @@ export function toolStatusLabelsFromAgentLabels(
     edit_project_meta: labels.toolEditProjectMeta,
     edit_characters: labels.toolEditCharacters,
     edit_locations: labels.toolEditLocations,
+    edit_beats: labels.toolEditBeats,
+    edit_scenes: labels.toolEditScenes,
   };
 }

@@ -2,17 +2,25 @@
 
 import { Loader2, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 
 import { ScreenwritingAgentChatBody } from "@/components/app/project/ScreenwritingAgentBridge";
 import {
   PrismaticEffect,
   PRISMATIC_GLOW,
 } from "@/components/ui/prismatic/PrismaticEffect";
-import { useScreenwritingAgent } from "@laper/agent/react";
-
-const FAB_COLLAPSED_WIDTH = 130;
-const FAB_COLLAPSED_HEIGHT = 44;
+import {
+  aiPanelStore,
+  computeAiPanelSize,
+  isChatRuntimeBusy,
+  useAiPanelStore,
+} from "@laper/agent/react";
 
 function FabButtonContent({ busy, visible }: { busy: boolean; visible: boolean }) {
   if (!visible) return null;
@@ -34,36 +42,113 @@ function FabButtonContent({ busy, visible }: { busy: boolean; visible: boolean }
   );
 }
 
-/** Production `Li` — fixed bottom-right FAB that expands into the chat panel. */
-export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
-  const { open, setOpen, toggleOpen } = useScreenwritingAgent();
-  const [hovered, setHovered] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+/** Production `Hi` — draggable, resizable floating copilot shell. */
+export function LaperAiFloatingFab() {
+  const mode = useAiPanelStore((s) => s.mode);
+  const dragOffset = useAiPanelStore((s) => s.dragOffset);
+  const floatingSize = useAiPanelStore((s) => s.floatingSize);
+  const isDragging = useAiPanelStore((s) => s.isDragging);
+  const isResizing = useAiPanelStore((s) => s.isResizing);
+  const chatStatus = useAiPanelStore((s) => s.chatStatus);
 
-  const expandedSize = useMemo(() => {
-    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-    const height = Math.round(vh * (2 / 3));
-    return {
-      width: Math.round(0.5625 * height),
-      height,
+  const expanded = mode !== "collapsed";
+  const docked = mode === "docked";
+  const fabBusy = isChatRuntimeBusy(chatStatus);
+
+  const [hovered, setHovered] = useState(false);
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== "undefined" ? window.innerWidth : 1280,
+    height: typeof window !== "undefined" ? window.innerHeight : 800,
+  }));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const wasExpandedRef = useRef(expanded);
+  const prevChatStatusRef = useRef(chatStatus);
+
+  const panelSize = useMemo(
+    () => computeAiPanelSize(mode, viewport, floatingSize),
+    [mode, viewport, floatingSize],
+  );
+
+  useEffect(() => {
+    const onResize = () => {
+      setViewport({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
     };
-  }, [open]);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     window.__laperAI = {
-      openPanel: () => setOpen(true),
-      closePanel: () => setOpen(false),
-      toggle: toggleOpen,
+      openPanel: () => aiPanelStore.expand(),
+      closePanel: () => aiPanelStore.collapse(),
+      toggle: () => aiPanelStore.toggleMode(),
     };
     return () => {
       delete window.__laperAI;
     };
-  }, [setOpen, toggleOpen]);
+  }, []);
+
+  useEffect(() => {
+    const wasExpanded = wasExpandedRef.current;
+    wasExpandedRef.current = expanded;
+    if (!wasExpanded && expanded) {
+      window.dispatchEvent(new CustomEvent("ai-panel:opened"));
+    }
+  }, [expanded]);
+
+  useEffect(() => {
+    const prev = prevChatStatusRef.current;
+    prevChatStatusRef.current = chatStatus;
+    if (
+      isChatRuntimeBusy(prev) &&
+      (chatStatus === "ready" || chatStatus === "error") &&
+      !expanded
+    ) {
+      aiPanelStore.expand();
+    }
+  }, [chatStatus, expanded]);
+
+  const anchorStyle = useMemo(
+    () =>
+      docked
+        ? { top: 56, right: 24, bottom: 24, left: "auto" as const }
+        : {
+            bottom: "1.5rem",
+            right: "1.5rem",
+            top: "auto" as const,
+            left: "auto" as const,
+          },
+    [docked],
+  );
+
+  const motionOffset = useMemo(
+    () =>
+      mode === "floating"
+        ? { x: dragOffset.x, y: dragOffset.y }
+        : { x: 0, y: 0 },
+    [mode, dragOffset],
+  );
+
+  const transition = useMemo(
+    () =>
+      isDragging || isResizing
+        ? {
+            x: { duration: 0 },
+            y: { duration: 0 },
+            width: { duration: 0 },
+            height: { duration: 0 },
+          }
+        : { type: "spring" as const, stiffness: 280, damping: 28 },
+    [isDragging, isResizing],
+  );
 
   const collapsedMotion = useMemo(
     () =>
-      !open
+      !expanded
         ? {
             whileHover: {
               scale: 1.02,
@@ -73,45 +158,56 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
             transition: { type: "spring" as const, stiffness: 400, damping: 20 },
           }
         : {},
-    [open],
+    [expanded],
   );
 
   return (
     <motion.div
       ref={rootRef}
-      className="fixed bottom-6 right-6 z-[100] cursor-pointer overflow-hidden rounded-3xl"
+      className={[
+        "fixed z-[100] overflow-hidden rounded-3xl",
+        !expanded ? "cursor-pointer" : "",
+      ].join(" ")}
       initial={false}
       animate={{
-        width: open ? expandedSize.width : FAB_COLLAPSED_WIDTH,
-        height: open ? expandedSize.height : FAB_COLLAPSED_HEIGHT,
+        width: panelSize.width,
+        height: panelSize.height,
+        x: motionOffset.x,
+        y: motionOffset.y,
       }}
-      transition={{ type: "spring", stiffness: 280, damping: 28 }}
-      onClick={() => {
-        if (!open) setOpen(true);
-      }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      transition={transition}
       style={{
-        boxShadow: open
+        ...anchorStyle,
+        boxShadow: expanded
           ? "0 0 0 1px var(--border), 0 25px 50px -12px rgba(0, 0, 0, 0.25)"
           : "0 4px 20px rgba(26, 74, 53, 0.4)",
       }}
+      onClick={() => {
+        if (!expanded) aiPanelStore.expand();
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       {...collapsedMotion}
     >
-      {!open ? (
+      {!expanded ? (
         <PrismaticEffect isHovered={hovered} className="rounded-3xl" />
       ) : null}
-      {open ? <div className="absolute inset-0 rounded-3xl bg-card" /> : null}
-      <FabButtonContent busy={busy} visible={!open} />
+
+      {expanded ? (
+        <div className="absolute inset-0 rounded-3xl bg-card" />
+      ) : null}
+
+      <FabButtonContent busy={fabBusy} visible={!expanded} />
+
       <div
         className="absolute inset-0"
         style={{
-          visibility: open ? "visible" : "hidden",
-          pointerEvents: open ? "auto" : "none",
+          visibility: expanded ? "visible" : "hidden",
+          pointerEvents: expanded ? "auto" : "none",
         }}
-        aria-hidden={!open}
+        aria-hidden={!expanded}
       >
-        {open ? (
+        {expanded ? (
           <motion.div
             className="absolute inset-0 z-10 flex flex-col overflow-hidden rounded-3xl"
             initial={{ opacity: 0 }}
@@ -122,6 +218,17 @@ export function LaperAiFloatingFab({ busy = false }: { busy?: boolean }) {
           </motion.div>
         ) : null}
       </div>
+
+      {mode === "floating" ? (
+        <div
+          onPointerDown={(event) => {
+            aiPanelStore.startResize(event);
+          }}
+          className="absolute left-0 top-0 z-20 h-5 w-5 cursor-nwse-resize"
+          aria-label="Resize panel"
+          role="separator"
+        />
+      ) : null}
     </motion.div>
   );
 }

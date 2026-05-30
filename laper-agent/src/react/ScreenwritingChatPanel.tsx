@@ -4,6 +4,7 @@ import {
   ArrowUp,
   Check,
   ChevronRight,
+  Maximize2,
   PanelLeft,
   Plus,
   Sparkles,
@@ -11,19 +12,34 @@ import {
 } from "lucide-react";
 import type { UIMessage } from "ai";
 import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "framer-motion";
+import {
   useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import { ChatSessionDrawer } from "./ChatSessionDrawer";
+import { ChatPanelRainbowAurora } from "./ChatPanelRainbowAurora";
+import { aiPanelStore, useAiPanelStore } from "./ai-panel-store";
 import { useScreenwritingAgent } from "./context";
 import { useChatSessions } from "./use-chat-sessions";
 import { useScreenwritingChat } from "./use-screenwriting-chat";
-import { getToolStatusLabelsFromMessage } from "./tool-status";
+import {
+  getToolStatusEventsFromMessage,
+  getToolStatusLabelsFromMessage,
+  type ToolStatusEvent,
+} from "./tool-status";
 import { toolStatusLabelsFromAgentLabels } from "./tool-status-labels";
 import type { ScreenplayToolContext } from "../tools";
 
@@ -51,6 +67,9 @@ type ScreenwritingChatPanelProps = {
     input: unknown;
     output: unknown;
   }) => void | Promise<void>;
+  /** Called after the post-create initial user message is dispatched. */
+  onInitialUserMessageSent?: () => void;
+  onChatUsageChanged?: () => void;
 };
 
 function ChatPanelHeader({
@@ -58,24 +77,43 @@ function ChatPanelHeader({
   newChatLabel,
   collapseLabel,
   moreLabel,
+  dockLabel,
   onOpenDrawer,
   onNewChat,
   onCollapse,
+  onToggleDock,
+  onStartDrag,
 }: {
   title: string;
   newChatLabel: string;
   collapseLabel: string;
   moreLabel: string;
+  dockLabel: string;
   onOpenDrawer: () => void;
   onNewChat: () => void;
   onCollapse: () => void;
+  onToggleDock: () => void;
+  onStartDrag: (event: ReactPointerEvent<HTMLDivElement>) => void;
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
+    <div
+      className="flex shrink-0 cursor-grab select-none items-center gap-2 border-b border-border px-4 py-2 active:cursor-grabbing"
+      onPointerDown={(event) => {
+        const target = event.target as HTMLElement | null;
+        if (
+          target?.closest(
+            "button,a,input,textarea,select,[role='button'],[data-laper-ai-no-drag]",
+          )
+        ) {
+          return;
+        }
+        onStartDrag(event);
+      }}
+    >
       <button
         type="button"
         onClick={onOpenDrawer}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         aria-label={moreLabel}
         title={moreLabel}
       >
@@ -92,8 +130,18 @@ function ChatPanelHeader({
       <div className="flex shrink-0 items-center gap-1">
         <button
           type="button"
+          onClick={onToggleDock}
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          aria-label={dockLabel}
+          title={dockLabel}
+          data-laper-ai-no-drag="true"
+        >
+          <Maximize2 className="h-4 w-4" strokeWidth={1.75} />
+        </button>
+        <button
+          type="button"
           onClick={onNewChat}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           aria-label={newChatLabel}
           title={newChatLabel}
         >
@@ -102,7 +150,7 @@ function ChatPanelHeader({
         <button
           type="button"
           onClick={onCollapse}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           aria-label={collapseLabel}
           title={collapseLabel}
         >
@@ -264,23 +312,23 @@ function UserBubble({ text }: { text: string }) {
   );
 }
 
-function ToolStatusChips({ labels }: { labels: string[] }) {
-  if (labels.length === 0) return null;
+function ToolStatusBubble({ event }: { event: ToolStatusEvent }) {
   return (
-    <div className="flex max-w-[95%] flex-wrap gap-2">
-      {labels.map((label) => (
-        <span
-          key={label}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-2.5 py-1 text-[13px] text-muted-foreground"
-        >
-          <Check
-            className="h-3.5 w-3.5 shrink-0 text-tech-green"
-            strokeWidth={2.5}
-            aria-hidden
-          />
-          {label}
-        </span>
-      ))}
+    <div className="flex w-full flex-col items-start">
+      <div
+        className={[
+          "inline-flex max-w-[85%] items-center gap-2 rounded-2xl px-3.5 py-2",
+          "border border-border/70 bg-muted/45 text-[15px] leading-relaxed text-muted-foreground",
+          "shadow-[0_1px_1.5px_rgba(0,0,0,0.04),0_1px_0_0_rgba(255,255,255,0.55)_inset]",
+        ].join(" ")}
+      >
+        <Check
+          className="h-4 w-4 shrink-0 text-tech-green"
+          strokeWidth={2.5}
+          aria-hidden
+        />
+        <span className="break-words">{event.label}</span>
+      </div>
     </div>
   );
 }
@@ -294,10 +342,12 @@ function AssistantMessage({
   text: string;
   toolStatusLabels: ReturnType<typeof toolStatusLabelsFromAgentLabels>;
 }) {
-  const chips = getToolStatusLabelsFromMessage(message, toolStatusLabels);
+  const statusEvents = getToolStatusEventsFromMessage(message, toolStatusLabels);
   return (
     <div className="flex max-w-[95%] flex-col gap-2">
-      {chips.length > 0 ? <ToolStatusChips labels={chips} /> : null}
+      {statusEvents.map((event) => (
+        <ToolStatusBubble key={event.id} event={event} />
+      ))}
       {text.trim().length > 0 ? (
         <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words text-foreground">
           {text}
@@ -305,6 +355,25 @@ function AssistantMessage({
       ) : null}
     </div>
   );
+}
+
+function hashString(value: string) {
+  let hash = 5381;
+  for (let i = 0; i < value.length; i++) {
+    hash = (33 * hash) ^ value.charCodeAt(i);
+  }
+  return hash >>> 0;
+}
+
+function hashSeed(seed: number) {
+  let next = seed >>> 0;
+  if (next === 0) next = 2654435769;
+  next ^= next << 13;
+  next >>>= 0;
+  next ^= next >>> 17;
+  next >>>= 0;
+  next ^= next << 5;
+  return next >>> 0;
 }
 
 function ChatComposer({
@@ -321,13 +390,15 @@ function ChatComposer({
   stopLabel: string;
   disabled: boolean;
   isBusy: boolean;
-  onSend: (text: string) => void;
+  onSend: (text: string, files: File[]) => void | Promise<void>;
   onStop: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const glowStrength = useMotionValue(0);
 
   const canSend = draft.trim().length > 0;
   const active = focused || hovered || isBusy;
@@ -340,11 +411,46 @@ function ChatComposer({
     el.style.height = `${next}px`;
   }, [draft]);
 
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      glowStrength.set(active ? 0.7 : 0);
+      return;
+    }
+    if (!active) {
+      void animate(glowStrength, 0, { duration: 0.4, ease: "easeOut" });
+      return;
+    }
+
+    let cancelled = false;
+    let controls: ReturnType<typeof animate> | null = null;
+    let seed = hashString(draft || "idle");
+
+    const pulse = () => {
+      if (cancelled) return;
+      seed = hashSeed(seed);
+      const target = 0.4 + (seed / 4294967295) * 0.6;
+      controls = animate(glowStrength, target, {
+        duration: 0.7,
+        ease: "easeInOut",
+      });
+    };
+
+    pulse();
+    const intervalId = window.setInterval(pulse, 700);
+
+    return () => {
+      cancelled = true;
+      controls?.stop();
+      window.clearInterval(intervalId);
+    };
+  }, [active, draft, glowStrength, prefersReducedMotion]);
+
   const submit = useCallback(() => {
     const text = draft.trim();
     if (!text || isBusy || disabled) return;
-    onSend(text);
-    setDraft("");
+    void Promise.resolve(onSend(text, [])).then(() => {
+      setDraft("");
+    });
   }, [draft, disabled, isBusy, onSend]);
 
   const onKeyDown = useCallback(
@@ -361,13 +467,17 @@ function ChatComposer({
     ? "color-mix(in srgb, var(--primary) 22%, var(--border))"
     : "var(--border)";
 
-  const boxShadow = active
-    ? `0 0.125rem 0.25rem 0 hsl(0 0% 0% / 0.05), 0 1px 2px -1px hsl(0 0% 0% / 0.05), 0 0 ${isBusy ? 8 : 4}px 0 color-mix(in srgb, var(--primary) ${isBusy ? 14 : 8}%, transparent)`
-    : "0 0.125rem 0.25rem 0 hsl(0 0% 0% / 0.05), 0 1px 2px -1px hsl(0 0% 0% / 0.05)";
+  const boxShadow = useTransform(glowStrength, (value) => {
+    const base =
+      "0 0.125rem 0.25rem 0 hsl(0 0% 0% / 0.05), 0 1px 2px -1px hsl(0 0% 0% / 0.05)";
+    if (value <= 0.001) return base;
+    const mix = 0.14 * value;
+    return `${base}, 0 0 ${(4 + 6 * value).toFixed(1)}px 0 color-mix(in srgb, var(--primary) ${(100 * mix).toFixed(1)}%, transparent)`;
+  });
 
   return (
     <div className="shrink-0 p-3">
-      <div
+      <motion.div
         className="relative overflow-hidden rounded-[20px] border bg-card transition-[border-color] duration-300"
         style={{ borderColor, boxShadow }}
         onMouseEnter={() => setHovered(true)}
@@ -422,7 +532,7 @@ function ChatComposer({
             )}
           </button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -430,14 +540,17 @@ function ChatComposer({
 export function ScreenwritingChatPanel({
   toolContext,
   onToolCallFinished,
+  onInitialUserMessageSent,
+  onChatUsageChanged,
 }: ScreenwritingChatPanelProps) {
   const {
     labels,
-    setOpen,
     projectId,
     pendingInitialUserMessage,
     setPendingInitialUserMessage,
   } = useScreenwritingAgent();
+  const panelMode = useAiPanelStore((s) => s.mode);
+  const isDocked = panelMode === "docked";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [historyKey, setHistoryKey] = useState(0);
 
@@ -459,6 +572,8 @@ export function ScreenwritingChatPanel({
     toolContext,
     onToolCallFinished,
     historyKey,
+    quotaExceededMessage: labels.quotaExceeded,
+    onUsageChanged: onChatUsageChanged,
   });
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -521,9 +636,38 @@ export function ScreenwritingChatPanel({
     (visibleMessages.length === 0 ||
       visibleMessages[visibleMessages.length - 1]?.role === "user");
 
+  const visibleActivityKey = useMemo(
+    () =>
+      visibleMessages
+        .map((m) => {
+          const statusCount = getToolStatusEventsFromMessage(
+            m,
+            toolStatusLabels,
+          ).length;
+          return `${m.id}:${m.parts.length}:${statusCount}:${getUiMessageText(m).length}`;
+        })
+        .join("|"),
+    [visibleMessages, getUiMessageText, toolStatusLabels],
+  );
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [visibleMessages.length, isBusy, displayError]);
+  }, [visibleActivityKey, isBusy, displayError]);
+
+  useEffect(() => {
+    let chatStatus: "idle" | "submitted" | "streaming" | "ready" | "error" =
+      "idle";
+    if (bootError || (error && !isBusy)) {
+      chatStatus = "error";
+    } else if (status === "submitted") {
+      chatStatus = "submitted";
+    } else if (status === "streaming") {
+      chatStatus = "streaming";
+    } else if (historyReady) {
+      chatStatus = "ready";
+    }
+    aiPanelStore.setChatStatus(chatStatus);
+  }, [bootError, error, status, isBusy, historyReady]);
 
   const initialPromptSentRef = useRef(false);
 
@@ -546,6 +690,7 @@ export function ScreenwritingChatPanel({
     initialPromptSentRef.current = true;
     sendUserMessage(text);
     setPendingInitialUserMessage(null);
+    onInitialUserMessageSent?.();
   }, [
     pendingInitialUserMessage,
     sessionsApi.loading,
@@ -556,6 +701,7 @@ export function ScreenwritingChatPanel({
     visibleMessages.length,
     sendUserMessage,
     setPendingInitialUserMessage,
+    onInitialUserMessageSent,
   ]);
 
   const onNewChat = useCallback(async () => {
@@ -584,21 +730,29 @@ export function ScreenwritingChatPanel({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-3xl">
-      {isBusy ? (
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden"
-          style={{ height: "33.33%", opacity: 0.35 }}
-          aria-hidden
-        >
-          <div
-            className="h-full w-full"
-            style={{
-              background:
-                "linear-gradient(to top, color-mix(in srgb, var(--primary) 12%, transparent), transparent 70%)",
-            }}
-          />
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {isBusy ? (
+          <motion.div
+            key="chat-panel-aurora"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden"
+            style={{ height: "33.33%" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.55 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            aria-hidden
+          >
+            <ChatPanelRainbowAurora
+              isActive
+              intensity={2.4}
+              amplitude={2.2}
+              blend={3}
+              fadeInTime={0.5}
+              fadeOutTime={0.8}
+            />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <ChatPanelHeader
@@ -606,9 +760,12 @@ export function ScreenwritingChatPanel({
           newChatLabel={labels.newChat}
           collapseLabel={labels.close}
           moreLabel={labels.sessionTitle}
+          dockLabel={isDocked ? "Float panel" : "Dock panel"}
           onOpenDrawer={() => setDrawerOpen(true)}
           onNewChat={() => void onNewChat()}
-          onCollapse={() => setOpen(false)}
+          onCollapse={() => aiPanelStore.collapse()}
+          onToggleDock={() => aiPanelStore.toggleDock()}
+          onStartDrag={(event) => aiPanelStore.startDrag(event)}
         />
 
         <ChatSessionDrawer

@@ -14,7 +14,6 @@ import { getActiveBlockType, setBlockType } from "@/components/app/editor/screen
 type ScreenplayToolbarProps = {
   blockLabels: Record<string, string>;
   formatLabel?: string;
-  shortcutsHint?: string;
 };
 
 function FormatTypeButton({
@@ -69,7 +68,6 @@ function FormatTypeButton({
 /** Production FormatBar — glass toolbar with stroke icons (16px / weight 2.5). */
 export function ScreenplayToolbar({
   blockLabels,
-  shortcutsHint,
 }: ScreenplayToolbarProps) {
   const editor = useSlate();
   const current = useSlateSelector((ed) => getActiveBlockType(ed));
@@ -161,11 +159,6 @@ export function ScreenplayToolbar({
           </div>
         </div>
       </div>
-      {shortcutsHint ? (
-        <p className="pointer-events-none max-w-md px-4 text-center text-[10px] text-muted-foreground/80">
-          {shortcutsHint}
-        </p>
-      ) : null}
     </div>
   );
 }

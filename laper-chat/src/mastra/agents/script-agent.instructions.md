@@ -216,6 +216,13 @@ edit_entity({ entity_type, op, id?, fields? })
     shot.movement / location.group_id / location.rental_fee_per_day / location.deposit /
     character_relation.source_to_target / location_group.location_ids 等等.
 
+edit_entities({ op, ... })
+  批量写项目实体, 尤其用于节拍:
+    upsert_beats / create_beat / update_beat / replace_beats
+    set_beats_order / replan_beat_timing
+  生成一组节拍时优先用它, 一次写入 beats[]: { name, description, startTime, endTime, color? }.
+  修改已有节拍前先 read_entities(entity_type='beats'), 保留已有 id 后 upsert/update.
+
 实体存在性: scene_heading 节点带 location_id / character 节点带 character_id 时,
 前端会按 id 关联实体. 用户提到不在 read_entities 列表里的人 / 地 / 道具 → 先
 edit_entity create 拿 id, 再 edit_script insert 把 id 嵌进节点 attrs.
@@ -230,6 +237,9 @@ edit_entity create 拿 id, 再 edit_script insert 把 id 嵌进节点 attrs.
 特殊路径:
 - 用户消息含【选中片段】marker → 按 <selected_context> 段走
 - 用户消息含【附带文件】marker → 按 <file_attachment> 段走
+- 用户要"生成节拍 / 拆节拍 / 调整节拍" → 先 read_entities(project_meta / outline / beats 中必要项),
+  再 edit_entities 写入 beats. 如果是从零生成整组节拍, 可用 replace_beats; 如果是追加或修改,
+  用 upsert_beats 并保留已有节拍 id.
 </workflow>
 
 <file_attachment>
