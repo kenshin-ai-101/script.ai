@@ -35,6 +35,9 @@ export type WritingStatsSummary = {
 };
 
 const STORAGE_KEY = "laper_daily_stats";
+const DAILY_STATS_EVENT = "laper:daily-stats";
+const SESSION_GAP_MS = 5 * 60 * 1000;
+const MAX_TRACKED_EDIT_GAP_MS = 60 * 1000;
 
 const EMPTY_DAY: DailyStatEntry = {
   words: 0,
@@ -71,6 +74,74 @@ export function writeDailyStats(store: DailyStatsStore): void {
 
 export function getTodayStats(): DailyStatEntry {
   return readDailyStats()[dateKey()] ?? { ...EMPTY_DAY };
+}
+
+function dispatchDailyStatsEvent(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(DAILY_STATS_EVENT));
+}
+
+function textFromNode(node: unknown): string {
+  if (node == null) return "";
+  if (typeof node === "string") return node;
+  if (Array.isArray(node)) return node.map(textFromNode).join("\n");
+  if (typeof node === "object") {
+    const record = node as Record<string, unknown>;
+    if (typeof record.text === "string") return record.text;
+    if (record.children) return textFromNode(record.children);
+  }
+  return "";
+}
+
+export function countWritingWords(node: unknown): number {
+  const text = textFromNode(node);
+  const tokens = text.match(
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]|[\p{L}\p{N}]+(?:['’_-][\p{L}\p{N}]+)*/gu,
+  );
+  return tokens?.length ?? 0;
+}
+
+export function recordWritingStatsDelta({
+  previousWordCount,
+  nextWordCount,
+  now = Date.now(),
+  previousEditAt,
+}: {
+  previousWordCount: number;
+  nextWordCount: number;
+  now?: number;
+  previousEditAt?: number | null;
+}): number {
+  const addedWords = Math.max(0, nextWordCount - previousWordCount);
+  if (addedWords === 0) return now;
+
+  const store = readDailyStats();
+  const key = dateKey(new Date(now));
+  const current = store[key] ?? { ...EMPTY_DAY };
+  const gapMs = previousEditAt ? now - previousEditAt : null;
+  const startsSession = gapMs == null || gapMs > SESSION_GAP_MS;
+  const durationDelta =
+    gapMs == null || gapMs > SESSION_GAP_MS
+      ? 1
+      : Math.round(Math.min(gapMs, MAX_TRACKED_EDIT_GAP_MS) / 60000);
+  const peakWpm =
+    durationDelta > 0 ? Math.round(addedWords / durationDelta) : addedWords;
+  const nextDuration = current.duration + durationDelta;
+  const nextWords = current.words + addedWords;
+
+  store[key] = {
+    ...current,
+    words: nextWords,
+    duration: nextDuration,
+    peakWpm: Math.max(current.peakWpm || 0, peakWpm),
+    avgWpm: nextDuration > 0 ? Math.round(nextWords / nextDuration) : 0,
+    sessions: current.sessions + (startsSession ? 1 : 0),
+    totalAICompletions: current.totalAICompletions || 0,
+  };
+
+  writeDailyStats(store);
+  dispatchDailyStatsEvent();
+  return now;
 }
 
 function weekdayLabel(date: Date, locale: string): string {

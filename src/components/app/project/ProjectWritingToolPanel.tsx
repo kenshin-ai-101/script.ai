@@ -50,7 +50,7 @@ export function ProjectWritingToolPanel({
     projectId,
     projectDoc,
     episodeId,
-    plateValue,
+    docRevision,
     paginationMode,
     setPaginationMode,
     scriptFormat,
@@ -68,6 +68,7 @@ export function ProjectWritingToolPanel({
         relations: 0,
       };
     }
+    void docRevision;
     return {
       scenes: projectDoc.listScenes(episodeId).length,
       characters: projectDoc.listCharacters().length,
@@ -76,7 +77,7 @@ export function ProjectWritingToolPanel({
       shots: projectDoc.listShots(episodeId).length,
       relations: 0,
     };
-  }, [projectDoc, episodeId, plateValue]);
+  }, [projectDoc, episodeId, docRevision]);
 
   const tabItems = useMemo(
     () =>

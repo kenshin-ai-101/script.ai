@@ -32,6 +32,7 @@ import {
 type WritingStatsModalProps = {
   open: boolean;
   onClose: () => void;
+  currentWordCount?: number;
 };
 
 function formatCount(template: string, count: number | string): string {
@@ -227,10 +228,12 @@ function StatRow({
 function SummaryColumn({
   summary,
   today,
+  currentWordCount,
   labels,
 }: {
   summary: WritingStatsSummary;
   today: ReturnType<typeof getTodayStats>;
+  currentWordCount?: number;
   labels: {
     statsTitle: string;
     total: string;
@@ -254,7 +257,7 @@ function SummaryColumn({
         <StatRow
           icon={Type}
           label={labels.total}
-          value={summary.totalWords.toLocaleString()}
+          value={(currentWordCount ?? summary.totalWords).toLocaleString()}
         />
         <StatRow
           icon={Flame}
@@ -287,7 +290,11 @@ function SummaryColumn({
 }
 
 /** Production writing progress panel (`ae` in ClassicProject/Script). */
-export function WritingStatsModal({ open, onClose }: WritingStatsModalProps) {
+export function WritingStatsModal({
+  open,
+  onClose,
+  currentWordCount,
+}: WritingStatsModalProps) {
   const { dict, locale } = useDictionary();
   const s = dict.app.project.stats;
   const closeLabel = dict.app.modals.close;
@@ -412,6 +419,7 @@ export function WritingStatsModal({ open, onClose }: WritingStatsModalProps) {
                 <SummaryColumn
                   summary={summary}
                   today={today}
+                  currentWordCount={currentWordCount}
                   labels={{
                     statsTitle: s.statsTitle,
                     total: s.total,

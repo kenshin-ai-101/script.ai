@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3 } from "lucide-react";
 import { PlateScreenplayEditor } from "@/components/app/editor/PlateScreenplayEditor";
 import { ProjectPanelToolbar } from "@/components/app/project/ProjectPanelToolbar";
@@ -15,12 +15,19 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { computeScriptMetricsFromPlateNodes } from "@/lib/laper-loro";
 import { loadAppProjectScript } from "@/lib/projects";
+import {
+  countWritingWords,
+  recordWritingStatsDelta,
+} from "@/lib/writing-daily-stats";
 
 export function ScreenplayEditor({ projectId }: { projectId: string }) {
   const { dict } = useDictionary();
   const p = dict.app.project;
   const [title, setTitle] = useState("");
   const [statsOpen, setStatsOpen] = useState(false);
+  const lastTrackedWordCountRef = useRef<number | null>(null);
+  const lastEditAtRef = useRef<number | null>(null);
+  const statsBaselineKeyRef = useRef("");
   const hydrated = useHydrated();
   const {
     plateValue,
@@ -43,9 +50,16 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
 
   const scriptMetrics = useMemo(() => {
     if (!projectDoc) return null;
+    void plateValue;
+    void remoteApplyRevision;
     const root = projectDoc.getPlateRoot(episodeId);
     return computeScriptMetricsFromPlateNodes(root, selectedSceneId);
   }, [projectDoc, episodeId, plateValue, selectedSceneId, remoteApplyRevision]);
+
+  const currentWordCount = useMemo(
+    () => countWritingWords(plateValue),
+    [plateValue],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -61,8 +75,26 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
     };
   }, [projectId]);
 
+  const statsBaselineKey = `${projectId}-${remoteApplyRevision}`;
+
+  useEffect(() => {
+    if (statsBaselineKeyRef.current === statsBaselineKey) return;
+    statsBaselineKeyRef.current = statsBaselineKey;
+    lastTrackedWordCountRef.current = countWritingWords(plateValue);
+    lastEditAtRef.current = null;
+  }, [statsBaselineKey, plateValue]);
+
   const handleChange = useCallback(
     (nodes: Parameters<typeof savePlate>[0]) => {
+      const previousWordCount =
+        lastTrackedWordCountRef.current ?? countWritingWords(nodes);
+      const nextWordCount = countWritingWords(nodes);
+      lastEditAtRef.current = recordWritingStatsDelta({
+        previousWordCount,
+        nextWordCount,
+        previousEditAt: lastEditAtRef.current,
+      });
+      lastTrackedWordCountRef.current = nextWordCount;
       savePlate(nodes);
     },
     [savePlate],
@@ -70,11 +102,13 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
 
   const storyOutline = useMemo(() => {
     if (!projectDoc) return "";
+    void remoteApplyRevision;
     return projectDoc.getStoryOutline(episodeId);
   }, [projectDoc, episodeId, remoteApplyRevision]);
 
   const outlineTitle = useMemo(() => {
     if (!projectDoc) return title;
+    void remoteApplyRevision;
     const cover = projectDoc.getCoverMeta();
     const episode = projectDoc
       .listEpisodes()
@@ -89,6 +123,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
 
   const outlineDate = useMemo(() => {
     if (!projectDoc) return "";
+    void remoteApplyRevision;
     return projectDoc.getCoverMeta().coverDate ?? "";
   }, [projectDoc, remoteApplyRevision]);
 
@@ -179,6 +214,7 @@ export function ScreenplayEditor({ projectId }: { projectId: string }) {
       <WritingStatsModal
         open={statsOpen}
         onClose={() => setStatsOpen(false)}
+        currentWordCount={currentWordCount}
       />
     </div>
   );
