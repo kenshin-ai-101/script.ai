@@ -83,6 +83,36 @@ async function persistDoc(userId: string, projectId: string, doc: LoroDoc) {
   return snapshot;
 }
 
+async function pullRemoteDoc(projectId: string) {
+  const doc = new LoroDoc();
+  const status = { current: "CONNECTING" as LoroScriptSyncStatus };
+  const ws = new LoroWsClient(projectId, {
+    onStateChange: (state) => {
+      status.current =
+        state === "ERROR" ? "error" : (state as LoroScriptSyncStatus);
+    },
+    onError: (message) => {
+      status.current =
+        message === "permission_denied" || message === "permission_revoked"
+          ? "error"
+          : "DISCONNECTED";
+    },
+    onUpdate: (bytes) => {
+      doc.import(bytes);
+    },
+  });
+
+  try {
+    const connected = await ws.connect(doc.version());
+    if (!connected) {
+      throw new Error("Could not connect to version history sync");
+    }
+    return { doc, status: status.current };
+  } finally {
+    ws.disconnect();
+  }
+}
+
 export class LoroProjectSession {
   private listeners = new Set<() => void>();
   private ws: LoroWsClient | null = null;
@@ -261,6 +291,33 @@ export class LoroProjectSession {
     this.episodeId = this._projectDoc.getActiveEpisodeId();
     this.lastSentVV = doc.version();
     this.notify();
+  }
+
+  async reloadFromRemote() {
+    if (!isLoroWebSyncEnabled()) {
+      throw new Error("Loro web sync is not enabled");
+    }
+
+    this.wsStatus = "SYNCING";
+    this.notify();
+
+    const { doc, status } = await pullRemoteDoc(this.projectId);
+    this.dropWsClient();
+    this.doc = doc;
+    this._projectDoc = LoroProjectDoc.fromDoc(doc, this.episodeId);
+    this._projectDoc.setActiveEpisodeId(this.episodeId);
+    this.episodeId = this._projectDoc.getActiveEpisodeId();
+    this.lastSentVV = doc.version();
+    this.wsStatus = status === "DISCONNECTED" ? "SYNCED" : status;
+    await persistDoc(this.userId, this.projectId, this.doc);
+    broadcastScriptFlush(this.userId, this.projectId);
+    this.notify();
+
+    try {
+      await this.connectWs();
+    } catch (err) {
+      console.warn("[loro] Remote reconnect failed after history restore", err);
+    }
   }
 
   getPlateValue(): Descendant[] {

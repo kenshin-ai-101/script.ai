@@ -31,7 +31,6 @@ import {
   formatTokenCount,
   formatTokenLimit,
 } from "@/lib/monthly-token-usage";
-import { useHydrated } from "@/hooks/use-hydrated";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { LORO_META } from "@/lib/laper-loro";
 import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
@@ -90,8 +89,13 @@ export function ProjectSidebarProjectMenu({
   const [historyError, setHistoryError] = useState("");
   const [restoringVersionId, setRestoringVersionId] = useState("");
   const [busy, setBusy] = useState(false);
-  const { paginationMode, setPaginationMode, projectDoc, persist } =
-    useProjectScript();
+  const {
+    paginationMode,
+    setPaginationMode,
+    projectDoc,
+    persist,
+    reloadFromRemote,
+  } = useProjectScript();
 
   const displayTitle = title || p.scriptTitle;
 
@@ -223,10 +227,17 @@ export function ProjectSidebarProjectMenu({
 
   const restoreHistory = async (versionId: string) => {
     setRestoringVersionId(versionId);
+    setHistoryError("");
     try {
       await checkoutLoroHistory(projectId, versionId);
+      await reloadFromRemote();
       router.refresh();
       setDialog(null);
+    } catch (error) {
+      setHistoryError(
+        error instanceof Error ? error.message : titleMenu.historyLoadError,
+      );
+      setHistoryState("error");
     } finally {
       setRestoringVersionId("");
     }

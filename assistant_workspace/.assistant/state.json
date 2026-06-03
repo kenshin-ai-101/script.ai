@@ -1,0 +1,21 @@
+{
+  "onboardingComplete": false,
+  "lastHeartbeatDate": null,
+  "heartbeatEnabled": false,
+  "schemaVersion": 5,
+  "buddy": {
+    "species": "owl",
+    "rarity": "common",
+    "stats": {
+      "patience": 64,
+      "precision": 9,
+      "humor": 15,
+      "insight": 21,
+      "creativity": 23
+    },
+    "emoji": "🦉",
+    "peakStat": "patience",
+    "hatchedAt": "2026-06-02T13:14:25.805Z",
+    "buddyName": "夜鹰"
+  }
+}

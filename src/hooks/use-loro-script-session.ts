@@ -168,6 +168,22 @@ export function useLoroScriptSession(
     setDocRevision((n) => n + 1);
   }, []);
 
+  const reloadFromRemote = useCallback(async () => {
+    const session = sessionRef.current;
+    if (!session) return;
+
+    setSyncStatus("SYNCING");
+    setSyncReady(false);
+    try {
+      await session.reloadFromRemote();
+      pullFromSession();
+    } catch {
+      setSyncStatus("error");
+      setSyncReady(false);
+      throw new Error("Failed to restore version history");
+    }
+  }, [pullFromSession]);
+
   /** Immediate Loro flush (agent edit_script writeback — no debounce). */
   const commitPlate = useCallback(async (nodes: Descendant[]) => {
     const session = sessionRef.current;
@@ -239,6 +255,7 @@ export function useLoroScriptSession(
     savePlate,
     commitPlate,
     persist,
+    reloadFromRemote,
     retry,
     projectDoc,
     episodeId: sessionEpisodeId,
