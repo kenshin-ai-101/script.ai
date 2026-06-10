@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -103,6 +102,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {!isProjectEditor ? (
           <motion.aside
             className="z-20 flex h-screen shrink-0 flex-col overflow-hidden bg-sidebar"
+            initial={false}
             animate={{ width: expanded ? SIDEBAR_EXPANDED : SIDEBAR_COLLAPSED }}
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
           >
@@ -121,14 +121,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "pointer-events-none absolute opacity-0"
               }
             >
-              <Image
+              <img
                 src="https://laper.ai/logo_with_side_text_light.png"
                 alt="Laper"
-                width={88}
-                height={20}
                 className="h-5 w-auto"
-                style={{ width: "auto", height: "auto" }}
-                unoptimized
               />
             </Link>
             <button

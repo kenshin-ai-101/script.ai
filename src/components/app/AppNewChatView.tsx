@@ -243,23 +243,6 @@ function AppNewFooter() {
     <footer className="absolute inset-x-0 bottom-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 text-[13px] text-muted-foreground">
       <span>Laper AI, Inc.</span>
       <span aria-hidden>·</span>
-      <a
-        href="https://chunxiang.ai"
-        target="_blank"
-        rel="noreferrer"
-        className="transition-colors hover:text-foreground"
-      >
-        ChunXiangZhao (CEO)
-      </a>
-      <span aria-hidden>·</span>
-      <span>Hubei, Wuhan</span>
-      <span aria-hidden>·</span>
-      <a
-        href="mailto:zhaochunxiang@laper.ai"
-        className="transition-colors hover:text-foreground"
-      >
-        zhaochunxiang@laper.ai
-      </a>
       <a href={legalTerms} className="transition-colors hover:text-foreground">
         {dict.hero.terms}
       </a>
