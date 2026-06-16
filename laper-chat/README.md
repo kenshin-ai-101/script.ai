@@ -39,7 +39,7 @@ npm run dev:chat   # port 8090
 npm run dev        # Next on :3000
 ```
 
-4. Sign in on localhost, open a project, use **Laper AI**.
+4. Sign in on localhost, open a project, use **Script AI**.
 
 ## Scripts
 

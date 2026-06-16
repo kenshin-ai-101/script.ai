@@ -1,30 +1,22 @@
-import type { LoroBeat } from "@laper/loro";
+export {
+  MIN_BEAT_DURATION_MINUTES as MIN_BEAT_DURATION,
+  beatDurationMinutes,
+  normalizeBeatTiming,
+  roundBeatMinute,
+} from "@laper/loro";
+
+export type { LoroBeat } from "@laper/loro";
 
 export type ReplanBeatTimingStrategy = "equal" | "proportional";
 
-const MIN_BEAT_DURATION = 0.5;
+import type { LoroBeat } from "@laper/loro";
+import {
+  MIN_BEAT_DURATION_MINUTES,
+  normalizeBeatTiming,
+  roundBeatMinute,
+} from "@laper/loro";
 
-function roundBeatMinute(value: number): number {
-  return Math.round(value * 10) / 10;
-}
-
-function beatDuration(beat: LoroBeat): number {
-  const span = (beat.endTime ?? 0) - (beat.startTime ?? 0);
-  return Math.max(MIN_BEAT_DURATION, roundBeatMinute(span));
-}
-
-/** Preserve order and durations while shifting beats forward so ranges never overlap. */
-export function normalizeBeatTiming(beats: LoroBeat[]): LoroBeat[] {
-  let cursor = 0;
-
-  return beats.map((beat) => {
-    const requestedStart = Math.max(0, beat.startTime ?? 0);
-    const startTime = roundBeatMinute(Math.max(requestedStart, cursor));
-    const endTime = roundBeatMinute(startTime + beatDuration(beat));
-    cursor = endTime;
-    return { ...beat, startTime, endTime };
-  });
-}
+const MIN_BEAT_DURATION = MIN_BEAT_DURATION_MINUTES;
 
 /** Reassign startTime/endTime (minutes) for ordered beats within total runtime. */
 export function replanBeatTiming(
@@ -53,8 +45,17 @@ export function replanBeatTiming(
         : (weights[i]! / weightSum) * total;
     const duration = Math.max(MIN_BEAT_DURATION, roundBeatMinute(share));
     const startTime = roundBeatMinute(cursor);
-    const endTime = roundBeatMinute(cursor + duration);
-    cursor += duration;
+    const endTime = roundBeatMinute(startTime + duration);
+    cursor = endTime;
     return { ...beat, startTime, endTime };
   });
+}
+
+/** Normalize after replan so rounding never leaves adjacent overlap. */
+export function replanBeatTimingNormalized(
+  beats: LoroBeat[],
+  totalMinutes: number,
+  strategy: ReplanBeatTimingStrategy = "proportional",
+): LoroBeat[] {
+  return normalizeBeatTiming(replanBeatTiming(beats, totalMinutes, strategy));
 }

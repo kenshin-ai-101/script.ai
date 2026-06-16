@@ -14,7 +14,7 @@
     "title": "Del primer borrador al corte final.",
     "titleAccent": "La última herramienta de guion de la humanidad — dedicada a los profesionales que aún creen que este arte está más allá del alcance de la IA.",
     "description": "Un SaaS completo de preproducción: editor de guiones colaborativo en tiempo real con contexto de IA de guion completo, más desgloses de escenas, storyboards, biografías de personajes, gráficos de relaciones, pósters, casting, búsqueda de locaciones y presupuestos derivados por IA. Una plataforma para toda tu sala de guionistas.",
-    "termsPrefix": "Al usar Laper, aceptas nuestros",
+    "termsPrefix": "Al usar Script, aceptas nuestros",
     "terms": "Términos de servicio",
     "and": "y",
     "privacy": "Política de privacidad"
@@ -68,7 +68,7 @@
   },
   "modules": {
     "advisorTeam": {
-      "label": "Laper - Equipo de asesores IA",
+      "label": "Script - Equipo de asesores IA",
       "title": "Equipo de asesores de guion IA",
       "description": "Colaboración multiagente para orientación profesional de guion de principio a fin",
       "link": "Saber más",
@@ -157,7 +157,7 @@
       }
     },
     "writing": {
-      "label": "Laper - Guion colaborativo en tiempo real",
+      "label": "Script - Guion colaborativo en tiempo real",
       "title": "Asistente de escritura IA",
       "description": "Espacio creativo con IA para lluvia de ideas, desarrollo de personajes y análisis narrativo",
       "link": "Saber más",
@@ -224,7 +224,7 @@
       }
     },
     "relations": {
-      "label": "Laper - Relaciones entre personajes",
+      "label": "Script - Relaciones entre personajes",
       "title": "Relaciones entre personajes",
       "description": "Redes visuales que revelan dinámicas complejas de un vistazo",
       "link": "Saber más",
@@ -268,7 +268,7 @@
       }
     },
     "storyboard": {
-      "label": "Laper - Gestión de storyboard",
+      "label": "Script - Gestión de storyboard",
       "title": "Gestión de storyboard",
       "description": "Storyboard visual para planificar cada plano con precisión",
       "link": "Demo",
@@ -358,10 +358,10 @@
   "recentHighlights": {
     "title": "Novedades",
     "viewMore": "Más",
-    "indexSubtitle": "Perspectivas del sector e historias del equipo Laper."
+    "indexSubtitle": "Perspectivas del sector e historias del equipo Script."
   },
   "cta": {
-    "title": "Prueba Laper ahora"
+    "title": "Prueba Script ahora"
   },
   "footer": {
     "builtWith": "Construido con",
@@ -400,7 +400,7 @@
       ]
     },
     "senior": {
-      "name": "Laper Senior",
+      "name": "Script Senior",
       "description": "Todo para dar vida a tu guion",
       "buttonText": "Actualizar a Senior",
       "features": [
@@ -411,8 +411,8 @@
       ]
     },
     "master": {
-      "name": "Laper Master",
-      "description": "Libera todo el potencial de Laper",
+      "name": "Script Master",
+      "description": "Libera todo el potencial de Script",
       "buttonText": "Actualizar a Master",
       "features": [
         "160 créditos diarios de actualización",
@@ -471,7 +471,7 @@
       "creditsUnit": "créditos",
       "creditsInviteHint": "Invita amigos a registrarse y ambos ganan créditos.",
       "userFallback": "Guionista",
-      "earnDescription": "Publica sobre Laper en redes sociales y gana hasta 2000 créditos o 3 meses de membresía.",
+      "earnDescription": "Publica sobre Script en redes sociales y gana hasta 2000 créditos o 3 meses de membresía.",
       "plans": {
         "junior": "Junior",
         "senior": "Senior",
@@ -1294,11 +1294,11 @@
       },
       "newProject": {
         "title": "Nuevo guion",
-        "description": "Donde nace una gran película y donde tu equipo empieza una larga colaboración con Laper.",
+        "description": "Donde nace una gran película y donde tu equipo empieza una larga colaboración con Script.",
         "nameLabel": "Nombre",
         "namePlaceholder": "Nombre del guion…",
         "promptLabel": "Historia o idea",
-        "promptPlaceholder": "Describe tu historia, el objetivo de adaptación o lo que quieres que escriba Laper…",
+        "promptPlaceholder": "Describe tu historia, el objetivo de adaptación o lo que quieres que escriba Script…",
         "createProject": "Crear guion",
         "projectNameError": "Introduce un nombre de guion",
         "projectPromptError": "Describe tu historia o idea"

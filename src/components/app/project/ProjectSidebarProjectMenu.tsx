@@ -919,7 +919,7 @@ function ProjectSettingsUsageTab({ onUpgrade }: { onUpgrade: () => void }) {
               onClick={onUpgrade}
               className="inline-flex h-11 items-center rounded-xl bg-gradient-to-r from-[#14543d] to-[#12a05b] px-5 text-sm font-semibold text-white"
             >
-              升级到 Laper Senior
+              升级到 Script Senior
             </button>
           }
         />

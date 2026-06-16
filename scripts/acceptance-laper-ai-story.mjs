@@ -1,5 +1,5 @@
 /**
- * Local acceptance run for Laper AI chat (ep_1 / 金台夕照 story).
+ * Local acceptance run for Script AI chat (ep_1 / 金台夕照 story).
  * Usage: node scripts/acceptance-laper-ai-story.mjs
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -253,7 +253,7 @@ async function run() {
 
     const input = page.locator("textarea").last();
     await input.waitFor({ state: "visible", timeout: 30_000 });
-    pass("open_panel", "Laper AI panel opened (textarea visible)");
+    pass("open_panel", "Script AI panel opened (textarea visible)");
     await page.screenshot({
       path: resolve(outDir, "02-panel-open.png"),
       fullPage: false,
@@ -269,7 +269,7 @@ async function run() {
     } else {
       await input.press("Enter");
     }
-    pass("story_sent", "Story submitted to Laper AI");
+    pass("story_sent", "Story submitted to Script AI");
 
     const deadline = Date.now() + 300_000;
     let sawThinking = false;

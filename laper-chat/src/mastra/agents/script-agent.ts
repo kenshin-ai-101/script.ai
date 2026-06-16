@@ -22,7 +22,7 @@ function getDeepSeekModel() {
 /** Production-aligned script-agent (instructions synced from chat.laper.ai). */
 export const scriptAgent = new Agent({
   id: "script-agent",
-  name: "Laper 剧本助理",
+  name: "Script 剧本助理",
   description:
     "中文/多语好莱坞剧本编辑助理 · 客户端胖工具 + server-side 配额查询",
   instructions: loadScriptAgentInstructions(),

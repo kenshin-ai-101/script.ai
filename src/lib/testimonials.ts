@@ -12,7 +12,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 1,
     quote:
-      "Switched our team to Laper and our writing productivity jumped 80%. Real-time collab made remote writing actually work. The AI assistant is a game-changer for breaking through writer's block.",
+      "Switched our team to Script and our writing productivity jumped 80%. Real-time collab made remote writing actually work. The AI assistant is a game-changer for breaking through writer's block.",
     author: "Sarah Chen",
     handle: "@sarahwritesfilm",
     location: "🇺🇸 Los Angeles, USA",
@@ -32,7 +32,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 3,
     quote:
-      "最好的写作工具都有自主性滑块——你可以控制给予AI多少独立性。用Laper,你可以Tab补全、Cmd+K定向编辑,或者让它全自动运行。你的选择。",
+      "最好的写作工具都有自主性滑块——你可以控制给予AI多少独立性。用Script,你可以Tab补全、Cmd+K定向编辑,或者让它全自动运行。你的选择。",
     author: "Emily Park",
     handle: "@emilyparks_prod",
     location: "🇰🇷 Seoul, South Korea",
@@ -42,7 +42,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 4,
     quote:
-      "Laper est l'avenir de l'écriture de scénarios. L'IA comprend parfaitement la structure narrative et les arcs de personnages. C'est comme avoir un showrunner expérimenté à vos côtés.",
+      "Script est l'avenir de l'écriture de scénarios. L'IA comprend parfaitement la structure narrative et les arcs de personnages. C'est comme avoir un showrunner expérimenté à vos côtés.",
     author: "David Laurent",
     handle: "@davidlaurent_film",
     location: "🇫🇷 Paris, France",
@@ -52,7 +52,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 5,
     quote:
-      "レガシーな脚本ソフトは大嫌いです。LaperのAI駆動型ライティングが大好きです。これは狂気だ。",
+      "レガシーな脚本ソフトは大嫌いです。ScriptのAI駆動型ライティングが大好きです。これは狂気だ。",
     author: "佐藤健太",
     handle: "@kenta_writer",
     location: "🇯🇵 Tokyo, Japan",
@@ -62,7 +62,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 6,
     quote:
-      "Unser gesamtes Studio ist auf Laper umgestiegen. Die Produktivitätssteigerung ist messbar - von Wochen auf Tage. Die Zukunft des Drehbuchschreibens ist da.",
+      "Unser gesamtes Studio ist auf Script umgestiegen. Die Produktivitätssteigerung ist messbar - von Wochen auf Tage. Die Zukunft des Drehbuchschreibens ist da.",
     author: "Anna Müller",
     handle: "@annamueller_prod",
     location: "🇩🇪 Berlin, Deutschland",

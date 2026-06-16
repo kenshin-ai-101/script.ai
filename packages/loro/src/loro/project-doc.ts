@@ -15,6 +15,7 @@ import {
 } from "../script/plate-serializer";
 import { extractPlateText, createDefaultPlateRoot } from "../script/plate-text";
 import { createLoroId } from "./ids";
+import { normalizeBeatTiming } from "./beat-timing";
 import { parseSceneHeading } from "../script/scene-heading";
 import {
   LORO_EPISODE,
@@ -406,26 +407,39 @@ export class LoroProjectDoc {
       .filter((b): b is LoroBeat => b != null);
   }
 
-  addBeat(episodeId: string, input?: Partial<LoroBeat>) {
+  addBeat(
+    episodeId: string,
+    input?: Partial<LoroBeat>,
+    options?: { skipReconcile?: boolean },
+  ) {
     const id = input?.id ?? createLoroId("beat");
+    const existing = this.listBeats(episodeId);
+    const lastEnd = existing[existing.length - 1]?.endTime ?? 0;
     const beat: LoroBeat = {
       id,
       name: input?.name ?? "New beat",
       description: input?.description,
-      startTime: input?.startTime ?? 0,
-      endTime: input?.endTime ?? 10,
+      startTime: input?.startTime ?? lastEnd,
+      endTime: input?.endTime ?? lastEnd + 5,
       color: input?.color,
     };
-    this.upsertBeat(episodeId, beat);
+    this.upsertBeat(episodeId, beat, { skipReconcile: true });
     const episode = this.getEpisodeMap(episodeId);
     const order = asList(episode.get(LORO_EPISODE.BEATS_ORDER));
     if (order && !orderContains(order, id)) {
       order.push(id);
     }
-    return beat;
+    if (options?.skipReconcile) {
+      return beat;
+    }
+    return this.reconcileBeatTiming(episodeId).find((item) => item.id === id) ?? beat;
   }
 
-  upsertBeat(episodeId: string, beat: LoroBeat) {
+  upsertBeat(
+    episodeId: string,
+    beat: LoroBeat,
+    options?: { skipReconcile?: boolean },
+  ) {
     const episode = this.getEpisodeMap(episodeId);
     ensureEpisodeContainers(episode);
     const beats = asMap(episode.get(LORO_EPISODE.BEATS))!;
@@ -436,6 +450,23 @@ export class LoroProjectDoc {
     if (order && !orderContains(order, beat.id)) {
       order.push(beat.id);
     }
+    if (!options?.skipReconcile) {
+      this.reconcileBeatTiming(episodeId);
+    }
+  }
+
+  /** Shift beat ranges forward in list order so adjacent beats never overlap. */
+  reconcileBeatTiming(episodeId: string): LoroBeat[] {
+    const normalized = normalizeBeatTiming(this.listBeats(episodeId));
+    const episode = this.getEpisodeMap(episodeId);
+    ensureEpisodeContainers(episode);
+    const beats = asMap(episode.get(LORO_EPISODE.BEATS))!;
+    for (const beat of normalized) {
+      const entry = asMap(beats.get(beat.id));
+      if (!entry) continue;
+      writeMapEntity(entry, { ...beat, id: beat.id });
+    }
+    return normalized;
   }
 
   deleteBeat(episodeId: string, beatId: string) {

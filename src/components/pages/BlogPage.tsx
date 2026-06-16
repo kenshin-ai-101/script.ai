@@ -6,7 +6,7 @@ import { useDictionary } from "@/i18n/dictionary-context";
 import { localePath } from "@/lib/paths";
 
 const PLACEHOLDER_POSTS = [
-  { title: "Introducing Laper AI Script Advisor Team", date: "2025-03-12" },
+  { title: "Introducing Script AI Script Advisor Team", date: "2025-03-12" },
   { title: "Real-time collaboration with Loro CRDT", date: "2025-02-28" },
   { title: "From screenplay to storyboard in one flow", date: "2025-01-15" },
 ];

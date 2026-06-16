@@ -17,7 +17,7 @@ const courierPrime = Courier_Prime({
 });
 
 export const metadata: Metadata = {
-  title: "Laper - World's First AI Screenwriting Agent",
+  title: "Script - World's First AI Screenwriting Agent",
   description:
     "A complete pre-production SaaS—real-time collaborative screenplay editor with full-script AI context, plus AI-derived scene breakdowns, storyboards, and more.",
   icons: {

@@ -5,13 +5,13 @@ type LogoProps = {
   size?: number;
   className?: string;
   priority?: boolean;
-  /** Show “Laper” wordmark beside the mark (header / footer). */
+  /** Show “Script” wordmark beside the mark (header / footer). */
   showWordmark?: boolean;
   wordmarkClassName?: string;
 };
 
 /**
- * Laper brand mark. Uses a local SVG because Next.js image optimization
+ * Script brand mark. Uses a local SVG because Next.js image optimization
  * returns 400 for remote SVG URLs on imagedelivery.net.
  */
 export function Logo({
@@ -24,7 +24,7 @@ export function Logo({
   const mark = (
     <Image
       src={ASSETS.logo}
-      alt={showWordmark ? "" : "Laper"}
+      alt={showWordmark ? "" : "Script"}
       width={size}
       height={size}
       className={className}
@@ -41,7 +41,7 @@ export function Logo({
       <span
         className={`font-semibold text-foreground ${wordmarkClassName}`.trim()}
       >
-        Laper
+        Script
       </span>
     </span>
   );

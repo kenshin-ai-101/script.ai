@@ -13,7 +13,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-3xl px-6 py-20 lg:px-8">
         <h1 className="text-4xl font-semibold">{dict.footer.about}</h1>
         <p className="mt-6 leading-relaxed text-muted-foreground">
-          Laper is a pre-production platform for screenwriters and writers&apos;
+          Script is a pre-production platform for screenwriters and writers&apos;
           rooms — collaborative screenplay editing, AI advisors, and production
           tooling in one place.
         </p>

@@ -18,6 +18,7 @@ import { useDictionary } from "@/i18n/dictionary-context";
 import { defaultBeatColorHex } from "@/lib/beat-color-options";
 import {
   currentBeatTimelineDurationMinutes,
+  normalizeBeatTiming,
   replanBeatOrderTiming,
   replanBeatTiming,
   swapBeatOrderIds,
@@ -259,10 +260,13 @@ export function BeatsDimensionView() {
   const tidyBeats = async () => {
     if (!projectDoc || beats.length === 0) return;
     const maxEnd = currentBeatTimelineDurationMinutes(beats);
-    const replanned = replanBeatTiming(beats, maxEnd, "proportional");
+    const replanned = normalizeBeatTiming(
+      replanBeatTiming(beats, maxEnd, "proportional"),
+    );
     for (const beat of replanned) {
-      projectDoc.upsertBeat(episodeId, beat);
+      projectDoc.upsertBeat(episodeId, beat, { skipReconcile: true });
     }
+    projectDoc.reconcileBeatTiming(episodeId);
     await persist();
   };
 
@@ -272,8 +276,9 @@ export function BeatsDimensionView() {
     const replanned = replanBeatOrderTiming(beats, orderedIds, maxEnd);
     projectDoc.setBeatsOrder(episodeId, orderedIds);
     for (const beat of replanned) {
-      projectDoc.upsertBeat(episodeId, beat);
+      projectDoc.upsertBeat(episodeId, beat, { skipReconcile: true });
     }
+    projectDoc.reconcileBeatTiming(episodeId);
     await persist();
   };
 
@@ -291,8 +296,9 @@ export function BeatsDimensionView() {
   const resizeBeats = async (updated: LoroBeat[]) => {
     if (!projectDoc) return;
     for (const beat of updated) {
-      projectDoc.upsertBeat(episodeId, beat);
+      projectDoc.upsertBeat(episodeId, beat, { skipReconcile: true });
     }
+    projectDoc.reconcileBeatTiming(episodeId);
     await persist();
   };
 

@@ -1,6 +1,6 @@
-# Laper - AI-Powered Screenplay Creation Platform
+# Script - AI-Powered Screenplay Creation Platform
 
-A monorepo for [Laper](https://laper.ai) — an intelligent screenplay writing platform with real-time collaboration, AI assistance, and multi-language support.
+A monorepo for [Script](https://laper.ai) — an intelligent screenplay writing platform with real-time collaboration, AI assistance, and multi-language support.
 
 ## Features
 

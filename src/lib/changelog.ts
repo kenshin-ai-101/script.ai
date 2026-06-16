@@ -14,12 +14,12 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     slug: "2026-01-09-v0-4-1",
     version: "0.4.1",
     date: "Jan 9, 2026",
-    title: "Laper 0.4.1 - Design System Refinement",
+    title: "Script 0.4.1 - Design System Refinement",
     category: "Product Update",
     description:
       "Polished typography, spacing, and component tokens across the marketing site and app shell.",
     body: [
-      "This release tightens the design system that powers Laper's marketing pages and in-app chrome—better contrast, calmer motion, and more consistent spacing at every breakpoint.",
+      "This release tightens the design system that powers Script's marketing pages and in-app chrome—better contrast, calmer motion, and more consistent spacing at every breakpoint.",
       "We refined button states, border treatments, and muted surfaces so dense screenplay UI stays readable during long writing sessions.",
     ],
   },
@@ -27,7 +27,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     slug: "2026-01-05-v0-4-0",
     version: "0.4.0",
     date: "Jan 5, 2026",
-    title: "Laper 0.4.0 - Project Intelligence",
+    title: "Script 0.4.0 - Project Intelligence",
     category: "Product Update",
     description:
       "Smarter project context for AI advisors—beats, characters, and locations stay in sync with the script.",
@@ -40,7 +40,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     slug: "2025-11-23-v0-3-0",
     version: "0.3.0",
     date: "Nov 23, 2025",
-    title: "Laper 0.3.0 - Localization & Polish",
+    title: "Script 0.3.0 - Localization & Polish",
     category: "Product Update",
     description:
       "English, Chinese, and Spanish marketing surfaces plus improved locale routing.",
@@ -53,7 +53,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     slug: "2025-11-15-v0-2-0",
     version: "0.2.0",
     date: "Nov 15, 2025",
-    title: "Laper 0.2.0 - WorkSpace Evolution",
+    title: "Script 0.2.0 - WorkSpace Evolution",
     category: "Product Update",
     description:
       "A clearer project hub for scripts, breakdowns, storyboards, and cast in one workspace.",
@@ -66,7 +66,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     slug: "2025-11-10-v0-1-0",
     version: "0.1.0",
     date: "Nov 10, 2025",
-    title: "Laper 0.1.0 - Foundation",
+    title: "Script 0.1.0 - Foundation",
     category: "Product Update",
     description:
       "Core screenplay editor, advisor team, and collaboration primitives land in beta.",
@@ -79,12 +79,12 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     slug: "2025-10-06-v0-0-1",
     version: "0.0.1",
     date: "Oct 6, 2025",
-    title: "Laper 0.0.1 - Initial Alpha Release",
+    title: "Script 0.0.1 - Initial Alpha Release",
     category: "Product Update",
     description:
       "The first alpha of our AI-powered screenplay collaboration platform.",
     body: [
-      "We're excited to introduce Laper 0.0.1, the first alpha release of our AI-powered screenplay collaboration platform.",
+      "We're excited to introduce Script 0.0.1, the first alpha release of our AI-powered screenplay collaboration platform.",
       "This release marks the beginning of our journey to revolutionize how screenwriters work together—with real-time collaboration, professional formatting, and context-aware AI assistance.",
     ],
   },

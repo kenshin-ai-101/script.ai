@@ -241,7 +241,7 @@ function AppNewFooter() {
 
   return (
     <footer className="absolute inset-x-0 bottom-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-6 text-[13px] text-muted-foreground">
-      <span>Laper AI, Inc.</span>
+      <span>Script AI, Inc.</span>
       <span aria-hidden>·</span>
       <a href={legalTerms} className="transition-colors hover:text-foreground">
         {dict.hero.terms}

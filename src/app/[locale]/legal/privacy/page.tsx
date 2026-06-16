@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title={dict.hero.privacy}
-      body="Privacy policy placeholder for the Laper clone. Configure Supabase auth and your production privacy policy before shipping."
+      body="Privacy policy placeholder for the Script clone. Configure Supabase auth and your production privacy policy before shipping."
     />
   );
 }

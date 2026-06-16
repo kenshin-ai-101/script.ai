@@ -14,7 +14,7 @@
     "title": "From first draft to final cut.",
     "titleAccent": "Humanity's last screenwriting tool — dedicated to the professionals who still believe this art is beyond AI's reach.",
     "description": "A complete pre-production SaaS—real-time collaborative screenplay editor with full-script AI context, plus AI-derived scene breakdowns, storyboards, character bios, relationship graphs, posters, cast management, location scouting, and budgeting. One platform for your entire writers' room. Built to accelerate human storytelling.",
-    "termsPrefix": "By using Laper, you agree to our",
+    "termsPrefix": "By using Script, you agree to our",
     "terms": "Terms of Service",
     "and": "and",
     "privacy": "Privacy Policy"
@@ -68,7 +68,7 @@
   },
   "modules": {
     "advisorTeam": {
-      "label": "Laper - AI Script Advisor Team",
+      "label": "Script - AI Script Advisor Team",
       "title": "AI Script Advisor Team",
       "description": "Multi-agent AI collaboration for full-process professional screenwriting guidance",
       "link": "Learn more",
@@ -157,7 +157,7 @@
       }
     },
     "writing": {
-      "label": "Laper - Real-time Collaborative Screenplay",
+      "label": "Script - Real-time Collaborative Screenplay",
       "title": "AI Writing Assistant",
       "description": "AI-powered creative workspace for brainstorming, character development, and story analysis",
       "link": "Learn more",
@@ -224,7 +224,7 @@
       }
     },
     "relations": {
-      "label": "Laper - Character Relationships",
+      "label": "Script - Character Relationships",
       "title": "Character Relationships",
       "description": "Visual relationship networks that reveal complex character dynamics at a glance",
       "link": "Learn more",
@@ -268,7 +268,7 @@
       }
     },
     "storyboard": {
-      "label": "Laper - Storyboard Management",
+      "label": "Script - Storyboard Management",
       "title": "Storyboard Management",
       "description": "Visual storyboard to plan every shot with precision",
       "link": "Demo",
@@ -358,10 +358,10 @@
   "recentHighlights": {
     "title": "What's new",
     "viewMore": "More",
-    "indexSubtitle": "Industry insights and stories from the Laper team."
+    "indexSubtitle": "Industry insights and stories from the Script team."
   },
   "cta": {
-    "title": "Try Laper Now"
+    "title": "Try Script Now"
   },
   "footer": {
     "builtWith": "Built with",
@@ -400,7 +400,7 @@
       ]
     },
     "senior": {
-      "name": "Laper Senior",
+      "name": "Script Senior",
       "description": "Everything to birth your script",
       "buttonText": "Upgrade to Senior",
       "features": [
@@ -411,8 +411,8 @@
       ]
     },
     "master": {
-      "name": "Laper Master",
-      "description": "Unleash Laper's full potential",
+      "name": "Script Master",
+      "description": "Unleash Script's full potential",
       "buttonText": "Upgrade to Master",
       "features": [
         "160 daily refresh credits",
@@ -471,7 +471,7 @@
       "creditsUnit": "credits",
       "creditsInviteHint": "Invite friends to sign up and both of you earn credits.",
       "userFallback": "Writer",
-      "earnDescription": "Post about Laper on social media to earn up to 2,000 credits or 3 months of membership.",
+      "earnDescription": "Post about Script on social media to earn up to 2,000 credits or 3 months of membership.",
       "plans": {
         "junior": "Junior",
         "senior": "Senior",
@@ -1294,11 +1294,11 @@
       },
       "newProject": {
         "title": "New screenplay",
-        "description": "Where a great film begins—and where your team starts a long collaboration with Laper.",
+        "description": "Where a great film begins—and where your team starts a long collaboration with Script.",
         "nameLabel": "Name",
         "namePlaceholder": "Enter screenplay name…",
         "promptLabel": "Story or idea",
-        "promptPlaceholder": "Describe your story, adaptation goal, or what you want Laper to write…",
+        "promptPlaceholder": "Describe your story, adaptation goal, or what you want Script to write…",
         "createProject": "Create screenplay",
         "projectNameError": "Please enter a screenplay name",
         "projectPromptError": "Please describe your story or idea"
@@ -1344,7 +1344,7 @@
     "hasAccount": "Already have an account?",
     "register": "Register",
     "login": "Login",
-    "legalPrefix": "By continuing, you agree to Laper, Inc's",
+    "legalPrefix": "By continuing, you agree to Script, Inc's",
     "termsLink": "Terms of Service",
     "and": "and",
     "privacyLink": "Privacy Policy",

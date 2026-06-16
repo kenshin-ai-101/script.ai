@@ -37,7 +37,7 @@ function FabButtonContent({ busy, visible }: { busy: boolean; visible: boolean }
       ) : (
         <Sparkles className="h-[18px] w-[18px] text-white" strokeWidth={1.75} />
       )}
-      <span className="text-sm font-semibold text-white">Laper AI</span>
+      <span className="text-sm font-semibold text-white">Script AI</span>
     </motion.div>
   );
 }

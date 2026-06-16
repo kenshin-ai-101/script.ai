@@ -65,7 +65,7 @@ export class LaperApiClient {
         /failed to fetch|networkerror|load failed/i.test(err.message)
       ) {
         throw new LaperApiError(
-          `Cannot reach Laper API at ${apiBaseUrl()}. Is "npm run dev" running on that host?`,
+          `Cannot reach Script API at ${apiBaseUrl()}. Is "npm run dev" running on that host?`,
           0,
           0,
         );

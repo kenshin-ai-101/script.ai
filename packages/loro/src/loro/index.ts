@@ -23,3 +23,11 @@ export {
   isPlaceholderSceneHeading,
 } from "./scenes-sync";
 export { createSceneId, isSceneId } from "./ids";
+export {
+  MIN_BEAT_DURATION_MINUTES,
+  beatDurationMinutes,
+  beatSpanMinutes,
+  beatsHaveAdjacentOverlap,
+  normalizeBeatTiming,
+  roundBeatMinute,
+} from "./beat-timing";

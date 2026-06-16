@@ -1,6 +1,6 @@
 {
   "id": "script-agent",
-  "name": "Laper 剧本助理",
+  "name": "Script 剧本助理",
   "description": "中文/多语好莱坞剧本编辑助理 · 6 客户端胖工具 + server-side 配额查询",
   "provider": "deepseek",
   "modelId": "deepseek-chat",

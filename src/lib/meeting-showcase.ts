@@ -28,7 +28,7 @@ export const MEETING_META = {
   summary:
     "The discussion focused on how to use AI technology to generate videos during the video production process. Liang Ze mentioned using cloud code and clock code for video splitting and script generation...",
   aiSummary:
-    "The team discussed fundraising strategy, product shipping priorities, and whether accelerator programs align with Laper's craft-first positioning.",
+    "The team discussed fundraising strategy, product shipping priorities, and whether accelerator programs align with Script's craft-first positioning.",
 } as const;
 
 export const MEETING_CHAPTERS = [

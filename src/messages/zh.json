@@ -11,7 +11,7 @@
     "app": "打开应用"
   },
   "hero": {
-    "title": "Laper — 从灵感乍现，到最终成片。",
+    "title": "Script — 从灵感乍现，到最终成片。",
     "titleAccent": "人类最后一款剧本编辑器，献给那些仍相信 AI 无法胜任这项艺术的专业人员。",
     "description": "提供完整的影视幕后工作流 SaaS 系统——实时协作剧本编辑器配全剧本 AI 上下文，AI 一键生成人物小传、关系图谱、海报、角色画像、分场分镜，到 AI 美术设计、演员表管理、勘景管理、预算管理，涵盖前期幕后工作的所有专业设施。让创作团队在统一平台高效协作。一切只为加速人类剧作与影像艺术发展进程。",
     "termsPrefix": "使用即表示同意",
@@ -68,7 +68,7 @@
   },
   "modules": {
     "advisorTeam": {
-      "label": "Laper - AI Script Advisor Team",
+      "label": "Script - AI Script Advisor Team",
       "title": "AI 剧本顾问团",
       "description": "多 AI Agent 协作，专业剧本创作全流程顾问",
       "link": "了解更多",
@@ -157,7 +157,7 @@
       }
     },
     "writing": {
-      "label": "Laper - Real-time Collaborative Screenplay",
+      "label": "Script - Real-time Collaborative Screenplay",
       "title": "AI 写作助手",
       "description": "AI 驱动的创意工作区, 头脑风暴、角色开发与故事分析",
       "link": "了解更多",
@@ -224,7 +224,7 @@
       }
     },
     "relations": {
-      "label": "Laper - Character Relationships",
+      "label": "Script - Character Relationships",
       "title": "人物关系管理",
       "description": "可视化人物关系网络，直观展示角色之间的复杂关系",
       "link": "了解更多",
@@ -268,7 +268,7 @@
       }
     },
     "storyboard": {
-      "label": "Laper - Storyboard Management",
+      "label": "Script - Storyboard Management",
       "title": "分镜管理",
       "description": "可视化分镜板，轻松规划每一个镜头",
       "link": "演示",
@@ -358,10 +358,10 @@
   "recentHighlights": {
     "title": "最新动态",
     "viewMore": "更多 →",
-    "indexSubtitle": "行业洞察与 Laper 团队故事。"
+    "indexSubtitle": "行业洞察与 Script 团队故事。"
   },
   "cta": {
-    "title": "立即试用 Laper"
+    "title": "立即试用 Script"
   },
   "footer": {
     "builtWith": "构建于",
@@ -400,7 +400,7 @@
       ]
     },
     "senior": {
-      "name": "Laper Senior",
+      "name": "Script Senior",
       "description": "剧本诞生所需的一切",
       "buttonText": "升级到 Senior",
       "features": [
@@ -411,8 +411,8 @@
       ]
     },
     "master": {
-      "name": "Laper Master",
-      "description": "释放 Laper 全部潜力",
+      "name": "Script Master",
+      "description": "释放 Script 全部潜力",
       "buttonText": "升级到 Master",
       "features": [
         "每日 160 刷新积分",
@@ -443,7 +443,7 @@
     "subtitle": "从初稿到终剪，一个平台搞定。"
   },
   "blog": {
-    "title": "Laper 博客",
+    "title": "Script 博客",
     "subtitle": "剧本创作技巧、产品更新与行业洞察"
   },
   "app": {
@@ -471,7 +471,7 @@
       "creditsUnit": "积分",
       "creditsInviteHint": "邀请好友注册，双方均可获得积分奖励。",
       "userFallback": "编剧",
-      "earnDescription": "在社交媒体分享 Laper，最高可获得 2000 积分或 3 个月会员。",
+      "earnDescription": "在社交媒体分享 Script，最高可获得 2000 积分或 3 个月会员。",
       "plans": {
         "junior": "Junior",
         "senior": "Senior",
@@ -1294,11 +1294,11 @@
       },
       "newProject": {
         "title": "新建剧本",
-        "description": "一部伟大的影片诞生的地方，也是您的团队与 Laper 开始漫长协作的时刻。",
+        "description": "一部伟大的影片诞生的地方，也是您的团队与 Script 开始漫长协作的时刻。",
         "nameLabel": "名称",
         "namePlaceholder": "输入剧本名称…",
         "promptLabel": "故事或创意",
-        "promptPlaceholder": "描述你的故事、改编方向，或希望 Laper 帮你完成的剧本任务…",
+        "promptPlaceholder": "描述你的故事、改编方向，或希望 Script 帮你完成的剧本任务…",
         "createProject": "创建剧本",
         "projectNameError": "请输入剧本名称",
         "projectPromptError": "请输入故事或创意描述"
@@ -1344,7 +1344,7 @@
     "hasAccount": "已有账号？",
     "register": "注册",
     "login": "登录",
-    "legalPrefix": "继续即表示您同意 Laper, Inc 的",
+    "legalPrefix": "继续即表示您同意 Script, Inc 的",
     "termsLink": "服务条款",
     "and": "和",
     "privacyLink": "隐私政策",

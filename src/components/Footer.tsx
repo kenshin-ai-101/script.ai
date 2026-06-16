@@ -130,7 +130,7 @@ export function Footer() {
 
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <span className="text-base font-normal leading-normal text-muted-foreground">
-            © {new Date().getFullYear()} Laper, Inc.
+            © {new Date().getFullYear()} Script, Inc.
           </span>
           <div className="text-base font-normal leading-normal text-muted-foreground md:text-right">
             <div>

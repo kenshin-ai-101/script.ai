@@ -11,8 +11,7 @@ import type {
 import { LORO_META } from "@laper/loro";
 
 import {
-  normalizeBeatTiming,
-  replanBeatTiming,
+  replanBeatTimingNormalized,
   type ReplanBeatTimingStrategy,
 } from "./beat-timing";
 import { buildProjectMetaOutput } from "./project-meta";
@@ -104,11 +103,7 @@ function normalizeAndPersistBeatTiming(
   doc: NonNullable<ScreenplayToolContext["projectDoc"]>,
   episodeId: string,
 ): LoroBeat[] {
-  const normalized = normalizeBeatTiming(doc.listBeats(episodeId));
-  for (const beat of normalized) {
-    doc.upsertBeat(episodeId, beat);
-  }
-  return normalized;
+  return doc.reconcileBeatTiming(episodeId);
 }
 
 function arrayField<T = unknown>(
@@ -455,9 +450,13 @@ export async function executeEditEntity(
     };
     const saved =
       op === "update" && input.id
-        ? (doc.upsertBeat(episodeId, { ...row, id: input.id }),
+        ? (doc.upsertBeat(
+            episodeId,
+            { ...row, id: input.id },
+            { skipReconcile: true },
+          ),
           { ...row, id: input.id })
-        : doc.addBeat(episodeId, row);
+        : doc.addBeat(episodeId, row, { skipReconcile: true });
     const normalized = normalizeAndPersistBeatTiming(doc, episodeId);
     const normalizedSaved =
       normalized.find((beat) => beat.id === saved.id) ?? saved;
@@ -658,16 +657,20 @@ export async function executeEditEntities(
             endTime: endTime ?? 10,
             color,
           };
-          doc.upsertBeat(episodeId, beat);
+          doc.upsertBeat(episodeId, beat, { skipReconcile: true });
           created.push(beat.id);
         } else {
-          const saved = doc.addBeat(episodeId, {
-            name: name ?? "New beat",
-            description,
-            startTime,
-            endTime,
-            color,
-          });
+          const saved = doc.addBeat(
+            episodeId,
+            {
+              name: name ?? "New beat",
+              description,
+              startTime,
+              endTime,
+              color,
+            },
+            { skipReconcile: true },
+          );
           created.push(saved.id);
         }
       }
@@ -707,15 +710,20 @@ export async function executeEditEntities(
       }
       const strategy: ReplanBeatTimingStrategy =
         input.strategy ?? "proportional";
-      const next = replanBeatTiming(beats, input.total_minutes, strategy);
+      const next = replanBeatTimingNormalized(
+        beats,
+        input.total_minutes,
+        strategy,
+      );
       for (const beat of next) {
-        doc.upsertBeat(episodeId, beat);
+        doc.upsertBeat(episodeId, beat, { skipReconcile: true });
       }
+      const normalized = doc.reconcileBeatTiming(episodeId);
       await ctx.persist();
       return {
         ok: true,
         summary: `Replanned beat timing (${input.total_minutes} min, ${strategy})`,
-        data: { beats: next },
+        data: { beats: normalized },
       };
     }
 

@@ -1,4 +1,5 @@
 import type { LoroBeat } from "@/lib/laper-loro";
+import { normalizeBeatTiming } from "@/lib/laper-loro";
 import {
   BEAT_TIMELINE_MAX_MINUTES,
   beatDurationMinutes,
@@ -9,6 +10,8 @@ import {
 } from "@/lib/beat-timeline-drag";
 
 export type ReplanBeatTimingStrategy = "equal" | "proportional";
+
+export { normalizeBeatTiming };
 
 const MIN_BEAT_DURATION = 0.5;
 
@@ -102,7 +105,7 @@ export function replanBeatTiming(
     const duration = Math.max(0.5, Math.round(share * 10) / 10);
     const startTime = Math.round(cursor * 10) / 10;
     const endTime = Math.round((cursor + duration) * 10) / 10;
-    cursor += duration;
+    cursor = endTime;
     return { ...beat, startTime, endTime };
   });
 }
@@ -126,7 +129,7 @@ export function repackBeatsWithDurations(
     const endTime = snap
       ? Math.round((cursor + duration) * 10) / 10
       : Math.round((cursor + duration) * 100) / 100;
-    cursor += duration;
+    cursor = endTime;
     return { ...beat, startTime, endTime };
   });
 }

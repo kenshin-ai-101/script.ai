@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <img
                 src="https://laper.ai/logo_with_side_text_light.png"
-                alt="Laper"
+                alt="Script"
                 className="h-5 w-auto"
               />
             </Link>
