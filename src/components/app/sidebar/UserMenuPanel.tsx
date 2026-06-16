@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
+import { createPortal } from "react-dom";
 import type { User } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Loader2, Settings } from "lucide-react";
@@ -22,14 +31,74 @@ import {
 } from "@/hooks/use-app-hash";
 import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
 
+const PANEL_WIDTH_PX = 256;
+const VIEWPORT_MARGIN_PX = 8;
+const ANCHOR_GAP_PX = 8;
+
 type UserMenuPanelProps = {
-  open: boolean;
   user: User | null;
   nickname: string;
   planLevel: string;
   planId: "junior" | "senior" | "master";
   onClose: () => void;
+  anchorRef: RefObject<HTMLElement | null>;
 };
+
+function useAnchoredPanelPosition(
+  anchorRef: RefObject<HTMLElement | null>,
+  panelRef: RefObject<HTMLDivElement | null>,
+) {
+  const [position, setPosition] = useState<{
+    top: number;
+    left: number;
+    transform: string;
+  } | null>(null);
+
+  const updatePosition = useCallback(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+
+    const anchorRect = anchor.getBoundingClientRect();
+    const panelHeight = panelRef.current?.offsetHeight ?? 380;
+    const spaceAbove = anchorRect.top - VIEWPORT_MARGIN_PX;
+    const spaceBelow =
+      window.innerHeight - anchorRect.bottom - VIEWPORT_MARGIN_PX;
+    const placeAbove =
+      spaceAbove >= panelHeight + ANCHOR_GAP_PX || spaceAbove >= spaceBelow;
+
+    let top: number;
+    let transform: string;
+    if (placeAbove) {
+      top = anchorRect.top - ANCHOR_GAP_PX;
+      transform = "translateY(-100%)";
+    } else {
+      top = anchorRect.bottom + ANCHOR_GAP_PX;
+      transform = "none";
+    }
+
+    let left = anchorRect.left;
+    if (left + PANEL_WIDTH_PX > window.innerWidth - VIEWPORT_MARGIN_PX) {
+      left = window.innerWidth - PANEL_WIDTH_PX - VIEWPORT_MARGIN_PX;
+    }
+    left = Math.max(VIEWPORT_MARGIN_PX, left);
+
+    setPosition({ top, left, transform });
+  }, [anchorRef, panelRef]);
+
+  useLayoutEffect(() => {
+    updatePosition();
+    const raf = requestAnimationFrame(updatePosition);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [updatePosition]);
+
+  return position;
+}
 
 function MenuCard({
   children,
@@ -138,20 +207,22 @@ function LanguageSubmenu({ onSelect }: { onSelect: () => void }) {
 }
 
 export function UserMenuPanel({
-  open,
   user,
   nickname,
   planLevel,
   planId,
   onClose,
+  anchorRef,
 }: UserMenuPanelProps) {
   const { dict, locale } = useDictionary();
   const um = dict.app.userMenu;
   const router = useRouter();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const position = useAnchoredPanelPosition(anchorRef, panelRef);
   const [credits, setCredits] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!open || !isLaperApiEnabled()) return;
+    if (!isLaperApiEnabled()) return;
     let cancelled = false;
     void (async () => {
       try {
@@ -164,7 +235,7 @@ export function UserMenuPanel({
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, []);
 
   const displayName = useMemo(() => {
     return nickname || user?.email?.split("@")[0] || um.personalAccount;
@@ -172,7 +243,7 @@ export function UserMenuPanel({
 
   const openSettings = useCallback(() => {
     onClose();
-    openSettingsHash("account");
+    openSettingsHash("profile");
   }, [onClose]);
 
   const openCredits = useCallback(() => {
@@ -216,26 +287,38 @@ export function UserMenuPanel({
     }
   }, [locale, onClose, um.logoutConfirmMessage, um.logoutConfirmTitle]);
 
-  if (!open) return null;
-
-  return (
+  const layer = (
     <>
       <motion.div
+        key="user-menu-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-40"
+        className="fixed inset-0 z-[90]"
         onClick={onClose}
         aria-hidden
       />
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        transition={{ duration: 0.18 }}
-        className="absolute bottom-20 left-2 z-50"
+      <div
+        ref={panelRef}
+        className="fixed z-[100]"
+        style={
+          position
+            ? {
+                top: position.top,
+                left: position.left,
+                transform: position.transform,
+              }
+            : { visibility: "hidden" as const }
+        }
       >
-        <MenuCard>
+        <motion.div
+          key="user-menu-panel"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.18 }}
+        >
+          <MenuCard>
           <div
             role="button"
             tabIndex={0}
@@ -329,7 +412,11 @@ export function UserMenuPanel({
             </span>
           </MenuRow>
         </MenuCard>
-      </motion.div>
+        </motion.div>
+      </div>
     </>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(layer, document.body);
 }

@@ -471,7 +471,7 @@
       "creditsUnit": "créditos",
       "creditsInviteHint": "Invita amigos a registrarse y ambos ganan créditos.",
       "userFallback": "Guionista",
-      "earnDescription": "Publica sobre Script en redes sociales y gana hasta 2000 créditos o 3 meses de membresía.",
+      "earnDescription": "Publica sobre Laper en redes sociales y gana hasta 2000 créditos o 3 meses de membresía.",
       "plans": {
         "junior": "Junior",
         "senior": "Senior",
@@ -1274,6 +1274,28 @@
       "status_completed": "Listo",
       "status_failed": "Error"
     },
+    "userMenu": {
+      "personalAccount": "Personal",
+      "settings": "Ajustes",
+      "feedback": "Comentarios",
+      "laperDocs": "Documentación",
+      "upgrade": "Mejorar plan",
+      "credits": "Créditos",
+      "subscriptionPlan": "Plan de suscripción",
+      "communityMenuItem": "Contacto",
+      "communityTitle": "Únete a la comunidad",
+      "communityDescription": "Síguenos para novedades",
+      "communityXiaohongshu": "Xiaohongshu",
+      "communityTwitter": "X (Twitter)",
+      "communityDiscord": "Discord",
+      "logout": "Cerrar sesión",
+      "logoutConfirmTitle": "¿Cerrar sesión?",
+      "logoutConfirmMessage": "Tendrás que iniciar sesión de nuevo.",
+      "feedbackTitle": "Comentarios",
+      "feedbackDescription": "Ayúdanos a mejorar",
+      "feedbackHint": "Envíanos un correo con tus ideas, problemas o sugerencias.",
+      "feedbackAction": "Enviar correo"
+    },
     "modals": {
       "close": "Cerrar",
       "import": {
@@ -1289,10 +1311,54 @@
       "settings": {
         "title": "Ajustes",
         "tabs": {
+          "profile": "Perfil",
           "account": "Cuenta",
-          "gift": "Regalo",
-          "referrals": "Referidos",
-          "credits": "Créditos"
+          "subscription": "Suscripción",
+          "billing": "Facturación",
+          "gift": "Regalo"
+        },
+        "profile": {
+          "title": "Perfil",
+          "generalDesc": "Ajustes generales del perfil."
+        },
+        "account": {
+          "title": "Cuenta"
+        },
+        "subscription": {
+          "title": "Suscripción",
+          "planDesc": "Tu suscripción e información de facturación.",
+          "upgradeButton": "Mejorar plan"
+        },
+        "billing": {
+          "title": "Facturación",
+          "planDesc": "Tu plan e información de facturación."
+        },
+        "gift": {
+          "title": "Regalo",
+          "cardsTitle": "Tarjetas regalo",
+          "description": "Regala Laper a un amigo",
+          "howItWorksDesc": "Cómo comprar y canjear",
+          "purchaseHistoryDesc": "Tu historial de compras",
+          "memberFor": "Membresía",
+          "duration": {
+            "sixMonths": "6 meses",
+            "oneYear": "1 año"
+          },
+          "howItWorks": {
+            "title": "Cómo funciona",
+            "step1": "Elige un plan y paga",
+            "step2": "Recibe un código de regalo único",
+            "step3": "Compártelo con amigos"
+          },
+          "purchaseHistory": {
+            "title": "Historial de compras",
+            "empty": "Aún no hay compras",
+            "statusUnused": "Sin usar",
+            "statusUsed": "Usado",
+            "copyCode": "Copiar",
+            "copySuccess": "Copiado",
+            "copyFailed": "Error al copiar"
+          }
         }
       },
       "newProject": {
@@ -1360,6 +1426,79 @@
       "revision": "Revisión",
       "screenplay": "Guion"
     }
+  },
+  "referrals": {
+    "title": "Referidos",
+    "boosted": "IMPULSO",
+    "subtitle": {
+      "prefix": "Invita amigos a Laper — ",
+      "primary": "ambos reciben 100 créditos",
+      "middle": ", sin ",
+      "secondary": "límite",
+      "middle2": " de invitaciones ni de ",
+      "tertiary": "créditos",
+      "suffix": " ganados."
+    },
+    "copyLink": "Copiar enlace de referido",
+    "linkCopied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar, inténtalo de nuevo",
+    "range": {
+      "24h": "24 h",
+      "7d": "7 d",
+      "30d": "30 d",
+      "lifetime": "Total"
+    },
+    "stats": {
+      "signUps": "Registros",
+      "weekActive": "Últimos 7 días",
+      "acquiredCredits": "Créditos ganados"
+    },
+    "chart": {
+      "title": "Crecimiento de referidos",
+      "updateNote": "Los datos se actualizan cada 30 minutos"
+    },
+    "tabs": {
+      "referrals": "Referidos",
+      "faq": "FAQ"
+    },
+    "table": {
+      "empty": "Sin referidos aún — comparte tu enlace para empezar",
+      "username": "Usuario",
+      "registered": "Registro",
+      "source": "Origen",
+      "sourceLink": "Enlace de referido"
+    },
+    "faq": {
+      "whatIs": {
+        "q": "¿Qué es el programa de referidos de Laper?",
+        "a": "Cuando un amigo se registra con tu enlace, ambos reciben 100 créditos al instante."
+      },
+      "howMuch": {
+        "q": "¿Cuánto puedo ganar?",
+        "a": "100 créditos por cada referido exitoso, para ti y el nuevo usuario. Sin límite de invitaciones."
+      },
+      "howStart": {
+        "q": "¿Cómo empiezo?",
+        "a": "Copia tu enlace arriba y compártelo en redes sociales. Los referidos se vinculan al registrarse."
+      },
+      "whenPaid": {
+        "q": "¿Cuándo recibo la recompensa?",
+        "a": "Los créditos llegan en cuanto el usuario referido completa el registro."
+      },
+      "multipleLinks": {
+        "q": "¿Puedo tener varios enlaces?",
+        "a": "Cada usuario tiene un código hoy. Si eres creador o partner, contáctanos para enlaces dedicados."
+      },
+      "limit": {
+        "q": "¿Hay límite de invitaciones?",
+        "a": "No. Cada nuevo usuario que se registre con tu enlace cuenta para tus recompensas."
+      },
+      "track": {
+        "q": "¿Cómo hago seguimiento?",
+        "a": "La tabla de referidos lista cada invitado en tiempo real; el gráfico muestra tu curva de crecimiento."
+      }
+    },
+    "apiRequired": "Configura NEXT_PUBLIC_LAPER_API_URL para ver referidos."
   },
   "collab": {
     "title": "Colaboración",

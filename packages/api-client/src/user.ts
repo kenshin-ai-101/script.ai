@@ -59,6 +59,22 @@ export type ReferralListItem = {
   credits_earned?: number | null;
 };
 
+export type InviteeRecord = {
+  userId: string;
+  email: string;
+  nickname: string | null;
+  avatarPath: string | null;
+  invitedAt: string;
+};
+
+type InviteeRecordRow = {
+  user_id?: string;
+  email?: string;
+  nickname?: string | null;
+  avatar_path?: string | null;
+  invited_at?: string;
+};
+
 export async function listReferrals(params: { page?: number; page_size?: number } = {}) {
   return laperApi.post<{ items: ReferralListItem[]; total: number }>(
     "user/referral/list",
@@ -66,5 +82,22 @@ export async function listReferrals(params: { page?: number; page_size?: number 
       page: params.page ?? 1,
       page_size: params.page_size ?? 20,
     },
+  );
+}
+
+/** Production referrals modal data source. */
+export async function listInvitees() {
+  const data = await laperApi.post<{ items: InviteeRecordRow[] }>(
+    "invite/records",
+    {},
+  );
+  return (data.items ?? []).map(
+    (row): InviteeRecord => ({
+      userId: row.user_id ?? "",
+      email: row.email ?? "",
+      nickname: row.nickname ?? null,
+      avatarPath: row.avatar_path ?? null,
+      invitedAt: row.invited_at ?? "",
+    }),
   );
 }

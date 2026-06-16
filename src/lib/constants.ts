@@ -11,6 +11,9 @@ export const ASSETS = {
     `${IMAGE_DELIVERY}/hero-2/public`,
   ] as const,
   loginSideVideo: "https://r2.laper.ai/laper-web-assets/loginside.mp4",
+  /** Settings → Gift tab card art (production `Qi("/landing/landing_back_*")`). */
+  giftCardMaster6m: `${IMAGE_DELIVERY}/landing/landing_back_1/public`,
+  giftCardMaster1y: `${IMAGE_DELIVERY}/landing/landing_back_3/public`,
 } as const;
 
 /** AI Script Advisor Team showcase — local copies avoid imagedelivery 400 via /_next/image. */

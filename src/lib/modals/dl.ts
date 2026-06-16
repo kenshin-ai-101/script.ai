@@ -4,18 +4,39 @@
 
 import type { AfterCreateProjectOptions } from "@/lib/navigate-after-create-project";
 
-export type ModalId = "fdx-import" | "settings" | "new-project" | "subscription";
+export type ModalId =
+  | "fdx-import"
+  | "settings"
+  | "referrals"
+  | "credits"
+  | "new-project"
+  | "subscription"
+  | "community"
+  | "feedback";
 
-export type SettingsTab = "account" | "gift" | "referrals" | "credits";
+/** Production settings sidebar tabs (`#settings/{tab}`). */
+export type SettingsPanelTab =
+  | "profile"
+  | "account"
+  | "subscription"
+  | "billing"
+  | "gift";
+
+/** @deprecated Use SettingsPanelTab for settings modal; referrals/credits are separate modals. */
+export type SettingsTab = SettingsPanelTab;
 
 export type ModalPayload = {
   "fdx-import": Record<string, never>;
-  settings: { tab?: SettingsTab };
+  settings: { tab?: SettingsPanelTab };
+  referrals: Record<string, never>;
+  credits: Record<string, never>;
   "new-project": {
     onSuccess: (projectId: string, options?: AfterCreateProjectOptions) => void;
     quotaPrechecked?: boolean;
   };
   subscription: { reason?: "project_limit" | "invite_limit" | "upgrade" };
+  community: Record<string, never>;
+  feedback: Record<string, never>;
 };
 
 export type ModalState = {

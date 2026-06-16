@@ -8,4 +8,5 @@ export * from "./gen-tasks";
 export * from "./subscription";
 export * from "./collab";
 export * from "./public";
+export * from "./gift";
 export type { ApiEnvelope, LaperProject, PaginatedProjects } from "./types";

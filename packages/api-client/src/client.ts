@@ -1,27 +1,13 @@
 import type { Session } from "@supabase/supabase-js";
 
-import {
-  assertBackendUrlSafe,
-  isRemoteProjectsEnabled,
-} from "@laper/shared/app-storage";
+import { isRemoteProjectsEnabled } from "@laper/shared/app-storage";
 
 import { LaperApiError } from "./errors";
 import type { ApiEnvelope } from "./types";
+import { configuredApiBaseUrl, resolveLaperApiRequestUrl } from "./urls";
 
 export function isLaperApiEnabled(): boolean {
   return isRemoteProjectsEnabled();
-}
-
-function apiBaseUrl(): string {
-  const base = process.env.NEXT_PUBLIC_LAPER_API_URL?.trim();
-  if (!base) {
-    throw new Error(
-      "NEXT_PUBLIC_LAPER_API_URL is not set. Use isolated mode (default) or set a staging API URL for aligned mode — see .env.example.",
-    );
-  }
-  const normalized = base.replace(/\/$/, "");
-  assertBackendUrlSafe(normalized, "NEXT_PUBLIC_LAPER_API_URL");
-  return normalized;
 }
 
 export class LaperApiClient {
@@ -51,7 +37,7 @@ export class LaperApiClient {
       headers.set("Content-Type", "application/json");
     }
 
-    const url = `${apiBaseUrl()}/api/v1/${endpoint.replace(/^\//, "")}`;
+    const url = resolveLaperApiRequestUrl(endpoint);
     let res: Response;
     try {
       res = await fetch(url, {
@@ -65,7 +51,7 @@ export class LaperApiClient {
         /failed to fetch|networkerror|load failed/i.test(err.message)
       ) {
         throw new LaperApiError(
-          `Cannot reach Script API at ${apiBaseUrl()}. Is "npm run dev" running on that host?`,
+          `Cannot reach Script API at ${configuredApiBaseUrl()}. Is "npm run dev" running on that host?`,
           0,
           0,
         );

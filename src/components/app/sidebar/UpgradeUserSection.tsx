@@ -1,13 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  Suspense,
+  forwardRef,
+  useMemo,
+  useState,
+  type RefObject,
+} from "react";
 import type { User } from "@supabase/supabase-js";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 
 import { useDictionary } from "@/i18n/dictionary-context";
-import { PrismaticBurst } from "@/components/ui/prismatic/PrismaticBurst";
+import { PrismaticBurst } from "@/components/ui/prismatic/PrismaticBurstLazy";
 
 const UPGRADE_RAY_COLORS = [
   "#00843D",
@@ -18,16 +24,11 @@ const UPGRADE_RAY_COLORS = [
   "#8B1538",
 ] as const;
 
-/** Tuned for the small sidebar card — sharper, higher-contrast rays. */
+/** Matches production UpgradeUserSection PrismaticBurst preset. */
 const UPGRADE_RAY_CONFIG = {
-  intensity: 38,
-  speed: 0.72,
-  animationType: "rotate3d" as const,
-  distort: 44,
-  rayCount: 8,
-  noiseAmount: 0.48,
-  performanceMode: "normal" as const,
+  intensity: 12,
   colors: [...UPGRADE_RAY_COLORS],
+  performanceMode: "high" as const,
 };
 
 const UPGRADE_LAYER_STYLE = {
@@ -69,7 +70,7 @@ function displayInitials(nickname?: string | null, email?: string | null): strin
   return source.slice(0, 2).toUpperCase();
 }
 
-function SidebarUserAvatar({
+export function SidebarUserAvatar({
   user,
   nickname,
   email,
@@ -129,19 +130,20 @@ function SidebarUserAvatar({
   );
 }
 
-function SidebarUserProfileButton({
-  user,
-  nickname,
-  email,
-  planLevel,
-  onClick,
-}: {
-  user: User | null;
-  nickname: string;
-  email?: string | null;
-  planLevel: string;
-  onClick: () => void;
-}) {
+const SidebarUserProfileButton = forwardRef<
+  HTMLButtonElement,
+  {
+    user: User | null;
+    nickname: string;
+    email?: string | null;
+    planLevel: string;
+    menuOpen?: boolean;
+    onClick: () => void;
+  }
+>(function SidebarUserProfileButton(
+  { user, nickname, email, planLevel, menuOpen = false, onClick },
+  ref,
+) {
   const [hovered, setHovered] = useState(false);
   const [pointer, setPointer] = useState({ x: 0.5, y: 0.5 });
   const spotX = `${pointer.x * 100}%`;
@@ -150,6 +152,7 @@ function SidebarUserProfileButton({
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
       <button
+        ref={ref}
         type="button"
         onClick={onClick}
         onMouseMove={(event) => {
@@ -208,24 +211,28 @@ function SidebarUserProfileButton({
         </div>
 
         <ChevronDown
-          className="relative z-10 h-4 w-4 shrink-0 text-muted-foreground"
+          className={`relative z-10 h-4 w-4 shrink-0 text-muted-foreground transition-transform ${menuOpen ? "rotate-180" : ""}`}
           aria-hidden
         />
       </button>
     </div>
   );
-}
+});
 
 export function UpgradeUserSection({
   user,
   credits,
   planLevel,
+  menuOpen = false,
+  profileAnchorRef,
   onUpgradeClick,
   onUserClick,
 }: {
   user: User | null;
   credits: number;
   planLevel: string;
+  menuOpen?: boolean;
+  profileAnchorRef?: RefObject<HTMLButtonElement | null>;
   onUpgradeClick: () => void;
   onUserClick: () => void;
 }) {
@@ -256,19 +263,19 @@ export function UpgradeUserSection({
           className="absolute inset-0"
           style={{
             background: "linear-gradient(to right, #7a8a7d, #95a198)",
-            opacity: 0.58,
           }}
         />
         <div
           className="absolute inset-0"
-          style={{ filter: "blur(14px)" }}
+          style={{ filter: "blur(28px)" }}
         >
-          <PrismaticBurst {...UPGRADE_RAY_CONFIG} />
+          <Suspense fallback={null}>
+            <PrismaticBurst {...UPGRADE_RAY_CONFIG} />
+          </Suspense>
         </div>
         <div
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 opacity-35"
           style={{
-            opacity: 0.22,
             backgroundImage:
               "radial-gradient(circle at center, rgba(0, 0, 0, 0.28) 0.8px, transparent 0.8px)",
             backgroundSize: "8px 8px",
@@ -280,8 +287,8 @@ export function UpgradeUserSection({
       <div className="relative z-10 flex flex-col gap-2 px-3 pb-2 pt-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-primary-foreground">
-            {credits.toLocaleString()}
-            <span className="ml-0.5 font-medium">{shell.creditsUnit}</span>
+            {credits}
+            {shell.creditsUnit}
           </span>
           <button
             type="button"
@@ -297,10 +304,12 @@ export function UpgradeUserSection({
         </p>
 
         <SidebarUserProfileButton
+          ref={profileAnchorRef}
           user={user}
           nickname={nickname}
           email={user?.email}
           planLevel={planLevel}
+          menuOpen={menuOpen}
           onClick={onUserClick}
         />
       </div>

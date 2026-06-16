@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 
+import { CommunityContactModal } from "@/components/modals/CommunityContactModal";
+import { CreditsModal } from "@/components/modals/CreditsModal";
+import { FeedbackModal } from "@/components/modals/FeedbackModal";
 import { FdxImportModal } from "@/components/modals/FdxImportModal";
 import { NewProjectModal } from "@/components/modals/NewProjectModal";
+import { ReferralsModal } from "@/components/modals/ReferralsModal";
 import { SettingsModal } from "@/components/modals/SettingsModal";
 import { SubscriptionModal } from "@/components/modals/SubscriptionModal";
 import { openSubscriptionLimitModal } from "@/lib/modals/create-project-flow";
@@ -38,10 +42,18 @@ export function ModalHost() {
   if (state.id === "settings") {
     return (
       <SettingsModal
-        initialTab={state.props.tab ?? "account"}
+        initialTab={state.props.tab ?? "profile"}
         onClose={() => Dl.close()}
       />
     );
+  }
+
+  if (state.id === "referrals") {
+    return <ReferralsModal onClose={() => Dl.close()} />;
+  }
+
+  if (state.id === "credits") {
+    return <CreditsModal onClose={() => Dl.close()} />;
   }
 
   if (state.id === "new-project") {
@@ -61,6 +73,14 @@ export function ModalHost() {
         onClose={() => Dl.close()}
       />
     );
+  }
+
+  if (state.id === "community") {
+    return <CommunityContactModal onClose={() => Dl.close()} />;
+  }
+
+  if (state.id === "feedback") {
+    return <FeedbackModal onClose={() => Dl.close()} />;
   }
 
   return null;

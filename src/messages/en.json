@@ -471,7 +471,7 @@
       "creditsUnit": "credits",
       "creditsInviteHint": "Invite friends to sign up and both of you earn credits.",
       "userFallback": "Writer",
-      "earnDescription": "Post about Script on social media to earn up to 2,000 credits or 3 months of membership.",
+      "earnDescription": "Post about Laper on social media to earn up to 2,000 credits or 3 months of membership.",
       "plans": {
         "junior": "Junior",
         "senior": "Senior",
@@ -1274,6 +1274,28 @@
       "status_completed": "Done",
       "status_failed": "Failed"
     },
+    "userMenu": {
+      "personalAccount": "Personal",
+      "settings": "Settings",
+      "feedback": "Feedback",
+      "laperDocs": "Script Docs",
+      "upgrade": "Upgrade",
+      "credits": "Credits",
+      "subscriptionPlan": "Subscription plan",
+      "communityMenuItem": "Contact",
+      "communityTitle": "Join community",
+      "communityDescription": "Follow us for updates",
+      "communityXiaohongshu": "Xiaohongshu",
+      "communityTwitter": "X (Twitter)",
+      "communityDiscord": "Discord",
+      "logout": "Log out",
+      "logoutConfirmTitle": "Log out?",
+      "logoutConfirmMessage": "You'll need to sign in again.",
+      "feedbackTitle": "Feedback",
+      "feedbackDescription": "Help us improve",
+      "feedbackHint": "Send us an email with your ideas, issues, or suggestions.",
+      "feedbackAction": "Send email"
+    },
     "modals": {
       "close": "Close",
       "import": {
@@ -1289,10 +1311,54 @@
       "settings": {
         "title": "Settings",
         "tabs": {
+          "profile": "Profile",
           "account": "Account",
-          "gift": "Gift",
-          "referrals": "Referrals",
-          "credits": "Credits"
+          "subscription": "Subscription",
+          "billing": "Billing",
+          "gift": "Gift"
+        },
+        "profile": {
+          "title": "Profile",
+          "generalDesc": "General profile settings."
+        },
+        "account": {
+          "title": "Account"
+        },
+        "subscription": {
+          "title": "Subscription",
+          "planDesc": "Your subscription and billing info.",
+          "upgradeButton": "Upgrade"
+        },
+        "billing": {
+          "title": "Billing",
+          "planDesc": "Your plan and billing info."
+        },
+        "gift": {
+          "title": "Gift",
+          "cardsTitle": "Gift Cards",
+          "description": "Gift Laper to a friend",
+          "howItWorksDesc": "How to buy and redeem",
+          "purchaseHistoryDesc": "Your purchase history",
+          "memberFor": "Membership",
+          "duration": {
+            "sixMonths": "6 Months",
+            "oneYear": "1 Year"
+          },
+          "howItWorks": {
+            "title": "How It Works",
+            "step1": "Choose a plan and pay",
+            "step2": "Get a unique gift code",
+            "step3": "Share with friends"
+          },
+          "purchaseHistory": {
+            "title": "Purchase History",
+            "empty": "No purchases yet",
+            "statusUnused": "Unused",
+            "statusUsed": "Used",
+            "copyCode": "Copy",
+            "copySuccess": "Copied",
+            "copyFailed": "Copy failed"
+          }
         }
       },
       "newProject": {
@@ -1360,6 +1426,79 @@
       "revision": "Revision",
       "screenplay": "Screenplay"
     }
+  },
+  "referrals": {
+    "title": "Referrals",
+    "boosted": "BOOSTED",
+    "subtitle": {
+      "prefix": "Invite friends to join Laper — ",
+      "primary": "both of you get 100 credits",
+      "middle": ", with ",
+      "secondary": "no cap",
+      "middle2": " on invites, and ",
+      "tertiary": "no cap",
+      "suffix": " on credits earned."
+    },
+    "copyLink": "Copy referral link",
+    "linkCopied": "Link copied",
+    "copyFailed": "Copy failed, please try again",
+    "range": {
+      "24h": "24h",
+      "7d": "7d",
+      "30d": "30d",
+      "lifetime": "Lifetime"
+    },
+    "stats": {
+      "signUps": "Sign ups",
+      "weekActive": "Last 7 days",
+      "acquiredCredits": "Credits earned"
+    },
+    "chart": {
+      "title": "Referral growth",
+      "updateNote": "Data updates every 30 minutes"
+    },
+    "tabs": {
+      "referrals": "Referrals",
+      "faq": "FAQ"
+    },
+    "table": {
+      "empty": "No referrals yet — share your link to start earning",
+      "username": "User",
+      "registered": "Registered",
+      "source": "Source",
+      "sourceLink": "Referral link"
+    },
+    "faq": {
+      "whatIs": {
+        "q": "What is the Laper Referral Program?",
+        "a": "When a friend signs up through your link, both of you get 100 credits added instantly to your Laper account."
+      },
+      "howMuch": {
+        "q": "How much can I earn?",
+        "a": "100 credits per successful referral, for both you and the new user. No cap on how many you can invite."
+      },
+      "howStart": {
+        "q": "How do I get started?",
+        "a": "Click Copy referral link above, then share it on Xiaohongshu, X, Discord, or anywhere else. Referrals are bound automatically when they sign up."
+      },
+      "whenPaid": {
+        "q": "When do I get the reward?",
+        "a": "Credits land in your account the moment the referred user completes sign-up. You can watch the Credits earned card update in real time."
+      },
+      "multipleLinks": {
+        "q": "Can I have multiple referral links?",
+        "a": "Each user gets one referral code today. If you're a creator or partner, contact us to request dedicated promo links."
+      },
+      "limit": {
+        "q": "Is there a cap on invites?",
+        "a": "No cap. Every new user who signs up through your link counts toward your rewards."
+      },
+      "track": {
+        "q": "How can I track performance?",
+        "a": "The Referrals table below lists every invitee in real time and supports time-range filtering. The chart shows your recent growth curve."
+      }
+    },
+    "apiRequired": "Set NEXT_PUBLIC_LAPER_API_URL to your API to view referrals."
   },
   "collab": {
     "title": "Collaboration",

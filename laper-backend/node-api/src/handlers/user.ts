@@ -108,20 +108,72 @@ export async function referralRedeem(
     return apiFail("Invalid invite code", 400);
   }
 
-  await grantCredits(
-    client,
-    user.id,
-    100,
-    LEDGER_REASON.inviteRedeem,
-  );
+  const { data: selfProfile } = await client
+    .from("laper_user_profiles")
+    .select("referred_by")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (selfProfile?.referred_by) {
+    return apiFail("Invite code already used", 400);
+  }
+
+  const meta = user.user_metadata as Record<string, unknown> | undefined;
+  const nickname =
+    (typeof meta?.nickname === "string" && meta.nickname) ||
+    (typeof meta?.full_name === "string" && meta.full_name) ||
+    null;
+
+  await client.from("laper_referral_records").insert({
+    referrer_user_id: owner.user_id,
+    invitee_user_id: user.id,
+    invitee_email: user.email ?? null,
+    invitee_nickname: nickname,
+  });
+
+  await client
+    .from("laper_user_profiles")
+    .update({ referred_by: owner.user_id })
+    .eq("user_id", user.id);
+
+  await grantCredits(client, user.id, 100, LEDGER_REASON.inviteRedeem);
+  await grantCredits(client, owner.user_id, 100, LEDGER_REASON.referralBonus);
 
   return apiOk({ applied: true });
 }
 
 export async function referralList(
   client: SupabaseClient,
-  _user: User,
+  user: User,
   body: { page?: number; page_size?: number },
 ) {
-  return apiOk(paginate([], body.page ?? 1, body.page_size ?? 20));
+  await ensureUserProfile(client, user);
+  const { data, error } = await client
+    .from("laper_referral_records")
+    .select(
+      "invitee_user_id, invitee_email, invitee_nickname, invited_at",
+    )
+    .eq("referrer_user_id", user.id)
+    .order("invited_at", { ascending: false })
+    .limit(500);
+  if (error) throw error;
+
+  const items = (data ?? []).map((row) => ({
+    user_id: row.invitee_user_id as string,
+    email: (row.invitee_email as string | null) ?? "",
+    nickname: (row.invitee_nickname as string | null) ?? null,
+    avatar_path: null as string | null,
+    invited_at: row.invited_at as string,
+  }));
+
+  return apiOk(paginate(items, body.page ?? 1, body.page_size ?? 100));
+}
+
+/** Production alias: `invite/records` */
+export async function inviteRecords(
+  client: SupabaseClient,
+  user: User,
+  body: { page?: number; page_size?: number },
+) {
+  return referralList(client, user, body);
 }

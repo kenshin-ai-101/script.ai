@@ -1,4 +1,5 @@
 import type { ApiEnvelope } from "./types";
+import { resolveLaperApiRequestUrl } from "./urls";
 
 export const DEFAULT_CHAT_CREDIT_COST = 50;
 
@@ -17,18 +18,21 @@ export type CreditConfig = {
   project_limits: Record<"free" | "junior" | "senior" | "master", number>;
 };
 
-function publicApiBase(): string {
-  const base = process.env.NEXT_PUBLIC_LAPER_API_URL?.trim();
-  if (base) return base.replace(/\/$/, "");
-  if (typeof window !== "undefined") return window.location.origin;
-  return "";
-}
-
 /** Public credit economy config (no auth). */
 export async function fetchPublicCreditConfig(): Promise<CreditConfig> {
-  const origin = publicApiBase();
-  const url = `${origin}/api/v1/public/credit-config`;
-  const res = await fetch(url, { method: "GET" });
+  const url = resolveLaperApiRequestUrl("public/credit-config");
+  let res: Response;
+  try {
+    res = await fetch(url, { method: "GET" });
+  } catch (err) {
+    if (
+      err instanceof TypeError &&
+      /failed to fetch|networkerror|load failed/i.test(err.message)
+    ) {
+      throw new Error("Failed to load credit config");
+    }
+    throw err;
+  }
   const body = (await res.json()) as ApiEnvelope<CreditConfig>;
   if (!res.ok || body.code !== 200 || !body.data) {
     throw new Error(body.message ?? "Failed to load credit config");

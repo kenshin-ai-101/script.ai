@@ -471,7 +471,7 @@
       "creditsUnit": "积分",
       "creditsInviteHint": "邀请好友注册，双方均可获得积分奖励。",
       "userFallback": "编剧",
-      "earnDescription": "在社交媒体分享 Script，最高可获得 2000 积分或 3 个月会员。",
+      "earnDescription": "在社交媒体分享 Laper，最高可获得 2000 积分或 3 个月会员。",
       "plans": {
         "junior": "Junior",
         "senior": "Senior",
@@ -1274,6 +1274,28 @@
       "status_completed": "已完成",
       "status_failed": "失败"
     },
+    "userMenu": {
+      "personalAccount": "个人账号",
+      "settings": "设置",
+      "feedback": "反馈",
+      "laperDocs": "Script 文档",
+      "upgrade": "升级",
+      "credits": "积分",
+      "subscriptionPlan": "订阅计划",
+      "communityMenuItem": "联系我们",
+      "communityTitle": "加入社区",
+      "communityDescription": "关注我们，获取最新动态",
+      "communityXiaohongshu": "小红书",
+      "communityTwitter": "X (Twitter)",
+      "communityDiscord": "Discord",
+      "logout": "退出登录",
+      "logoutConfirmTitle": "确认退出？",
+      "logoutConfirmMessage": "退出后需要重新登录。",
+      "feedbackTitle": "反馈",
+      "feedbackDescription": "帮助我们做得更好",
+      "feedbackHint": "发送邮件告诉我们你的想法、问题或建议。",
+      "feedbackAction": "发送邮件"
+    },
     "modals": {
       "close": "关闭",
       "import": {
@@ -1289,10 +1311,54 @@
       "settings": {
         "title": "设置",
         "tabs": {
+          "profile": "个人资料",
           "account": "账户",
-          "gift": "礼物",
-          "referrals": "邀请",
-          "credits": "积分"
+          "subscription": "订阅",
+          "billing": "账单",
+          "gift": "礼物"
+        },
+        "profile": {
+          "title": "个人资料",
+          "generalDesc": "个人资料相关设置。"
+        },
+        "account": {
+          "title": "账户"
+        },
+        "subscription": {
+          "title": "订阅",
+          "planDesc": "你的订阅与账单信息。",
+          "upgradeButton": "升级"
+        },
+        "billing": {
+          "title": "账单",
+          "planDesc": "你的方案与账单信息。"
+        },
+        "gift": {
+          "title": "礼物",
+          "cardsTitle": "礼品卡",
+          "description": "把 Laper 送给朋友",
+          "howItWorksDesc": "购买与兑换说明",
+          "purchaseHistoryDesc": "你的购买记录",
+          "memberFor": "会员",
+          "duration": {
+            "sixMonths": "6 个月",
+            "oneYear": "1 年"
+          },
+          "howItWorks": {
+            "title": "如何使用",
+            "step1": "选择方案并完成支付",
+            "step2": "获得专属礼品码",
+            "step3": "分享给朋友"
+          },
+          "purchaseHistory": {
+            "title": "购买记录",
+            "empty": "暂无购买记录",
+            "statusUnused": "未使用",
+            "statusUsed": "已使用",
+            "copyCode": "复制",
+            "copySuccess": "已复制",
+            "copyFailed": "复制失败"
+          }
         }
       },
       "newProject": {
@@ -1360,6 +1426,79 @@
       "revision": "修订",
       "screenplay": "剧本"
     }
+  },
+  "referrals": {
+    "title": "推荐有礼",
+    "boosted": "限时加码",
+    "subtitle": {
+      "prefix": "邀请好友加入 Laper — ",
+      "primary": "双方各得 100 积分",
+      "middle": "，邀请人数",
+      "secondary": "无上限",
+      "middle2": "，累计获得积分",
+      "tertiary": "无上限",
+      "suffix": "。"
+    },
+    "copyLink": "复制邀请链接",
+    "linkCopied": "链接已复制",
+    "copyFailed": "复制失败，请重试",
+    "range": {
+      "24h": "24 小时",
+      "7d": "7 天",
+      "30d": "30 天",
+      "lifetime": "全部"
+    },
+    "stats": {
+      "signUps": "注册人数",
+      "weekActive": "近 7 天",
+      "acquiredCredits": "累计积分"
+    },
+    "chart": {
+      "title": "推荐增长",
+      "updateNote": "数据每 30 分钟更新"
+    },
+    "tabs": {
+      "referrals": "邀请记录",
+      "faq": "常见问题"
+    },
+    "table": {
+      "empty": "暂无邀请记录 — 分享你的链接开始赚取积分",
+      "username": "用户",
+      "registered": "注册时间",
+      "source": "来源",
+      "sourceLink": "邀请链接"
+    },
+    "faq": {
+      "whatIs": {
+        "q": "什么是 Laper 推荐计划？",
+        "a": "好友通过你的链接注册后，双方各立即获得 100 积分。"
+      },
+      "howMuch": {
+        "q": "我能赚多少？",
+        "a": "每成功邀请一位新用户，你和对方各得 100 积分，邀请人数无上限。"
+      },
+      "howStart": {
+        "q": "如何开始？",
+        "a": "点击上方复制邀请链接，分享到小红书、X、Discord 等任意平台。好友注册后会自动绑定。"
+      },
+      "whenPaid": {
+        "q": "奖励何时到账？",
+        "a": "好友完成注册后积分立即到账，可在「累计积分」卡片实时查看。"
+      },
+      "multipleLinks": {
+        "q": "可以有多个邀请链接吗？",
+        "a": "目前每位用户拥有一个邀请码。如果你是创作者或合作伙伴，可联系我们申请专属推广链接。"
+      },
+      "limit": {
+        "q": "邀请人数有上限吗？",
+        "a": "没有上限，每位通过你链接注册的新用户都会计入奖励。"
+      },
+      "track": {
+        "q": "如何追踪效果？",
+        "a": "下方邀请记录表实时展示每位受邀用户，并支持按时间范围筛选；图表展示近期增长曲线。"
+      }
+    },
+    "apiRequired": "请配置 NEXT_PUBLIC_LAPER_API_URL 以查看推荐数据。"
   },
   "collab": {
     "title": "协作",
