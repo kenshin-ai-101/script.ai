@@ -1,0 +1,93 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - heading "Mastra Server" [level=1] [ref=e4]
+    - paragraph [ref=e5]: Your server is running. Use the endpoints below to get started.
+    - generic [ref=e8]: https://chat.laper.ai
+  - generic [ref=e9]:
+    - heading "Quick Start" [level=2] [ref=e10]
+    - generic [ref=e11]:
+      - generic [ref=e12]:
+        - generic [ref=e13]: Check server health
+        - button "Copy" [ref=e14] [cursor=pointer]
+      - generic [ref=e15]: curl https://chat.laper.ai/health
+    - generic [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e18]: List your agents
+        - button "Copy" [ref=e19] [cursor=pointer]
+      - generic [ref=e20]: curl https://chat.laper.ai/api/agents
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - generic [ref=e23]: Chat with an agent
+        - button "Copy" [ref=e24] [cursor=pointer]
+      - generic [ref=e25]: "curl -X POST https://chat.laper.ai/api/agents/:agent-id/generate \\ -H 'Content-Type: application/json' \\ -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'"
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]: Stream an agent response
+        - button "Copy" [ref=e29] [cursor=pointer]
+      - generic [ref=e30]: "curl -N -X POST https://chat.laper.ai/api/agents/:agent-id/stream \\ -H 'Content-Type: application/json' \\ -d '{\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}'"
+  - generic [ref=e31]:
+    - heading "API Endpoints" [level=2] [ref=e32]
+    - generic [ref=e33]:
+      - generic [ref=e34]:
+        - generic [ref=e35]:
+          - generic [ref=e36]: GET
+          - generic [ref=e37]: /api/agents
+        - generic [ref=e38]: List all agents
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - generic [ref=e41]: POST
+          - generic [ref=e42]: /api/agents/:id/generate
+        - generic [ref=e43]: Generate a response
+      - generic [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e46]: POST
+          - generic [ref=e47]: /api/agents/:id/stream
+        - generic [ref=e48]: Stream a response
+      - generic [ref=e49]:
+        - generic [ref=e50]:
+          - generic [ref=e51]: GET
+          - generic [ref=e52]: /api/workflows
+        - generic [ref=e53]: List all workflows
+      - generic [ref=e54]:
+        - generic [ref=e55]:
+          - generic [ref=e56]: POST
+          - generic [ref=e57]: /api/workflows/:id/start
+        - generic [ref=e58]: Run a workflow
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - generic [ref=e61]: GET
+          - generic [ref=e62]: /api/tools
+        - generic [ref=e63]: List all tools
+      - generic [ref=e64]:
+        - generic [ref=e65]:
+          - generic [ref=e66]: POST
+          - generic [ref=e67]: /api/tools/:id/execute
+        - generic [ref=e68]: Execute a tool
+      - generic [ref=e69]:
+        - generic [ref=e70]:
+          - generic [ref=e71]: GET
+          - generic [ref=e72]: /api/memory/threads
+        - generic [ref=e73]: List memory threads
+  - generic [ref=e74]:
+    - heading "Resources" [level=2] [ref=e75]
+    - generic [ref=e76]:
+      - link "Documentation" [ref=e77] [cursor=pointer]:
+        - /url: https://mastra.ai/docs
+        - img [ref=e78]
+        - text: Documentation
+      - link "Custom API Routes" [ref=e81] [cursor=pointer]:
+        - /url: https://mastra.ai/docs/server-db/custom-api-routes
+        - img [ref=e82]
+        - text: Custom API Routes
+      - link "Agents Guide" [ref=e85] [cursor=pointer]:
+        - /url: https://mastra.ai/docs/agents/overview
+        - img [ref=e86]
+        - text: Agents Guide
+      - link "Workflows Guide" [ref=e89] [cursor=pointer]:
+        - /url: https://mastra.ai/docs/workflows/overview
+        - img [ref=e90]
+        - text: Workflows Guide
+  - contentinfo [ref=e96]:
+    - text: Powered by
+    - link "Mastra" [ref=e97] [cursor=pointer]:
+      - /url: https://mastra.ai

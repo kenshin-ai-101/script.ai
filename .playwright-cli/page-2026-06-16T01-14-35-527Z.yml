@@ -1,0 +1,24 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - link "返回首页" [ref=e7] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e9]: Laper
+      - navigation [ref=e10]:
+        - button "核心优势" [ref=e11]
+        - button "博客" [ref=e12]
+        - button "Docs" [ref=e13]
+        - button "价格" [ref=e14]
+        - button "更多" [ref=e15]:
+          - text: 更多
+          - img [ref=e16]
+      - generic [ref=e18]:
+        - button "中文" [ref=e20]:
+          - generic:
+            - generic:
+              - img
+              - text: 中文
+        - button "登录" [ref=e21]:
+          - generic: 登录
+  - button "Open Next.js Dev Tools" [ref=e37] [cursor=pointer]:
+    - img [ref=e38]

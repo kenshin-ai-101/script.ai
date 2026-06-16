@@ -267,6 +267,8 @@ export type ScreenplayToolContext = {
   projectId?: string;
   episodeId: string;
   plateNodes: Descendant[];
+  /** Updated synchronously after each edit_script — avoids stale plate between batched inserts. */
+  plateNodesLive?: { current: Descendant[] };
   /** Debounced save from the script editor */
   persist: () => Promise<void>;
   /** Immediate Loro writeback after agent edit_script */

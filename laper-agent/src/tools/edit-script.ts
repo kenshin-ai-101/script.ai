@@ -306,6 +306,11 @@ function runEdit(
   return { ok: false, nodes, error: `unknown op: ${op}` };
 }
 
+function currentPlateNodes(ctx: ScreenplayToolContext): Descendant[] {
+  if (ctx.plateNodesLive) return ctx.plateNodesLive.current;
+  return ctx.plateNodes;
+}
+
 export async function executeEditScript(
   ctx: ScreenplayToolContext,
   input: EditScriptInput,
@@ -317,7 +322,7 @@ export async function executeEditScript(
     };
   }
 
-  const run = runEdit([...ctx.plateNodes], input);
+  const run = runEdit([...currentPlateNodes(ctx)], input);
   if (!run.ok) {
     return {
       ok: false,
@@ -335,7 +340,18 @@ export async function executeEditScript(
     await ctx.writePlate(next);
   } catch (err) {
     const message = err instanceof Error ? err.message : "writePlate failed";
-    return { ok: false, summary: message, data: { op: input.op } };
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await ctx.writePlate(next);
+    } catch (retryErr) {
+      const retryMessage =
+        retryErr instanceof Error ? retryErr.message : "writePlate failed";
+      return { ok: false, summary: retryMessage || message, data: { op: input.op } };
+    }
+  }
+
+  if (ctx.plateNodesLive) {
+    ctx.plateNodesLive.current = next;
   }
 
   return {

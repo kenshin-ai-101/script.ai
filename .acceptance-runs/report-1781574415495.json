@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-06-16T01:46:46.580Z",
+  "checks": [
+    {
+      "id": "auth",
+      "status": "PASS",
+      "detail": "Supabase session established in browser"
+    },
+    {
+      "id": "runtime",
+      "status": "FAIL",
+      "detail": "Could not create or open a project"
+    }
+  ],
+  "toolBubbles": [],
+  "urlBefore": null,
+  "urlAfter": null,
+  "errors": [
+    "Could not create or open a project"
+  ],
+  "finishedAt": "2026-06-16T01:46:55.495Z"
+}

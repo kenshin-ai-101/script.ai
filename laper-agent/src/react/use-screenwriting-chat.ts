@@ -112,6 +112,8 @@ export function useScreenwritingChat(options: {
     toolContextRef.current = toolContext;
   }, [toolContext]);
 
+  const editScriptQueueRef = useRef(Promise.resolve());
+
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
@@ -137,11 +139,19 @@ export function useScreenwritingChat(options: {
       onUsageChanged?.();
     },
     async onToolCall({ toolCall }) {
-      const result = await executeScreenplayToolCall(
-        toolContextRef.current,
-        toolCall.toolName,
-        toolCall.input,
-      );
+      const run = () =>
+        executeScreenplayToolCall(
+          toolContextRef.current,
+          toolCall.toolName,
+          toolCall.input,
+        );
+
+      const result =
+        toolCall.toolName === "edit_script"
+          ? await (editScriptQueueRef.current = editScriptQueueRef.current.then(
+              run,
+            ))
+          : await run();
       const addToolOutput = addToolOutputRef.current;
       if (addToolOutput) {
         if (result.ok) {

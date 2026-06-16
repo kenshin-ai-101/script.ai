@@ -8,6 +8,10 @@ import {
   type LoroScriptSyncStatus,
 } from "@/lib/laper-lorosync";
 import {
+  isPlaceholderSceneHeading,
+  stripLeadingPlaceholderScriptBlocks,
+} from "@/lib/laper-loro";
+import {
   createDefaultPlateRoot,
   extractPlateText,
   plateToSlateValue,
@@ -38,6 +42,17 @@ async function seedLocalPreviewIfEmpty(
   if (!preview) return;
 
   await session.setPlateValue(plateToSlateValue(plainTextToPlateRoot(preview)));
+  await session.flush();
+}
+
+/** One-time repair for legacy default plate (empty scene_heading → blank Scene 1). */
+async function repairLegacyPlaceholderScenes(session: LoroProjectSession) {
+  const nodes = session.getPlateValue();
+  const hasPlaceholder = nodes.some((node) => isPlaceholderSceneHeading(node));
+  if (!hasPlaceholder) return;
+
+  const sanitized = stripLeadingPlaceholderScriptBlocks(nodes);
+  await session.setPlateValue(sanitized);
   await session.flush();
 }
 
@@ -116,6 +131,7 @@ export function useLoroScriptSession(
         }
 
         await seedLocalPreviewIfEmpty(userId, projectId, loroSession);
+        await repairLegacyPlaceholderScenes(loroSession);
 
         sessionRef.current = loroSession;
         setProjectDoc(loroSession.projectDoc);

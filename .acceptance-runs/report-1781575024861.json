@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-06-16T01:51:46.042Z",
+  "checks": [
+    {
+      "id": "auth",
+      "status": "PASS",
+      "detail": "Supabase session established in browser"
+    },
+    {
+      "id": "ep1_page",
+      "status": "PASS",
+      "detail": "http://localhost:3000/app/project/105b2b11-33a5-44a6-9144-a9f9454c1430/ep_1/script"
+    },
+    {
+      "id": "open_panel",
+      "status": "PASS",
+      "detail": "Laper AI panel opened (textarea visible)"
+    },
+    {
+      "id": "story_sent",
+      "status": "PASS",
+      "detail": "Story submitted to Laper AI"
+    },
+    {
+      "id": "tool_in_progress",
+      "status": "FAIL",
+      "detail": "No in-progress tool bubble text observed"
+    },
+    {
+      "id": "tool_done",
+      "status": "FAIL",
+      "detail": "No completed tool bubble text observed"
+    },
+    {
+      "id": "thinking",
+      "status": "WARN",
+      "detail": "No thinking phrase detected (may have finished quickly)"
+    },
+    {
+      "id": "no_auto_nav",
+      "status": "PASS",
+      "detail": "Stayed on script (no forced dimension jump)"
+    },
+    {
+      "id": "story_flow_labels",
+      "status": "WARN",
+      "detail": "Limited tool labels captured: "
+    }
+  ],
+  "toolBubbles": [],
+  "urlBefore": "http://localhost:3000/app/project/105b2b11-33a5-44a6-9144-a9f9454c1430/ep_1/script",
+  "urlAfter": "http://localhost:3000/app/project/105b2b11-33a5-44a6-9144-a9f9454c1430/ep_1/script",
+  "errors": [],
+  "finishedAt": "2026-06-16T01:57:04.861Z"
+}

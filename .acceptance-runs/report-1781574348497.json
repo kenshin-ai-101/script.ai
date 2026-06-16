@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-06-16T01:45:45.934Z",
+  "checks": [
+    {
+      "id": "runtime",
+      "status": "FAIL",
+      "detail": "Magic link login did not establish a session"
+    }
+  ],
+  "toolBubbles": [],
+  "urlBefore": null,
+  "urlAfter": null,
+  "errors": [
+    "Magic link login did not establish a session"
+  ],
+  "finishedAt": "2026-06-16T01:45:48.497Z"
+}

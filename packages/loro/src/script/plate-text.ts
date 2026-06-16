@@ -21,7 +21,6 @@ export function createDefaultPlateRoot() {
       { type: "tips", tipType: "tab", children: [{ text: "" }] },
       { type: "tips", tipType: "enter", children: [{ text: "" }] },
       { type: "tips", tipType: "mention", children: [{ text: "" }] },
-      { type: "scene_heading", children: [{ text: "" }] },
       { type: "action", children: [{ text: "" }] },
     ],
   };

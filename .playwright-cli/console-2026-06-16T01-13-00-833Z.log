@@ -1,0 +1,3 @@
+[    3185ms] [WARNING] DataFast: Tracking disabled - bot detected @ https://datafa.st/js/script.js:0
+[    5261ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://laper.ai/api/analytics/web-vitals:0
+[    5261ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://laper.ai/api/analytics/web-vitals:0

@@ -92,11 +92,16 @@ export function createChatApp() {
         sessionId,
       });
 
+      const maxAgentSteps = Math.min(
+        200,
+        Math.max(20, Number(process.env.CHAT_MAX_AGENT_STEPS ?? "100") || 100),
+      );
+
       const result = streamText({
         model: openai.chat(modelId),
         messages: modelMessages,
         tools,
-        stopWhen: stepCountIs(20),
+        stopWhen: stepCountIs(maxAgentSteps),
         onFinish: async ({ text, response, totalUsage }) => {
           try {
             await recordChatTokenUsage(userId, totalUsage);

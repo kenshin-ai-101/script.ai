@@ -1,0 +1,27 @@
+{
+  "startedAt": "2026-06-16T01:48:46.546Z",
+  "checks": [
+    {
+      "id": "auth",
+      "status": "PASS",
+      "detail": "Supabase session established in browser"
+    },
+    {
+      "id": "ep1_page",
+      "status": "PASS",
+      "detail": "http://localhost:3000/app/project/105b2b11-33a5-44a6-9144-a9f9454c1430/ep_1/script"
+    },
+    {
+      "id": "runtime",
+      "status": "FAIL",
+      "detail": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Laper AI', { exact: true }) to be visible\n"
+    }
+  ],
+  "toolBubbles": [],
+  "urlBefore": "http://localhost:3000/app/project/105b2b11-33a5-44a6-9144-a9f9454c1430/ep_1/script",
+  "urlAfter": null,
+  "errors": [
+    "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for getByText('Laper AI', { exact: true }) to be visible\n"
+  ],
+  "finishedAt": "2026-06-16T01:49:21.470Z"
+}

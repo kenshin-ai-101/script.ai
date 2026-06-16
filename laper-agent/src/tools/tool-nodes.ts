@@ -4,6 +4,20 @@ import { isSceneId, parseSceneHeading } from "@laper/loro";
 
 import type { ToolScriptNode } from "./types";
 
+function newBlockId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+  }
+  return `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function withStableBlockId(node: Descendant): Descendant {
+  if (!node || typeof node !== "object" || !("type" in node)) return node;
+  const block = node as Descendant & { id?: string };
+  if (typeof block.id === "string" && block.id.trim()) return node;
+  return { ...block, id: newBlockId() } as Descendant;
+}
+
 function sceneHeadingText(node: ToolScriptNode): string {
   if (node.nodetype !== "scene_heading") return "";
   const intExt = node.int_ext ?? "INT";
@@ -22,9 +36,10 @@ function wrapParenthetical(content: string): string {
 
 /** Convert agent tool node payload to Slate descendants (production Zs). */
 export function toolNodeToDescendant(node: ToolScriptNode): Descendant {
+  let block: Descendant;
   switch (node.nodetype) {
     case "scene_heading":
-      return {
+      block = {
         type: "scene_heading",
         ...(node.scene_id && isSceneId(node.scene_id)
           ? { sceneId: node.scene_id }
@@ -32,56 +47,66 @@ export function toolNodeToDescendant(node: ToolScriptNode): Descendant {
         ...(node.location_id ? { locationId: node.location_id } : {}),
         children: [{ text: sceneHeadingText(node) }],
       } as Descendant;
+      break;
     case "action":
-      return {
+      block = {
         type: "action",
         children: [{ text: node.content ?? "" }],
       } as Descendant;
+      break;
     case "character":
-      return {
+      block = {
         type: "character",
         ...(node.character_id ? { characterId: node.character_id } : {}),
         children: [{ text: (node.character_name ?? "").trim().toUpperCase() }],
       } as Descendant;
+      break;
     case "dialogue":
-      return {
+      block = {
         type: "dialogue",
         children: [{ text: node.content ?? "" }],
       } as Descendant;
+      break;
     case "parenthetical":
-      return {
+      block = {
         type: "parenthetical",
         children: [{ text: wrapParenthetical(node.content ?? "") }],
       } as Descendant;
+      break;
     case "transition": {
       const label = (node.transition_type ?? "CUT TO").replace(/_/g, " ");
-      return {
+      block = {
         type: "transition",
         children: [{ text: label }],
       } as Descendant;
+      break;
     }
     case "subtitle":
-      return {
+      block = {
         type: "subtitle",
         children: [{ text: node.content ?? "" }],
       } as Descendant;
+      break;
     case "shot":
-      return {
+      block = {
         type: "shot",
         children: [{ text: node.content ?? node.shot_label ?? "" }],
       } as Descendant;
+      break;
     case "comment":
-      return {
+      block = {
         type: "comment",
         children: [{ text: node.content ?? "" }],
       } as Descendant;
+      break;
     case "general":
     default:
-      return {
+      block = {
         type: "general",
         children: [{ text: node.content ?? "" }],
       } as Descendant;
   }
+  return withStableBlockId(block);
 }
 
 /** Rebuild scene_heading text from attrs when patching. */

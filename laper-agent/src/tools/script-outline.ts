@@ -1,4 +1,4 @@
-import { extractPlateText } from "@laper/loro";
+import { extractPlateText, isPlaceholderSceneHeading } from "@laper/loro";
 
 import { resolvePlateNodeId } from "./node-ids";
 
@@ -60,7 +60,8 @@ export function buildScriptOutlineFromPlate(
   const headingIndices: number[] = [];
 
   for (let i = 0; i < nodes.length; i++) {
-    if (nodeType(nodes[i]) === "scene_heading") {
+    const node = nodes[i];
+    if (nodeType(node) === "scene_heading" && !isPlaceholderSceneHeading(node as never)) {
       headingIndices.push(i);
     }
   }

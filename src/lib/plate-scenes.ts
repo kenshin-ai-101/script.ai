@@ -1,5 +1,6 @@
 import type { Descendant } from "slate";
 
+import { isPlaceholderSceneHeading } from "@/lib/laper-loro";
 import { extractPlateText } from "@/lib/laper-script";
 import { parseSceneHeading, type ParsedSceneHeading } from "@/lib/project-script-ui";
 
@@ -17,6 +18,7 @@ export function extractScenesFromPlate(nodes: Descendant[]): PlateSceneItem[] {
 
   nodes.forEach((node, index) => {
     if (!("type" in node) || node.type !== "scene_heading") return;
+    if (isPlaceholderSceneHeading(node)) return;
     const heading = extractPlateText(node).trim() || "UNTITLED SCENE";
     scenes.push({
       id: `scene-${index}`,

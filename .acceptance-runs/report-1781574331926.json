@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-06-16T01:45:30.024Z",
+  "checks": [
+    {
+      "id": "auth",
+      "status": "PASS",
+      "detail": "Supabase session injected"
+    },
+    {
+      "id": "runtime",
+      "status": "FAIL",
+      "detail": "Still redirected to login after session injection"
+    }
+  ],
+  "toolBubbles": [],
+  "urlBefore": null,
+  "urlAfter": null,
+  "errors": [
+    "Still redirected to login after session injection"
+  ],
+  "finishedAt": "2026-06-16T01:45:31.926Z"
+}

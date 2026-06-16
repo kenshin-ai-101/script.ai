@@ -2,7 +2,6 @@
 
 import {
   ArrowUp,
-  Check,
   ChevronRight,
   Maximize2,
   PanelLeft,
@@ -10,7 +9,6 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
-import type { UIMessage } from "ai";
 import {
   AnimatePresence,
   animate,
@@ -29,18 +27,13 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { ChatMessageList } from "./ChatMessageList";
 import { ChatSessionDrawer } from "./ChatSessionDrawer";
 import { ChatPanelRainbowAurora } from "./ChatPanelRainbowAurora";
 import { aiPanelStore, useAiPanelStore } from "./ai-panel-store";
 import { useScreenwritingAgent } from "./context";
 import { useChatSessions } from "./use-chat-sessions";
 import { useScreenwritingChat } from "./use-screenwriting-chat";
-import {
-  getToolStatusEventsFromMessage,
-  getToolStatusLabelsFromMessage,
-  type ToolStatusEvent,
-} from "./tool-status";
-import { toolStatusLabelsFromAgentLabels } from "./tool-status-labels";
 import type { ScreenplayToolContext } from "../tools";
 
 const THINKING_FLOWERS = ["✾", "❀", "✿", "✁", "✃"];
@@ -58,6 +51,24 @@ const THINKING_PHRASES = [
   "杀青前",
   "Rolling",
   "Martini Shot",
+  "Sticks",
+  "Checking Gate",
+  "Honeywagon",
+  "Magic Hour",
+  "Abby Singer",
+  "Gobo-ing",
+  "Rhubarbing",
+  "Going Cowboy",
+  "カチンコ中",
+  "リハ中",
+  "本番中",
+  "巻き中",
+  "当て書き中",
+  "寄り中",
+  "引き中",
+  "パン中",
+  "ドリー中",
+  "クランクアップ前",
 ];
 
 type ScreenwritingChatPanelProps = {
@@ -208,6 +219,21 @@ function WelcomeEmpty({
   );
 }
 
+function ThinkingBubble() {
+  const prefersReducedMotion = useReducedMotion();
+  return (
+    <motion.div
+      className="flex w-full flex-col items-start gap-1 py-2"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+    >
+      <ThinkingIndicator />
+    </motion.div>
+  );
+}
+
 function ThinkingIndicator() {
   const flowerRef = useRef<HTMLSpanElement>(null);
   const phraseRef = useRef<HTMLSpanElement>(null);
@@ -287,72 +313,6 @@ function ThinkingIndicator() {
       >
         {THINKING_DOTS[0]}
       </span>
-    </div>
-  );
-}
-
-function UserBubble({ text }: { text: string }) {
-  return (
-    <div className="flex w-full flex-col items-end gap-2">
-      <div
-        className={[
-          "max-w-[85%] rounded-2xl px-3.5 py-2",
-          "text-lg leading-relaxed whitespace-pre-wrap break-words",
-          "border border-[color-mix(in_srgb,var(--primary)_10%,transparent)]",
-          "shadow-[0_1px_1.5px_rgba(0,0,0,0.04),0_1px_0_0_rgba(255,255,255,0.6)_inset]",
-        ].join(" ")}
-        style={{
-          backgroundColor: "color-mix(in srgb, var(--primary) 6%, transparent)",
-          color: "var(--primary)",
-        }}
-      >
-        {text}
-      </div>
-    </div>
-  );
-}
-
-function ToolStatusBubble({ event }: { event: ToolStatusEvent }) {
-  return (
-    <div className="flex w-full flex-col items-start">
-      <div
-        className={[
-          "inline-flex max-w-[85%] items-center gap-2 rounded-2xl px-3.5 py-2",
-          "border border-border/70 bg-muted/45 text-[15px] leading-relaxed text-muted-foreground",
-          "shadow-[0_1px_1.5px_rgba(0,0,0,0.04),0_1px_0_0_rgba(255,255,255,0.55)_inset]",
-        ].join(" ")}
-      >
-        <Check
-          className="h-4 w-4 shrink-0 text-tech-green"
-          strokeWidth={2.5}
-          aria-hidden
-        />
-        <span className="break-words">{event.label}</span>
-      </div>
-    </div>
-  );
-}
-
-function AssistantMessage({
-  message,
-  text,
-  toolStatusLabels,
-}: {
-  message: UIMessage;
-  text: string;
-  toolStatusLabels: ReturnType<typeof toolStatusLabelsFromAgentLabels>;
-}) {
-  const statusEvents = getToolStatusEventsFromMessage(message, toolStatusLabels);
-  return (
-    <div className="flex max-w-[95%] flex-col gap-2">
-      {statusEvents.map((event) => (
-        <ToolStatusBubble key={event.id} event={event} />
-      ))}
-      {text.trim().length > 0 ? (
-        <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words text-foreground">
-          {text}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -563,7 +523,6 @@ export function ScreenwritingChatPanel({
     error,
     sendUserMessage,
     stop,
-    getUiMessageText,
     historyReady,
   } = useScreenwritingChat({
     projectId,
@@ -575,9 +534,6 @@ export function ScreenwritingChatPanel({
     quotaExceededMessage: labels.quotaExceeded,
     onUsageChanged: onChatUsageChanged,
   });
-
-  const listRef = useRef<HTMLDivElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
 
   const streamError = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -605,54 +561,22 @@ export function ScreenwritingChatPanel({
   const headerTitle =
     sessionsApi.currentSession?.title?.trim() || labels.newChat;
 
-  const toolStatusLabels = useMemo(
-    () => toolStatusLabelsFromAgentLabels(labels),
-    [labels],
-  );
-
-  const visibleMessages = useMemo(
+  const hasConversation = useMemo(
     () =>
-      messages.filter((m) => {
-        if (m.role === "system") return false;
-        if (m.role === "assistant") {
-          const text = getUiMessageText(m).trim();
-          const chips = getToolStatusLabelsFromMessage(m, toolStatusLabels);
-          return text.length > 0 || chips.length > 0;
-        }
-        return getUiMessageText(m).trim().length > 0;
-      }),
-    [messages, getUiMessageText, toolStatusLabels],
+      messages.some(
+        (m) =>
+          m.role !== "system" &&
+          (m.role === "user" || (m.parts?.length ?? 0) > 0),
+      ),
+    [messages],
   );
 
   const showWelcome =
     !sessionsApi.loading &&
     !booting &&
-    visibleMessages.length === 0 &&
+    !hasConversation &&
     !displayError &&
     !isBusy;
-
-  const showThinking =
-    isBusy &&
-    (visibleMessages.length === 0 ||
-      visibleMessages[visibleMessages.length - 1]?.role === "user");
-
-  const visibleActivityKey = useMemo(
-    () =>
-      visibleMessages
-        .map((m) => {
-          const statusCount = getToolStatusEventsFromMessage(
-            m,
-            toolStatusLabels,
-          ).length;
-          return `${m.id}:${m.parts.length}:${statusCount}:${getUiMessageText(m).length}`;
-        })
-        .join("|"),
-    [visibleMessages, getUiMessageText, toolStatusLabels],
-  );
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [visibleActivityKey, isBusy, displayError]);
 
   useEffect(() => {
     let chatStatus: "idle" | "submitted" | "streaming" | "ready" | "error" =
@@ -683,7 +607,7 @@ export function ScreenwritingChatPanel({
     ) {
       return;
     }
-    if (visibleMessages.length > 0) {
+    if (hasConversation) {
       setPendingInitialUserMessage(null);
       return;
     }
@@ -698,7 +622,7 @@ export function ScreenwritingChatPanel({
     booting,
     historyReady,
     isBusy,
-    visibleMessages.length,
+    hasConversation,
     sendUserMessage,
     setPendingInitialUserMessage,
     onInitialUserMessageSent,
@@ -789,59 +713,39 @@ export function ScreenwritingChatPanel({
           onNew={() => void onNewChat()}
         />
 
-        <div
-          ref={listRef}
-          className="chat-panel-soft-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
-        >
-          {(sessionsApi.loading || booting) && !displayError ? (
-            <div className="flex flex-col gap-4 px-4 py-4">
+        <ChatMessageList
+          messages={messages}
+          status={status}
+          isBusy={isBusy}
+          bootNode={
+            (sessionsApi.loading || booting) && !displayError ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <ThinkingIndicator />
               </div>
-            </div>
-          ) : null}
-
-          {displayError ? (
-            <div className="flex flex-col gap-4 px-4 py-4">
+            ) : undefined
+          }
+          welcomeNode={
+            showWelcome ? (
+              <div className="flex min-h-full flex-1 items-center justify-center py-6">
+                <WelcomeEmpty
+                  line1={labels.welcomeLine1}
+                  line2={labels.welcomeLine2}
+                  line3={labels.welcomeLine3}
+                />
+              </div>
+            ) : undefined
+          }
+          errorNode={
+            displayError ? (
               <div className="max-w-[90%] rounded-xl border border-destructive/30 bg-destructive/8 px-3 py-2.5">
                 <span className="text-[15px] leading-relaxed text-destructive">
                   {displayError}
                 </span>
               </div>
-            </div>
-          ) : null}
-
-          {showWelcome ? (
-            <div className="flex min-h-full flex-1 items-center justify-center py-6">
-              <WelcomeEmpty
-                line1={labels.welcomeLine1}
-                line2={labels.welcomeLine2}
-                line3={labels.welcomeLine3}
-              />
-            </div>
-          ) : null}
-
-          {!showWelcome && !booting && !sessionsApi.loading ? (
-            <div className="flex min-h-full flex-col gap-4 px-4 py-4">
-              {visibleMessages.map((m) => {
-                const text = getUiMessageText(m);
-                if (m.role === "user") {
-                  return <UserBubble key={m.id} text={text} />;
-                }
-                return (
-                  <AssistantMessage
-                    key={m.id}
-                    message={m}
-                    text={text}
-                    toolStatusLabels={toolStatusLabels}
-                  />
-                );
-              })}
-              {showThinking ? <ThinkingIndicator /> : null}
-              <div ref={endRef} />
-            </div>
-          ) : null}
-        </div>
+            ) : undefined
+          }
+          thinkingNode={<ThinkingBubble key="thinking" />}
+        />
 
         <ChatComposer
           placeholder={labels.placeholder}

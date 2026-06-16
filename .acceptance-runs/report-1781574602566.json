@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-06-16T01:49:52.451Z",
+  "checks": [
+    {
+      "id": "auth",
+      "status": "PASS",
+      "detail": "Supabase session established in browser"
+    },
+    {
+      "id": "runtime",
+      "status": "FAIL",
+      "detail": "page.goto: Target page, context or browser has been closed\nCall log:\n  - navigating to \"http://localhost:3000/zh/app/recents\", waiting until \"networkidle\"\n"
+    }
+  ],
+  "toolBubbles": [],
+  "urlBefore": null,
+  "urlAfter": null,
+  "errors": [
+    "page.goto: Target page, context or browser has been closed\nCall log:\n  - navigating to \"http://localhost:3000/zh/app/recents\", waiting until \"networkidle\"\n"
+  ],
+  "finishedAt": "2026-06-16T01:50:02.566Z"
+}

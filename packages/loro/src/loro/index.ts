@@ -19,5 +19,7 @@ export {
   removeSceneFromPlate,
   syncScenesFromPlate,
   sceneHeadingText,
+  stripLeadingPlaceholderScriptBlocks,
+  isPlaceholderSceneHeading,
 } from "./scenes-sync";
 export { createSceneId, isSceneId } from "./ids";

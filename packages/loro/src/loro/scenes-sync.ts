@@ -27,6 +27,69 @@ function isSceneHeading(node: Descendant): node is SceneHeadingElement {
   return "type" in node && node.type === "scene_heading";
 }
 
+function isTipsNode(node: Descendant): boolean {
+  return "type" in node && node.type === "tips";
+}
+
+function isEmptyAction(node: Descendant): boolean {
+  return "type" in node && node.type === "action" && !extractPlateText(node).trim();
+}
+
+/** Empty template heading or unfilled "INT. location - DAY" without a bound location. */
+export function isPlaceholderSceneHeading(node: Descendant): boolean {
+  if (!isSceneHeading(node)) return false;
+  if (node.locationId?.trim()) return false;
+
+  const text = extractPlateText(node).trim();
+  if (!text) return true;
+
+  const parsed = parseSceneHeading(text);
+  if (parsed.locationName === "—") return true;
+
+  const normalized = text.replace(/\s+/g, " ").trim();
+  const isDefaultLocationName =
+    parsed.locationName.toLowerCase() === DEFAULT_SCENE_LOCATION_NAME;
+  const isDefaultHeading =
+    /^(INT\.?|EXT\.?|INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E)\s+location\s*[-–—]\s*DAY$/i.test(
+      normalized,
+    );
+  return isDefaultLocationName && isDefaultHeading;
+}
+
+/**
+ * Remove legacy empty scene_heading (+ trailing empty action blocks) left from
+ * the old default plate template so they do not become "Scene 1" on the board.
+ */
+export function stripLeadingPlaceholderScriptBlocks(
+  nodes: Descendant[],
+): Descendant[] {
+  const head: Descendant[] = [];
+  let index = 0;
+
+  while (index < nodes.length && isTipsNode(nodes[index]!)) {
+    head.push(nodes[index]!);
+    index += 1;
+  }
+
+  while (index < nodes.length) {
+    const node = nodes[index]!;
+    if (!isSceneHeading(node) || !isPlaceholderSceneHeading(node)) break;
+    index += 1;
+    while (index < nodes.length && isEmptyAction(nodes[index]!)) {
+      index += 1;
+    }
+  }
+
+  const tail = nodes.slice(index);
+  if (head.length === 0 && tail.length === 0) {
+    return [{ type: "action", children: [{ text: "" }] } as Descendant];
+  }
+  if (tail.length === 0) {
+    return [...head, { type: "action", children: [{ text: "" }] } as Descendant];
+  }
+  return [...head, ...tail];
+}
+
 function normalizeLocationType(raw: string): LocationType {
   const t = raw.toUpperCase().replace(/\./g, "").replace(/\s/g, "");
   if (t.includes("EXT") && t.includes("INT")) {
@@ -51,6 +114,7 @@ export function syncScenesFromPlate(
   nodes: Descendant[],
   episodeId: string,
 ): Descendant[] {
+  const sanitized = stripLeadingPlaceholderScriptBlocks(nodes);
   const existing = doc.listScenes(episodeId);
   const existingById = new Map(existing.map((s) => [s.id, s]));
   const existingByOrder = [...existing].sort(
@@ -59,8 +123,13 @@ export function syncScenesFromPlate(
   const usedIds = new Set<string>();
   let order = 0;
 
-  const nextNodes = nodes.map((node) => {
+  const nextNodes = sanitized.map((node) => {
     if (!isSceneHeading(node)) return node;
+    if (isPlaceholderSceneHeading(node)) {
+      const { sceneId: _unused, ...rest } = node;
+      return rest as Descendant;
+    }
+
     const heading = extractPlateText(node).trim();
     const parsed = parseSceneHeading(heading);
     const sceneName =

@@ -1,0 +1,355 @@
+- generic [ref=e2]:
+  - generic [ref=e4]:
+    - navigation [ref=e5]:
+      - generic [ref=e7]:
+        - generic [ref=e8]:
+          - button "Go to homepage":
+            - generic:
+              - generic:
+                - img
+        - navigation [ref=e11]:
+          - button "Features" [ref=e12]
+          - link "Blog" [ref=e13] [cursor=pointer]:
+            - /url: /blog/
+          - link "Docs" [ref=e14] [cursor=pointer]:
+            - /url: /docs/
+          - link "Pricing" [ref=e15] [cursor=pointer]:
+            - /url: /pricing/
+          - link "More" [ref=e16] [cursor=pointer]:
+            - /url: /recent-highlights/
+        - generic [ref=e17]:
+          - button "EN" [ref=e18] [cursor=pointer]:
+            - generic [ref=e19]:
+              - img [ref=e21]
+              - generic [ref=e23]: EN
+          - link "Login" [ref=e24] [cursor=pointer]:
+            - /url: /login/
+            - generic [ref=e29]: Login
+    - generic [ref=e30]:
+      - generic [ref=e31]:
+        - generic [ref=e35]:
+          - generic [ref=e36]:
+            - generic [ref=e38]:
+              - heading "最后的戏班" [level=1] [ref=e39]
+              - paragraph [ref=e40]: Laper 原创剧本
+              - img [ref=e46]
+            - generic [ref=e57]:
+              - paragraph [ref=e58]: "FADE IN:"
+              - paragraph [ref=e59]: 内景 戏班后台 - 夜
+              - paragraph [ref=e60]: 老旧的化妆镜前，烛光摇曳。程师傅缓缓卸去脸上的油彩，镜中映出一张苍老而疲惫的脸。门外传来拆迁队的喧嚣。
+              - paragraph [ref=e61]: 程师傅
+              - paragraph [ref=e62]: 六十年了。这戏台子，比
+          - generic [ref=e64]:
+            - generic [ref=e66]:
+              - heading "THE LAST LIGHTHOUSE" [level=1] [ref=e67]
+              - paragraph [ref=e68]: A Laper Original
+              - img [ref=e74]
+            - generic [ref=e106]:
+              - paragraph [ref=e107]: "FADE IN:"
+              - paragraph [ref=e108]: EXT. COASTAL CLIFF - NIGHT
+              - paragraph [ref=e109]: Storm clouds gather. ELEANOR (
+          - generic [ref=e111]:
+            - generic [ref=e113]:
+              - heading "桜の記憶" [level=1] [ref=e114]
+              - paragraph [ref=e115]: Laper オリジナル
+              - img [ref=e121]
+            - generic [ref=e128]:
+              - paragraph [ref=e129]: "FADE IN:"
+              - paragraph [ref=e130]: 内景 古い写真館 - 夕方
+              - paragraph [ref=e131]: 埃をかぶったカメラが並ぶ。老写真家・田中（80代）が一枚の写真を見つめている。
+              - paragraph [ref=e132]: 田中
+              - paragraph [ref=e133]: この写真を撮った日のこ
+          - generic [ref=e135]:
+            - generic [ref=e137]:
+              - heading "마지막 식탁" [level=1] [ref=e138]
+              - paragraph [ref=e139]: Laper 오리지널
+              - img [ref=e145]
+            - generic [ref=e172]:
+              - paragraph [ref=e173]: "FADE IN:"
+              - paragraph [ref=e174]: 실내. 낡은 한옥 - 저녁
+              - paragraph [ref=e175]: 작은 식탁 위에 소박한 저녁 상이 차려져 있다. 할머니(80대)가 혼자 앉아 있다.
+              - paragraph [ref=e176]: 할머니
+              - paragraph [ref=e177]: 오늘도 안 오는구나.
+          - generic [ref=e179]:
+            - generic [ref=e181]:
+              - heading "LE DERNIER CAFÉ" [level=1] [ref=e182]
+              - paragraph [ref=e183]: Un Original Laper
+              - img [ref=e189]
+            - generic [ref=e197]:
+              - paragraph [ref=e198]: "FADE IN:"
+              - paragraph [ref=e199]: INT. VIEUX CAFÉ PARISIEN - MATIN
+              - paragraph [ref=e200]: MARGUERITE (75 ans)
+          - generic [ref=e202]:
+            - generic [ref=e204]:
+              - heading "DER UHRMACHER" [level=1] [ref=e205]
+              - paragraph [ref=e206]: Ein Laper Original
+              - img [ref=e212]
+            - generic [ref=e220]:
+              - paragraph [ref=e221]: "FADE IN:"
+              - paragraph [ref=e222]: INT. ALTE UHRMACHERWERKSTATT - NACHT
+              - paragraph [ref=e223]: Hunderte Uhren ticken im Takt. HE
+          - generic [ref=e225]:
+            - generic [ref=e227]:
+              - heading "EL ÚLTIMO TANGO" [level=1] [ref=e228]
+              - paragraph [ref=e229]: Un Original de Laper
+              - img [ref=e235]
+            - generic [ref=e247]:
+              - paragraph [ref=e248]: "FADE IN:"
+              - paragraph [ref=e249]: INT. SALÓN DE BAILE ABANDONADO - NOCHE
+              - paragraph [ref=e250]: Polvo flotando en ray
+          - generic [ref=e252]:
+            - generic [ref=e254]:
+              - heading "L'ULTIMA LETTERA" [level=1] [ref=e255]
+              - paragraph [ref=e256]: Un Originale Laper
+              - img [ref=e262]
+            - generic [ref=e270]:
+              - paragraph [ref=e271]: "FADE IN:"
+              - paragraph [ref=e272]: INT. UFFICIO POSTALE DI PAESE - GIORNO
+              - paragraph [ref=e273]: GIUSEPPE (75) smi
+          - generic [ref=e275]:
+            - generic [ref=e277]:
+              - heading "O ÚLTIMO FADO" [level=1] [ref=e278]
+              - paragraph [ref=e279]: Um Original Laper
+              - img [ref=e285]
+            - generic [ref=e293]:
+              - paragraph [ref=e294]: "FADE IN:"
+              - paragraph [ref=e295]: INT. CASA DE FADO - NOITE
+              - paragraph [ref=e296]: Luz fraca de velas. AMÉLIA (70) segura uma guitarr
+          - generic [ref=e298]:
+            - generic [ref=e300]:
+              - heading "最後的茶館" [level=1] [ref=e301]
+              - paragraph [ref=e302]: Laper 原創
+              - img [ref=e308]
+            - generic [ref=e319]:
+              - paragraph [ref=e320]: "FADE IN:"
+              - paragraph [ref=e321]: 內景 老茶館 - 黃昏
+              - paragraph [ref=e322]: 木製茶桌已有百年歷史。老闆娘阿梅（70歲）正在泡茶，動作緩慢而優雅。
+              - paragraph [ref=e323]: 阿梅
+              - paragraph [ref=e324]: 這把茶壺，是我婆婆的婆婆傳下來的。四代人的手溫
+          - generic [ref=e326]:
+            - generic [ref=e328]:
+              - heading "आखिरी पत्र" [level=1] [ref=e329]
+              - paragraph [ref=e330]: एक Laper मूल कथा
+              - img [ref=e336]
+            - generic [ref=e345]:
+              - paragraph [ref=e346]: "FADE IN:"
+              - paragraph [ref=e347]: अंदर. पुराना घर - शाम
+              - paragraph [ref=e348]: दादी माँ (80) खिड़की के पास बैठी हैं। हाथ में एक पुराना प
+          - generic [ref=e350]:
+            - generic [ref=e352]:
+              - heading "ПОСЛЕДНИЙ ПОЕЗД" [level=1] [ref=e353]
+              - paragraph [ref=e354]: Оригинал от Laper
+            - generic [ref=e360]:
+              - paragraph [ref=e361]: "FADE IN:"
+              - paragraph [ref=e362]: ИНТ. СТАРЫЙ ВОКЗАЛ - НОЧЬ
+              - paragraph [ref=e363]: Пустой зал ожидания. АННА
+          - generic [ref=e365]:
+            - generic [ref=e367]:
+              - heading "最后的戏班" [level=1] [ref=e368]
+              - paragraph [ref=e369]: Laper 原创剧本
+              - img [ref=e375]
+            - generic [ref=e386]:
+              - paragraph [ref=e387]: "FADE IN:"
+              - paragraph [ref=e388]: 内景 戏班后台 - 夜
+              - paragraph [ref=e389]: 老旧的化妆镜前，烛光摇曳。程师傅缓缓卸去脸上的油彩，镜中映出一张苍老而疲惫的脸。门外传来拆迁队的喧嚣。
+              - paragraph [ref=e390]: 程师傅
+          - generic [ref=e392]:
+            - generic [ref=e394]:
+              - heading "THE LAST LIGHTHOUSE" [level=1] [ref=e395]
+              - paragraph [ref=e396]: A Laper Original
+              - img [ref=e402]
+            - generic [ref=e434]:
+              - paragraph [ref=e435]: "FADE IN:"
+              - paragraph [ref=e436]: EXT. COASTAL CLIFF - NIGHT
+              - paragraph [ref=e437]: Storm clouds gather. EL
+          - generic [ref=e439]:
+            - generic [ref=e441]:
+              - heading "桜の記憶" [level=1] [ref=e442]
+              - paragraph [ref=e443]: Laper オリジナル
+              - img [ref=e449]
+            - generic [ref=e456]:
+              - paragraph [ref=e457]: "FADE IN:"
+              - paragraph [ref=e458]: 内景 古い写真館 - 夕方
+              - paragraph [ref=e459]: 埃をかぶったカメラが並ぶ。老写真家・田中（80代）が一枚の写真を見つめている。
+              - paragraph [ref=e460]: 田中
+              - paragraph [ref=e461]: この写真を撮った日のことは、今でも覚えてい
+          - generic [ref=e463]:
+            - generic [ref=e465]:
+              - heading "마지막 식탁" [level=1] [ref=e466]
+              - paragraph [ref=e467]: Laper 오리지널
+              - img [ref=e473]
+            - generic [ref=e500]:
+              - paragraph [ref=e501]: "FADE IN:"
+              - paragraph [ref=e502]: 실내. 낡은 한옥 - 저녁
+              - paragraph [ref=e503]: 작은 식탁 위에 소박한 저녁 상이 차려져 있다. 할머니(80대)가 혼자 앉아 있다.
+          - generic [ref=e505]:
+            - generic [ref=e507]:
+              - heading "LE DERNIER CAFÉ" [level=1] [ref=e508]
+              - paragraph [ref=e509]: Un Original Laper
+              - img [ref=e515]
+            - generic [ref=e523]:
+              - paragraph [ref=e524]: "FADE IN:"
+              - paragraph [ref=e525]: INT. VIEUX CAFÉ PARISIEN - MATIN
+              - paragraph [ref=e526]: MARGUERITE (75 ans) essuie le comptoi
+          - generic [ref=e528]:
+            - generic [ref=e530]:
+              - heading "DER UHRMACHER" [level=1] [ref=e531]
+              - paragraph [ref=e532]: Ein Laper Original
+              - img [ref=e538]
+            - generic [ref=e546]:
+              - paragraph [ref=e547]: "FADE IN:"
+              - paragraph [ref=e548]: INT. ALTE UHRMACHERWERKSTATT - NACHT
+              - paragraph [ref=e549]: Hunderte Uhren ticken im Takt. HEINRICH (80) s
+          - generic [ref=e551]:
+            - generic [ref=e553]:
+              - heading "EL ÚLTIMO TANGO" [level=1] [ref=e554]
+              - paragraph [ref=e555]: Un Original de Laper
+              - img [ref=e561]
+            - generic [ref=e573]:
+              - paragraph [ref=e574]: "FADE IN:"
+              - paragraph [ref=e575]: INT. SALÓN DE BAILE ABANDONADO - NOCHE
+              - paragraph [ref=e576]: Polvo flotan
+          - generic [ref=e578]:
+            - generic [ref=e580]:
+              - heading "L'ULTIMA LETTERA" [level=1] [ref=e581]
+              - paragraph [ref=e582]: Un Originale Laper
+              - img [ref=e588]
+            - generic [ref=e596]:
+              - paragraph [ref=e597]: "FADE IN:"
+              - paragraph [ref=e598]: INT. UFFICIO POSTALE DI PAESE - GIORNO
+              - paragraph [ref=e599]: GIUSEPPE (75) smista le ultime
+          - generic [ref=e601]:
+            - generic [ref=e603]:
+              - heading "O ÚLTIMO FADO" [level=1] [ref=e604]
+              - paragraph [ref=e605]: Um Original Laper
+              - img [ref=e611]
+            - generic [ref=e619]:
+              - paragraph [ref=e620]: "FADE IN:"
+              - paragraph [ref=e621]: INT. CASA DE FADO - NOITE
+              - paragraph [ref=e622]: Luz fraca de velas. AMÉLIA (70) segura uma gui
+          - generic [ref=e624]:
+            - generic [ref=e626]:
+              - heading "最後的茶館" [level=1] [ref=e627]
+              - paragraph [ref=e628]: Laper 原創
+              - img [ref=e634]
+            - generic [ref=e645]:
+              - paragraph [ref=e646]: "FADE IN:"
+              - paragraph [ref=e647]: 內景 老茶館 - 黃昏
+              - paragraph [ref=e648]: 木製茶桌已有百年歷史。老闆娘阿梅（70歲）正在泡茶，動作緩慢而優雅。
+              - paragraph [ref=e649]: 阿梅
+              - paragraph [ref=e650]: 這把茶壺，是我婆婆的婆婆傳下來的。四代人的手溫，都在
+          - generic [ref=e652]:
+            - generic [ref=e654]:
+              - heading "आखिरी पत्र" [level=1] [ref=e655]
+              - paragraph [ref=e656]: एक Laper मूल कथा
+              - img [ref=e662]
+            - generic [ref=e671]:
+              - paragraph [ref=e672]: "FADE IN:"
+              - paragraph [ref=e673]: अंदर. पुराना घर - शाम
+              - paragraph [ref=e674]: दादी माँ (80) खिड़की के पास बैठी हैं।
+          - generic [ref=e676]:
+            - generic [ref=e678]:
+              - heading "ПОСЛЕДНИЙ ПОЕЗД" [level=1] [ref=e679]
+              - paragraph [ref=e680]: Оригинал от Laper
+            - generic [ref=e686]:
+              - paragraph [ref=e687]: "FADE IN:"
+              - paragraph [ref=e688]: ИНТ. СТАРЫЙ ВОКЗАЛ - НОЧЬ
+              - paragraph [ref=e689]: Пустой зал ожидания. АННА (75) сид
+        - generic [ref=e693]:
+          - generic [ref=e694]:
+            - textbox [ref=e695]
+            - generic:
+              - text: I'm a pro screenwriter,
+              - generic:
+                - text: draft a 3-act outline for a suspense short
+                - generic: "|"
+          - button "Start Writing" [ref=e697] [cursor=pointer]:
+            - generic [ref=e702]: Start Writing
+      - generic [ref=e706]:
+        - heading "Laper is AI assistant for every screenwriter — taking the drudgery of formatting off their plate so they can focus on the art AI can't touch." [level=1] [ref=e708]
+        - paragraph [ref=e710]:
+          - text: By using Laper, you agree to our
+          - link "Terms of Service" [ref=e711] [cursor=pointer]:
+            - /url: /legal/terms-of-service/
+          - text: and
+          - link "Privacy Policy" [ref=e712] [cursor=pointer]:
+            - /url: /legal/privacy-policy/
+      - main [ref=e717]
+    - contentinfo [ref=e721]:
+      - generic [ref=e722]:
+        - generic [ref=e723]:
+          - generic [ref=e724]:
+            - heading "Product" [level=4] [ref=e725]
+            - list [ref=e726]:
+              - listitem [ref=e727]:
+                - link "Features" [ref=e728] [cursor=pointer]:
+                  - /url: "#"
+              - listitem [ref=e729]:
+                - link "Pricing" [ref=e730] [cursor=pointer]:
+                  - /url: /pricing/
+          - generic [ref=e731]:
+            - heading "Resources" [level=4] [ref=e732]
+            - list [ref=e733]:
+              - listitem [ref=e734]:
+                - link "Changelog" [ref=e735] [cursor=pointer]:
+                  - /url: /changelog/
+              - listitem [ref=e736]:
+                - link "What's new" [ref=e737] [cursor=pointer]:
+                  - /url: /recent-highlights/
+          - generic [ref=e738]:
+            - heading "Company" [level=4] [ref=e739]
+            - list [ref=e740]:
+              - listitem [ref=e741]:
+                - link "About" [ref=e742] [cursor=pointer]:
+                  - /url: "#"
+          - generic [ref=e743]:
+            - heading "Legal" [level=4] [ref=e744]
+            - list [ref=e745]:
+              - listitem [ref=e746]:
+                - link "Terms of Service" [ref=e747] [cursor=pointer]:
+                  - /url: /legal/terms-of-service/
+              - listitem [ref=e748]:
+                - link "Privacy Policy" [ref=e749] [cursor=pointer]:
+                  - /url: /legal/privacy-policy/
+              - listitem [ref=e750]:
+                - link "Credits Policy" [ref=e751] [cursor=pointer]:
+                  - /url: /legal/credits-policy/
+          - generic [ref=e752]:
+            - heading "Connect" [level=4] [ref=e753]
+            - list [ref=e754]:
+              - listitem [ref=e755]:
+                - link "Twitter ↗" [ref=e756] [cursor=pointer]:
+                  - /url: https://x.com/liangshizhi
+              - listitem [ref=e757]:
+                - link "Xiaohongshu ↗" [ref=e758] [cursor=pointer]:
+                  - /url: https://xhslink.com/m/6VthtgcjSLx
+              - listitem [ref=e759]:
+                - link "Discord ↗" [ref=e760] [cursor=pointer]:
+                  - /url: https://discord.gg/UgUNCawXkW
+          - generic [ref=e761]:
+            - heading "My Works" [level=4] [ref=e762]
+            - list [ref=e763]:
+              - listitem [ref=e764]:
+                - link "⛵️ Motherbase ↗" [ref=e765] [cursor=pointer]:
+                  - /url: https://motherbase.app
+              - listitem [ref=e766]:
+                - link "🍅 Bellybook ↗" [ref=e767] [cursor=pointer]:
+                  - /url: https://bellybook.cn
+              - listitem [ref=e768]:
+                - link "🧑‍🎓 VibeCoding ↗" [ref=e769] [cursor=pointer]:
+                  - /url: https://love.chunxiang.space
+              - listitem [ref=e770]:
+                - link "💼 Consulting ↗" [ref=e771] [cursor=pointer]:
+                  - /url: https://chunxiang.ai
+        - generic [ref=e772]:
+          - generic [ref=e773]: © 2025 Laper, Inc.
+          - generic [ref=e774]:
+            - generic [ref=e775]:
+              - text: 100% Built by
+              - link "Claude Code" [ref=e776] [cursor=pointer]:
+                - /url: https://www.anthropic.com/claude-code
+            - generic [ref=e777]:
+              - text: Powered by
+              - link "Loro CRDT" [ref=e778] [cursor=pointer]:
+                - /url: https://loro.dev
+  - status
