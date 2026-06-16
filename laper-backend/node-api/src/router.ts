@@ -5,6 +5,7 @@ import * as ai from "./handlers/ai";
 import * as collab from "./handlers/collab";
 import * as community from "./handlers/community";
 import * as projects from "./handlers/projects";
+import * as publicHandlers from "./handlers/public";
 import * as subscription from "./handlers/subscription";
 import * as trash from "./handlers/trash";
 import * as user from "./handlers/user";
@@ -69,6 +70,16 @@ const routes: Record<string, Handler> = {
   "ai/gen-tasks/retry": (c, u, b) => ai.genTasksRetry(c, u.id, b),
   "ai/gen-tasks/delete": (c, u, b) => ai.genTasksDelete(c, u.id, b),
 };
+
+export async function dispatchLaperPublic(
+  path: string,
+  method: string = "GET",
+): Promise<Response> {
+  if (path === "public/credit-config" && method === "GET") {
+    return publicHandlers.creditConfig();
+  }
+  return apiFail(`Unknown public endpoint: ${path}`, 404);
+}
 
 export async function dispatchLaperApi(
   path: string,

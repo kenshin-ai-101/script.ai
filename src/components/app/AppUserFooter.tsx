@@ -3,8 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
-import { motion } from "framer-motion";
-import { ChevronDown, Gift, LogOut, Wallet } from "lucide-react";
+import { Gift, LogOut, Wallet } from "lucide-react";
+import { UpgradeUserSection } from "@/components/app/sidebar/UpgradeUserSection";
 import { openSettingsHash } from "@/hooks/use-app-hash";
 import { useDictionary } from "@/i18n/dictionary-context";
 import { getCreditBalance, isLaperApiEnabled } from "@/lib/laper-api";
@@ -55,12 +55,25 @@ export function AppUserFooter({
     };
   }, []);
 
+  const meta = user?.user_metadata as Record<string, unknown> | undefined;
   const displayName =
-    (user?.user_metadata?.full_name as string | undefined) ||
-    (user?.user_metadata?.nickname as string | undefined) ||
+    (typeof meta?.nickname === "string" && meta.nickname) ||
     user?.email?.split("@")[0] ||
     shell.userFallback;
-  const planLabel = shell.plans[planId];
+  const metaPlan =
+    typeof meta?.subscription_level === "string"
+      ? meta.subscription_level
+      : typeof meta?.plan_level === "string"
+        ? meta.plan_level
+        : null;
+  const resolvedPlanId =
+    metaPlan === "senior" || metaPlan === "master" || metaPlan === "junior"
+      ? metaPlan
+      : planId;
+  const planLevel =
+    resolvedPlanId in shell.plans
+      ? shell.plans[resolvedPlanId as keyof typeof shell.plans]
+      : resolvedPlanId;
   const initial = displayName.slice(0, 2).toUpperCase();
 
   useLayoutEffect(() => {
@@ -127,61 +140,13 @@ export function AppUserFooter({
       </div>
 
       {expanded ? (
-        <div
-          className="relative overflow-hidden rounded-2xl"
-          style={{
-            boxShadow:
-              "0 2px 8px -1px rgba(0, 0, 0, 0.08), 0 4px 16px -2px rgba(0, 0, 0, 0.06)",
-          }}
-        >
-          <div
-            className="absolute inset-0 rounded-2xl"
-            style={{
-              background: "linear-gradient(to right, #7a8a7d, #95a198)",
-            }}
-          />
-          <div className="relative z-10 flex flex-col gap-2 px-3 pb-2 pt-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-primary-foreground">
-                {displayCredits.toLocaleString()}
-                <span className="ml-0.5 font-medium">
-                  {shell.creditsUnit}
-                </span>
-              </span>
-              <Button
-                variant="prismatic"
-                size="small"
-                className="shrink-0 text-xs"
-                onClick={() => openSubscriptionUpgradeModal()}
-              >
-                {shell.upgrade}
-              </Button>
-            </div>
-            <p className="text-xs leading-tight text-primary-foreground/80">
-              {shell.creditsInviteHint}
-            </p>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              className="flex w-full items-center gap-2 rounded-full bg-white/95 px-2.5 py-2 text-left shadow-sm ring-1 ring-black/5 transition hover:bg-white"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3d8f62] text-xs font-semibold text-white">
-                {initial}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-foreground">
-                  {displayName}
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {planLabel}
-                </span>
-              </span>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-muted-foreground transition ${menuOpen ? "rotate-180" : ""}`}
-              />
-            </button>
-          </div>
-        </div>
+        <UpgradeUserSection
+          user={user}
+          credits={displayCredits}
+          planLevel={planLevel}
+          onUpgradeClick={() => openSubscriptionUpgradeModal()}
+          onUserClick={() => setMenuOpen((v) => !v)}
+        />
       ) : (
         <div className="flex flex-col items-center gap-4">
           <Button
@@ -210,7 +175,7 @@ export function AppUserFooter({
           menuPos={menuPos}
           onClose={() => setMenuOpen(false)}
           displayName={displayName}
-          planLabel={planLabel}
+          planLabel={planLevel}
           signOutLabel={dict.app.signOut}
         />
       )}

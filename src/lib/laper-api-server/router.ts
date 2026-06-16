@@ -1,1 +1,1 @@
-export { dispatchLaperApi } from "@laper/backend-api/router";
+export { dispatchLaperApi, dispatchLaperPublic } from "@laper/backend-api/router";

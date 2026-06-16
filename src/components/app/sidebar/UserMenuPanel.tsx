@@ -1,0 +1,335 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronRight, Loader2, Settings } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+import { SidebarUserAvatar } from "@/components/app/sidebar/UpgradeUserSection";
+import { Button } from "@/components/ui/Button";
+import { localeOptions, locales, type Locale } from "@/i18n/config";
+import { useDictionary } from "@/i18n/dictionary-context";
+import { getCreditBalance, isLaperApiEnabled } from "@/lib/laper-api";
+import { persistLocaleCookie } from "@/lib/locale-cookie";
+import { localePath } from "@/lib/paths";
+import { signOut } from "@/lib/auth";
+import {
+  openCommunityHash,
+  openCreditsHash,
+  openFeedbackHash,
+  openSettingsHash,
+} from "@/hooks/use-app-hash";
+import { openSubscriptionUpgradeModal } from "@/lib/modals/create-project-flow";
+
+type UserMenuPanelProps = {
+  open: boolean;
+  user: User | null;
+  nickname: string;
+  planLevel: string;
+  planId: "junior" | "senior" | "master";
+  onClose: () => void;
+};
+
+function MenuCard({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`w-64 overflow-visible rounded-xl border border-border bg-card p-1.5 shadow-lg ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function MenuRow({
+  children,
+  onClick,
+  className = "",
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition-colors hover:bg-accent ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function MenuDivider() {
+  return <div className="my-1 h-px w-full bg-border" />;
+}
+
+function LanguageSubmenu({ onSelect }: { onSelect: () => void }) {
+  const { locale } = useDictionary();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const current = localeOptions[locale];
+
+  const switchLocale = (next: Locale) => {
+    persistLocaleCookie(next);
+    router.refresh();
+    onSelect();
+    setOpen(false);
+  };
+
+  return (
+    <div
+      className="relative z-50"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <div className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2 transition-colors hover:bg-accent">
+        <span className="truncate text-sm font-normal leading-normal text-foreground">
+          {current.name}
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-foreground" />
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.15 }}
+            className="absolute bottom-0 left-full z-[100] ml-2"
+            onMouseEnter={() => setOpen(true)}
+            onMouseLeave={() => setOpen(false)}
+          >
+            <MenuCard className="min-w-40">
+              {locales.map((code) => {
+                const option = localeOptions[code];
+                const active = code === locale;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => switchLocale(code)}
+                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm leading-normal transition-colors hover:bg-accent ${
+                      active
+                        ? "font-semibold text-chart-4"
+                        : "font-normal text-foreground"
+                    }`}
+                  >
+                    <span className="text-base leading-none" aria-hidden>
+                      {option.flag}
+                    </span>
+                    <span className="truncate">{option.name}</span>
+                  </button>
+                );
+              })}
+            </MenuCard>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function UserMenuPanel({
+  open,
+  user,
+  nickname,
+  planLevel,
+  planId,
+  onClose,
+}: UserMenuPanelProps) {
+  const { dict, locale } = useDictionary();
+  const um = dict.app.userMenu;
+  const router = useRouter();
+  const [credits, setCredits] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!open || !isLaperApiEnabled()) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const { balance } = await getCreditBalance();
+        if (!cancelled) setCredits(balance);
+      } catch {
+        if (!cancelled) setCredits(0);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  const displayName = useMemo(() => {
+    return nickname || user?.email?.split("@")[0] || um.personalAccount;
+  }, [nickname, um.personalAccount, user?.email]);
+
+  const openSettings = useCallback(() => {
+    onClose();
+    openSettingsHash("account");
+  }, [onClose]);
+
+  const openCredits = useCallback(() => {
+    onClose();
+    openCreditsHash();
+  }, [onClose]);
+
+  const openUpgrade = useCallback(() => {
+    onClose();
+    openSubscriptionUpgradeModal();
+  }, [onClose]);
+
+  const openFeedback = useCallback(() => {
+    onClose();
+    openFeedbackHash();
+  }, [onClose]);
+
+  const openCommunity = useCallback(() => {
+    onClose();
+    openCommunityHash();
+  }, [onClose]);
+
+  const openDocs = useCallback(() => {
+    onClose();
+    router.push(localePath(locale, "docs"));
+  }, [locale, onClose, router]);
+
+  const handleLogout = useCallback(async () => {
+    onClose();
+    if (
+      !window.confirm(
+        `${um.logoutConfirmTitle}\n\n${um.logoutConfirmMessage}`,
+      )
+    ) {
+      return;
+    }
+    try {
+      await signOut();
+    } finally {
+      window.location.href = localePath(locale, "login");
+    }
+  }, [locale, onClose, um.logoutConfirmMessage, um.logoutConfirmTitle]);
+
+  if (!open) return null;
+
+  return (
+    <>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+        aria-hidden
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        transition={{ duration: 0.18 }}
+        className="absolute bottom-20 left-2 z-50"
+      >
+        <MenuCard>
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={openSettings}
+            onKeyDown={(e) => e.key === "Enter" && openSettings()}
+            className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-accent"
+          >
+            <SidebarUserAvatar
+              user={user}
+              nickname={nickname}
+              email={user?.email}
+              size={32}
+            />
+            <div className="min-w-0 flex-1 text-left">
+              <div className="truncate text-sm font-semibold leading-normal text-foreground">
+                {displayName}
+              </div>
+              <div className="truncate text-xs font-normal capitalize leading-normal text-muted-foreground">
+                {planLevel}
+              </div>
+            </div>
+            {planId !== "master" && (
+              <Button
+                variant="prismatic"
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openUpgrade();
+                }}
+              >
+                {um.upgrade}
+              </Button>
+            )}
+          </div>
+
+          <MenuRow onClick={openCredits}>
+            <span className="truncate text-sm font-normal leading-normal text-foreground">
+              {um.credits}
+            </span>
+            <span className="flex shrink-0 items-center text-sm font-semibold leading-normal text-foreground">
+              {credits === null ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                credits.toLocaleString()
+              )}
+            </span>
+          </MenuRow>
+
+          <MenuRow onClick={openUpgrade}>
+            <span className="block truncate text-sm font-normal leading-normal text-foreground">
+              {um.subscriptionPlan}
+            </span>
+          </MenuRow>
+
+          <MenuDivider />
+
+          <MenuRow onClick={openFeedback}>
+            <span className="block truncate text-sm font-normal leading-normal text-foreground">
+              {um.feedback}
+            </span>
+          </MenuRow>
+
+          <MenuRow onClick={openDocs}>
+            <span className="block truncate text-sm font-normal leading-normal text-foreground">
+              {um.laperDocs}
+            </span>
+          </MenuRow>
+
+          <MenuRow onClick={openCommunity}>
+            <span className="block truncate text-sm font-normal leading-normal text-foreground">
+              {um.communityMenuItem}
+            </span>
+          </MenuRow>
+
+          <MenuDivider />
+
+          <LanguageSubmenu onSelect={onClose} />
+
+          <MenuRow onClick={openSettings}>
+            <span className="truncate text-sm font-normal leading-normal text-foreground">
+              {um.settings}
+            </span>
+            <Settings className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </MenuRow>
+
+          <MenuDivider />
+
+          <MenuRow onClick={() => void handleLogout()}>
+            <span className="block truncate text-sm font-normal leading-normal text-foreground">
+              {um.logout}
+            </span>
+          </MenuRow>
+        </MenuCard>
+      </motion.div>
+    </>
+  );
+}

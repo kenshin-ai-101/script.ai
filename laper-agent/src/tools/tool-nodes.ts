@@ -15,7 +15,7 @@ function withStableBlockId(node: Descendant): Descendant {
   if (!node || typeof node !== "object" || !("type" in node)) return node;
   const block = node as Descendant & { id?: string };
   if (typeof block.id === "string" && block.id.trim()) return node;
-  return { ...block, id: newBlockId() } as Descendant;
+  return { ...block, id: newBlockId() } as unknown as Descendant;
 }
 
 function sceneHeadingText(node: ToolScriptNode): string {

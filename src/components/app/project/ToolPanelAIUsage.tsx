@@ -1,17 +1,16 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
+import { useCreditConfig } from "@/hooks/use-credit-config";
 import { useMonthlyTokenUsage } from "@/hooks/use-monthly-token-usage";
 import { useDictionary } from "@/i18n/dictionary-context";
+import { formatCreditCount } from "@/lib/monthly-token-usage";
 import {
-  formatTokenCount,
-  formatTokenLimit,
-} from "@/lib/monthly-token-usage";
-
-function usageBarColor(ratio: number) {
-  if (ratio >= 0.9) return "#dc2626";
-  if (ratio >= 0.7) return "#f59e0b";
-  return "#1a4a35";
-}
+  normalizeUserLevel,
+  type UserPlanLevel,
+} from "@/lib/subscription/plan-limits";
+import { bindLaperApiSession, getSupabaseSession } from "@/lib/projects";
 
 function ToolStatRow({
   label,
@@ -28,11 +27,50 @@ function ToolStatRow({
   );
 }
 
-/** Production `ka` — inline AI usage block in the writing tool panel. */
+function planLabelForLevel(
+  level: UserPlanLevel,
+  labels: { planJunior: string; planSenior?: string; planMaster?: string },
+) {
+  if (level === "master") return labels.planMaster ?? "Master";
+  if (level === "senior") return labels.planSenior ?? "Senior";
+  return labels.planJunior;
+}
+
+/** Production-aligned AI usage block in the writing tool panel. */
 export function ToolPanelAIUsage() {
   const { dict } = useDictionary();
   const tp = dict.app.project.toolPanel;
-  const { tokenUsed, limit, ratio, pending } = useMonthlyTokenUsage();
+  const { creditsUsed, balance, pending } = useMonthlyTokenUsage();
+  const { defaultCost } = useCreditConfig();
+  const [planLevel, setPlanLevel] = useState<UserPlanLevel>("junior");
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        await bindLaperApiSession();
+        const session = await getSupabaseSession();
+        const meta = session?.user?.user_metadata as
+          | Record<string, unknown>
+          | undefined;
+        const level = normalizeUserLevel(
+          meta?.subscription_level ?? meta?.plan_level,
+        );
+        if (!cancelled) setPlanLevel(level === "free" ? "junior" : level);
+      } catch {
+        /* keep default */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const planLabel = planLabelForLevel(planLevel, {
+    planJunior: tp.planJunior,
+    planSenior: tp.planSenior,
+    planMaster: tp.planMaster,
+  });
 
   return (
     <div>
@@ -45,29 +83,32 @@ export function ToolPanelAIUsage() {
             {pending ? (
               <span className="text-muted-foreground/60">…</span>
             ) : (
-              <>
-                {formatTokenCount(tokenUsed)}
-                <span className="text-muted-foreground">
-                  {" "}
-                  / {formatTokenLimit(limit)}
-                </span>
-              </>
+              formatCreditCount(creditsUsed)
             )}
           </span>
         </div>
-        {!pending && limit > 0 ? (
-          <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full transition-[width] duration-300"
-              style={{
-                width: `${ratio * 100}%`,
-                backgroundColor: usageBarColor(ratio),
-              }}
-            />
-          </div>
-        ) : null}
       </div>
-      <ToolStatRow label={tp.aiUsageTier} value={tp.planJunior} />
+      <ToolStatRow
+        label={tp.aiUsageCreditsDeducted}
+        value={
+          pending ? (
+            <span className="text-muted-foreground/60">…</span>
+          ) : (
+            <span className="tabular-nums">{formatCreditCount(balance)}</span>
+          )
+        }
+      />
+      <ToolStatRow
+        label={tp.aiEstimateCost ?? "Per message"}
+        value={
+          pending ? (
+            <span className="text-muted-foreground/60">…</span>
+          ) : (
+            <span className="tabular-nums">{formatCreditCount(defaultCost)}</span>
+          )
+        }
+      />
+      <ToolStatRow label={tp.aiUsageTier} value={planLabel} />
     </div>
   );
 }

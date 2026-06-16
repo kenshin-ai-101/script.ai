@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/laper-api-server/auth";
-import { dispatchLaperApi } from "@/lib/laper-api-server/router";
+import { dispatchLaperApi, dispatchLaperPublic } from "@/lib/laper-api-server/router";
 import { apiFail } from "@/lib/laper-api-server/response";
 
 export const runtime = "nodejs";
@@ -8,6 +8,10 @@ async function handle(request: Request, pathSegments: string[]) {
   const path = pathSegments.join("/");
   if (!path) {
     return apiFail("Missing API path", 404);
+  }
+
+  if (path === "public/credit-config" && request.method === "GET") {
+    return dispatchLaperPublic(path, request.method);
   }
 
   const auth = await requireUser(request);

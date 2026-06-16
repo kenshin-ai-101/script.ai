@@ -9,12 +9,13 @@ import {
 } from "@laper/agent/chat/sanitize-ui-messages";
 import { buildDeepSeekMessages } from "@laper/agent/server/deepseek-messages";
 
-import { recordChatTokenUsage } from "../db/credits.js";
+import { chargeChatCredits } from "../db/credits.js";
 import { appendMessageIfNew, getSession, type StoredMessage } from "../db/store.js";
-import { getUsageForUser, incrementUsage } from "../db/usage.js";
+import { incrementUsage, getUsageForUser } from "../db/usage.js";
 import { loadScriptAgentInstructions } from "../mastra/agents/load-script-agent-instructions.js";
 import { createChatToolDefinitions } from "../tools/chat-tools.js";
-import { checkQuotaAllowed, tierFromEnv } from "../tools/get-chat-quota.js";
+import { checkQuotaAllowed } from "../tools/get-chat-quota.js";
+import { chatLimitForTier, resolveUserTier } from "../db/user-tier.js";
 import type { V1Variables } from "./auth.js";
 import { err, ok } from "./envelope.js";
 import { persistIncomingUserMessages } from "./sessions.js";
@@ -69,6 +70,14 @@ export function createChatApp() {
 
       const quota = await checkQuotaAllowed(userId);
       if (!quota.allowed) {
+        if (quota.insufficientCredits) {
+          const { body: e, status } = err(
+            "insufficient_credits",
+            `Insufficient credits (${quota.balance}/${quota.chatCost} required for AI chat)`,
+            402,
+          );
+          return c.json(e, status);
+        }
         const { body: e, status } = err(
           "quota_exceeded",
           `Monthly chat limit reached (${quota.count}/${quota.limit}, tier ${quota.tier})`,
@@ -79,6 +88,17 @@ export function createChatApp() {
 
       const incoming = Array.isArray(body.messages) ? body.messages : [];
       await persistIncomingUserMessages(sessionId, incoming);
+
+      const charged = await chargeChatCredits(userId, quota.chatCost);
+      if (!charged.ok) {
+        const { body: e, status } = err(
+          "insufficient_credits",
+          `Insufficient credits (${charged.balance}/${charged.cost} required for AI chat)`,
+          402,
+        );
+        return c.json(e, status);
+      }
+
       await incrementUsage(userId);
 
       const systemPrompt = loadScriptAgentInstructions();
@@ -102,14 +122,7 @@ export function createChatApp() {
         messages: modelMessages,
         tools,
         stopWhen: stepCountIs(maxAgentSteps),
-        onFinish: async ({ text, response, totalUsage }) => {
-          try {
-            await recordChatTokenUsage(userId, totalUsage);
-          } catch (e) {
-            const message = e instanceof Error ? e.message : "token usage record failed";
-            console.error("[laper-chat] recordChatTokenUsage:", message);
-          }
-
+        onFinish: async ({ text, response }) => {
           const assistant = response.messages.find((m) => m.role === "assistant");
           const raw =
             assistant && typeof assistant.content !== "string"
@@ -151,10 +164,9 @@ export function createUsageApp() {
 
   app.get("/usage/me", async (c) => {
     const userId = c.get("userId");
-    const tier = tierFromEnv();
+    const tier = await resolveUserTier(userId);
     const count = await getUsageForUser(userId);
-    const limits = { junior: 15, senior: 1_000, master: 4_000 } as const;
-    const limit = limits[tier];
+    const limit = chatLimitForTier(tier);
     const remaining = Math.max(0, limit - count);
     return c.json(
       ok({

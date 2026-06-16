@@ -2,6 +2,7 @@
  * Prints Laper API routes implemented by the built-in server (for smoke tests).
  */
 const routes = [
+  "GET public/credit-config",
   "projects/list",
   "projects/recents",
   "projects/detail",

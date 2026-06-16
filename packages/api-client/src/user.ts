@@ -2,13 +2,18 @@ import { laperApi } from "./client";
 
 export type CreditBalance = {
   balance: number;
-  /** Remaining wallet balance (production: same unit as monthly pool). */
   daily_credits?: number;
   daily_refresh?: number;
   monthly_credits?: number;
-  /** Tokens/credits consumed this calendar month (Asia/Shanghai). */
+  /** Credits consumed this calendar month (Asia/Shanghai). */
   monthly_used?: number;
   monthly_bonus?: number;
+  issued?: {
+    daily?: boolean;
+    monthly?: boolean;
+    daily_amount?: number;
+    monthly_amount?: number;
+  };
 };
 
 export type CreditLedgerItem = {

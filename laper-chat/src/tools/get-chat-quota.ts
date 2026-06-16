@@ -1,21 +1,15 @@
 import { tool } from "ai";
 import { z } from "zod";
 
+import { DEFAULT_TASK_COST, type PlanTier } from "../db/credits-config.js";
+import { readChatCreditBalance } from "../db/credits.js";
+import {
+  chatLimitForTier,
+  resolveUserTier,
+} from "../db/user-tier.js";
 import { getUsageForUser, incrementUsage } from "../db/usage.js";
 
-export type QuotaTier = "junior" | "senior" | "master";
-
-const LIMITS: Record<QuotaTier, number> = {
-  junior: 15,
-  senior: 1_000,
-  master: 4_000,
-};
-
-export function tierFromEnv(): QuotaTier {
-  const raw = (process.env.LAPER_CHAT_DEV_TIER ?? "senior").toLowerCase();
-  if (raw === "junior" || raw === "master" || raw === "senior") return raw;
-  return "senior";
-}
+export type QuotaTier = PlanTier;
 
 export function createGetChatQuotaTool(userId: string) {
   return tool({
@@ -23,16 +17,19 @@ export function createGetChatQuotaTool(userId: string) {
       '查询当前用户本月 AI 对话用量配额 · 用户问"还能聊几次/还剩多少配额"时必调此工具拿实时数据, 严禁凭印象答数字',
     inputSchema: z.object({}),
     execute: async () => {
-      const tier = tierFromEnv();
-      const limit = LIMITS[tier];
+      const tier = await resolveUserTier(userId);
+      const limit = chatLimitForTier(tier);
       const count = await getUsageForUser(userId);
+      const balance = await readChatCreditBalance(userId);
       const remaining = Math.max(0, limit - count);
       return {
         tier,
         count,
         limit,
         remaining,
-        allowed: remaining > 0,
+        balance,
+        chat_cost: DEFAULT_TASK_COST,
+        allowed: remaining > 0 && balance >= DEFAULT_TASK_COST,
       };
     },
   });
@@ -43,15 +40,26 @@ export async function checkQuotaAllowed(userId: string): Promise<{
   tier: QuotaTier;
   count: number;
   limit: number;
+  balance: number;
+  chatCost: number;
+  insufficientCredits: boolean;
 }> {
-  const tier = tierFromEnv();
-  const limit = LIMITS[tier];
+  const tier = await resolveUserTier(userId);
+  const limit = chatLimitForTier(tier);
   const count = await getUsageForUser(userId);
+  const balance = await readChatCreditBalance(userId);
+  const chatCost = DEFAULT_TASK_COST;
+  const quotaOk = count < limit;
+  const creditsOk = balance >= chatCost;
+
   return {
-    allowed: count < limit,
+    allowed: quotaOk && creditsOk,
     tier,
     count,
     limit,
+    balance,
+    chatCost,
+    insufficientCredits: quotaOk && !creditsOk,
   };
 }
 

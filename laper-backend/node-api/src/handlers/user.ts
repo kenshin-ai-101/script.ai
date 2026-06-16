@@ -1,66 +1,54 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
+import { TIER_CREDITS } from "../credits-config";
 import {
-  currentMonthStartIsoShanghai,
-  LEGACY_WALLET_BALANCE_THRESHOLD,
-  MONTHLY_AI_CREDITS,
-  DAILY_AI_CREDITS,
-} from "../credits-config";
+  grantCredits,
+  maybeRefreshCredits,
+  resolveUserTier,
+  seedWelcomeBonusIfNeeded,
+  sumMonthlyCreditsUsed,
+} from "../credits-service";
+import { LEDGER_REASON } from "../credits-config";
 import { ensureUserProfile, paginate, referralUrl } from "../db";
 import { apiFail, apiOk } from "../response";
 
-async function sumMonthlyCreditsUsed(
-  client: SupabaseClient,
-  userId: string,
-): Promise<number> {
-  const monthStart = currentMonthStartIsoShanghai();
-  const { data, error } = await client
-    .from("laper_credit_ledger")
-    .select("amount")
-    .eq("user_id", userId)
-    .gte("created_at", monthStart)
-    .lt("amount", 0);
-  if (error) throw error;
-  return (data ?? []).reduce(
-    (sum, row) => sum + Math.abs(Number(row.amount) || 0),
-    0,
-  );
-}
-
-function monthlyUsedFromBalance(balance: number, monthlyCredits: number): number {
-  if (
-    balance <= LEGACY_WALLET_BALANCE_THRESHOLD ||
-    balance > monthlyCredits
-  ) {
-    return 0;
-  }
-  return Math.max(0, monthlyCredits - balance);
-}
-
 export async function creditsBalance(client: SupabaseClient, user: User) {
   await ensureUserProfile(client, user);
+  await seedWelcomeBonusIfNeeded(client, user.id);
+
+  const tier = resolveUserTier(user);
+  const issued = await maybeRefreshCredits(client, user.id, tier);
+
   const { data, error } = await client
     .from("laper_user_profiles")
     .select("credit_balance")
     .eq("user_id", user.id)
     .single();
   if (error) throw error;
+
   const balance = data.credit_balance ?? 0;
-  const monthly_credits = MONTHLY_AI_CREDITS;
-  const ledgerUsed = await sumMonthlyCreditsUsed(client, user.id);
-  const fromBalance = monthlyUsedFromBalance(balance, monthly_credits);
-  const monthly_used = Math.min(
-    monthly_credits,
-    Math.max(ledgerUsed, fromBalance),
-  );
-  return apiOk({
+  const tierCredits = TIER_CREDITS[tier];
+  const monthly_used = await sumMonthlyCreditsUsed(client, user.id);
+
+  const payload: Record<string, unknown> = {
     balance,
-    daily_credits: DAILY_AI_CREDITS,
-    daily_refresh: DAILY_AI_CREDITS,
-    monthly_credits,
+    daily_credits: tierCredits.daily,
+    daily_refresh: tierCredits.daily,
+    monthly_credits: tierCredits.monthly,
+    monthly_bonus: tierCredits.monthly,
     monthly_used,
-    monthly_bonus: 0,
-  });
+  };
+
+  if (
+    issued.daily ||
+    issued.monthly ||
+    issued.daily_amount ||
+    issued.monthly_amount
+  ) {
+    payload.issued = issued;
+  }
+
+  return apiOk(payload);
 }
 
 export async function creditsList(
@@ -120,23 +108,12 @@ export async function referralRedeem(
     return apiFail("Invalid invite code", 400);
   }
 
-  const { data: profile } = await client
-    .from("laper_user_profiles")
-    .select("credit_balance")
-    .eq("user_id", user.id)
-    .single();
-
-  const next = (profile?.credit_balance ?? 0) + 20;
-  await client
-    .from("laper_user_profiles")
-    .update({ credit_balance: next })
-    .eq("user_id", user.id);
-
-  await client.from("laper_credit_ledger").insert({
-    user_id: user.id,
-    amount: 20,
-    reason: "Invite code redeemed",
-  });
+  await grantCredits(
+    client,
+    user.id,
+    100,
+    LEDGER_REASON.inviteRedeem,
+  );
 
   return apiOk({ applied: true });
 }

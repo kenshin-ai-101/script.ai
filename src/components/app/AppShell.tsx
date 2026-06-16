@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { AppUserFooter } from "@/components/app/AppUserFooter";
 import { CreateProjectOverlayProvider } from "@/components/app/project/create-project-overlay-context";
+import { Logo } from "@/components/Logo";
 import { ModalHost } from "@/components/modals/ModalHost";
 import { useAppHash } from "@/hooks/use-app-hash";
 import { useDictionary } from "@/i18n/dictionary-context";
@@ -121,10 +122,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : "pointer-events-none absolute opacity-0"
               }
             >
-              <img
-                src="https://laper.ai/logo_with_side_text_light.png"
-                alt="Script"
-                className="h-5 w-auto"
+              <Logo
+                size={20}
+                className="h-5 w-auto shrink-0"
+                showWordmark
+                wordmarkClassName="text-base"
               />
             </Link>
             <button

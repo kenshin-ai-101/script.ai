@@ -888,8 +888,6 @@ function ProjectSettingsUsageTab({ onUpgrade }: { onUpgrade: () => void }) {
   const { usage } = useChatUsage();
   const {
     tokenUsed,
-    limit: tokenLimit,
-    ratio: tokenRatio,
     pending: tokenPending,
   } = useMonthlyTokenUsage();
 
@@ -927,25 +925,17 @@ function ProjectSettingsUsageTab({ onUpgrade }: { onUpgrade: () => void }) {
 
       <SettingsCard title="本月用量">
         <div className="px-6 py-6">
-          <p className="text-base font-semibold">总用量</p>
+          <p className="text-base font-semibold">积分消耗</p>
           <p className="mt-1 text-sm font-medium text-muted-foreground">
-            {tokenPending
-              ? "实时刷新中..."
-              : `已用 ${Math.round(tokenRatio * 100)}%`}
+            {tokenPending ? "实时刷新中..." : "Asia/Shanghai 自然月累计"}
           </p>
           <div className="mt-4 flex items-end justify-between gap-5">
             <strong className="text-3xl font-semibold tracking-[0]">
               {formatTokenCount(tokenUsed)}
             </strong>
             <span className="text-base font-medium text-muted-foreground">
-              / {formatTokenLimit(tokenLimit)}
+              积分
             </span>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-[#14543d]"
-              style={{ width: `${tokenRatio * 100}%` }}
-            />
           </div>
         </div>
       </SettingsCard>

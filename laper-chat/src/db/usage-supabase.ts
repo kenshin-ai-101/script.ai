@@ -1,10 +1,8 @@
+import { chatPeriodKeyShanghai } from "./credits-config.js";
 import { getSupabaseAdmin } from "./supabase-admin.js";
 
 function periodKey(): string {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-  return `${y}-${m}`;
+  return chatPeriodKeyShanghai();
 }
 
 export async function getUsageForUser(userId: string): Promise<number> {
