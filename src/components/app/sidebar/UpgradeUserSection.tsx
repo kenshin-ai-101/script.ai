@@ -24,11 +24,16 @@ const UPGRADE_RAY_COLORS = [
   "#8B1538",
 ] as const;
 
-/** Matches production UpgradeUserSection PrismaticBurst preset. */
+/** Sidebar upgrade card — sharper rays, stronger light. */
 const UPGRADE_RAY_CONFIG = {
-  intensity: 12,
+  intensity: 38,
+  speed: 0.72,
+  animationType: "rotate3d" as const,
+  distort: 44,
+  rayCount: 8,
+  noiseAmount: 0.48,
+  performanceMode: "normal" as const,
   colors: [...UPGRADE_RAY_COLORS],
-  performanceMode: "high" as const,
 };
 
 const UPGRADE_LAYER_STYLE = {
@@ -263,19 +268,21 @@ export function UpgradeUserSection({
           className="absolute inset-0"
           style={{
             background: "linear-gradient(to right, #7a8a7d, #95a198)",
+            opacity: 0.58,
           }}
         />
         <div
           className="absolute inset-0"
-          style={{ filter: "blur(28px)" }}
+          style={{ filter: "blur(20px)" }}
         >
           <Suspense fallback={null}>
             <PrismaticBurst {...UPGRADE_RAY_CONFIG} />
           </Suspense>
         </div>
         <div
-          className="pointer-events-none absolute inset-0 opacity-35"
+          className="pointer-events-none absolute inset-0"
           style={{
+            opacity: 0.22,
             backgroundImage:
               "radial-gradient(circle at center, rgba(0, 0, 0, 0.28) 0.8px, transparent 0.8px)",
             backgroundSize: "8px 8px",
